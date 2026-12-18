@@ -16,7 +16,7 @@ import ExitDoor from '../components/sprites/ExitDoor';
 import SaadSprite from '../components/sprites/SaadSprite';
 import PixelSprite from '../components/sprites/PixelSprite';
 import InteriorTilemapCanvas, { paintZeldaWall } from '../components/ui/InteriorTilemapCanvas';
-import { rpgFrameStyle } from '../components/ui/DialogueBox';
+import { rpgFrameStyle, StoneCornerBolts } from '../components/ui/DialogueBox';
 import { SHEETS } from '../engine/spriteAtlas';
 import { BLOG_POSTS } from '../data/posts';
 
@@ -600,17 +600,16 @@ export default function NewsroomScene() {
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
               position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)",
-              padding: "2px 8px",
-              ...rpgFrameStyle("/assets/ui/dialog_dark.png", 8, 6),
+              padding: "3px 10px",
+              ...rpgFrameStyle("slab", { compact: true }),
               zIndex: 500, display: "flex", alignItems: "center", gap: 6, cursor: "pointer", pointerEvents: "auto",
-              boxShadow: "0 3px 0 rgba(0,0,0,0.6)",
             }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#f4f2ec" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
                 {nearObject ? <FileText size={8} /> : null}<span>{nearObject ? activeArticle?.label : "TALK TO SAAD"}</span>
               </div>
               <div style={{
-                fontSize: 10, color: "#f8d878", background: "#181d24",
-                padding: "1px 4px"
+                fontSize: 10, color: "#f6e09a", background: "#272b33", border: "1px solid #121418",
+                boxShadow: "inset 1px 1px 0 #707887", padding: "1px 5px"
               }}>SPACE/A</div>
             </div>
           )}
@@ -619,26 +618,28 @@ export default function NewsroomScene() {
           {phase !== "free" && (
             <div style={{
               position: "absolute", top: 16, left: 8, right: 8,
-              padding: "8px 10px 6px",
-              ...rpgFrameStyle("/assets/ui/dialog_dark.png", 8, 10),
+              padding: "10px 14px 8px",
+              ...rpgFrameStyle("slab"),
               zIndex: 500,
-              boxShadow: "0 4px 0 rgba(0,0,0,0.6)",
             }}>
+              <StoneCornerBolts />
               <div style={{
-                position: "absolute", top: -18, left: 44,
-                background: "#8a2222", border: "2px solid #f4e8d0",
-                padding: "1px 7px", fontSize: 13, color: "#fff8e6",
+                position: "absolute", top: -17, left: 46,
+                background: "#2c313a", border: "2px solid #14161b",
+                boxShadow: "inset 1px 1px 0 #8f98a8, inset -1px -1px 0 #1b1e24, 0 2px 0 #090a0d",
+                padding: "1px 8px", fontSize: 13, color: "#f4c8b8", textShadow: "1px 1px 0 #14161b",
               }}>SAAD IBRA</div>
               <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                 <div style={{
                   width: 32, height: 36, minWidth: 32,
-                  background: "rgba(0,0,0,0.25)", border: "2px solid #68707c",
+                  background: "#23272f", border: "2px solid #14161b",
+                  boxShadow: "inset 2px 2px 0 #15171c, inset -1px -1px 0 #737c8b",
                   display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
                 }}>
                   <PixelSprite sheet="heroZelda" sx={0} sy={4} sw={16} sh={24} scale={1.5} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 28, color: "#f4f2ec" }}>
+                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 28, color: "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
                     {introLine}
                     <span style={{ animation: "dialogBlink 0.5s step-end infinite" }}>▊</span>
                   </div>
@@ -647,12 +648,13 @@ export default function NewsroomScene() {
                       onClick={() => setPhase("free")}
                       style={{
                         fontFamily: "'Micro 5', monospace", fontSize: 13,
-                        background: "#2c343e", color: "#f8d878", border: "2px solid #f4e8d0",
+                        background: "#333944", color: "#f6ecd2", border: "2px solid #14161b",
+                        boxShadow: "inset 1px 1px 0 #8d96a6, inset -1px -1px 0 #1e222a, 0 2px 0 #0a0b0e",
                         padding: "4px 10px", cursor: "pointer",
                         display: "flex", alignItems: "center"
                       }}
                     >
-                      <span style={{ fontSize: 9, color: "#d0d8e0", marginRight: 6, background: "#181d24", padding: "1px 4px" }}>SPACE/A</span>
+                      <span style={{ fontSize: 9, color: "#f0d486", marginRight: 6, background: "#1f232a", padding: "1px 4px" }}>SPACE/A</span>
                       GET TO WORK
                     </button>
                   </div>

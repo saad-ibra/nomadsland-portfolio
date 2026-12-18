@@ -140,3 +140,50 @@ export function getTreeOffset(r, c) {
   if (oy > 0 && isSensitive(MAP[r + 1]?.[c])) oy = 0;
   return { ox, oy };
 }
+
+/**
+ * Shared pixel-space distance to the spreading Chemistry Lab disease perimeter,
+ * returning { dist, severity } so terrain ground tendrils and tree blight stay 1:1 aligned.
+ */
+export function getLabBlightAtPixel(wx, wy) {
+  const cx = 28.5 * 32;
+  const cy = 17.5 * 32;
+  const dx = wx - cx;
+  const dy = (wy - cy) * 1.04;
+  const ang = Math.atan2(dy, dx);
+  const tendril =
+    Math.sin(ang * 4 + 0.5) * 34 +
+    Math.cos(ang * 7 - 1.1) * 22 +
+    Math.sin(wx * 0.042 + wy * 0.025) * 14 +
+    Math.cos(wy * 0.048 - wx * 0.022) * 12;
+  const dist = Math.hypot(dx, dy) - tendril;
+  const severity = dist < 96 ? 2 : dist <= 168 ? 1 : 0;
+  return { dist, severity };
+}
+
+/**
+ * Computes organic Lab blight/disease severity (0 = healthy, 1 = creeping edge, 2 = core blight)
+ * spreading irregularly out from the Chemistry Lab (cols 26..30, rows 15..18) toward surrounding trees.
+ */
+export function getLabBlightSeverity(r, c) {
+  if (r < 12 || r > 25 || c < 20 || c > 35) return 0;
+  const tile = MAP[r]?.[c];
+  if (tile === undefined || tile === 4 || tile === 10 || tile === 11) return 0;
+  return getLabBlightAtPixel(c * 32 + 16, r * 32 + 16).severity;
+}
+
+/**
+ * Trees on Lab island contract the spreading Lab disease if rooted in or adjacent to blighted earth.
+ */
+export function getLabTreeBlight(r, c) {
+  if (r < 12 || r > 25 || c < 20 || c > 36) return 0;
+  let maxSev = getLabBlightSeverity(r, c);
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (dr === 0 && dc === 0) continue;
+      const adj = getLabBlightSeverity(r + dr, c + dc);
+      if (adj > maxSev) maxSev = adj;
+    }
+  }
+  return maxSev;
+}

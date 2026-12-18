@@ -13,13 +13,13 @@ import PlayerSprite from "../components/sprites/PlayerSprite";
 import ControlBar from "../components/ui/ControlBar";
 import SaadSprite from "../components/sprites/SaadSprite";
 import PixelSprite from "../components/sprites/PixelSprite";
-import { rpgFrameStyle } from "../components/ui/DialogueBox";
+import { rpgFrameStyle, StoneCornerBolts } from "../components/ui/DialogueBox";
 import { Building } from "../components/village/Buildings.jsx";
 
 import { useTerrainCanvas } from "../hooks/useTerrainCanvas";
 import {
   MAP, MAP_COLS, MAP_ROWS, SHOPS, SHOP_TILES, START_POS,
-  VILLAGE_PROPS, PROP_TILES, getTreeOffset,
+  VILLAGE_PROPS, PROP_TILES, getTreeOffset, getLabTreeBlight,
 } from "../data/village";
 
 // ============================================================
@@ -548,6 +548,13 @@ export default function VillageScene() {
             w = sheet === "treePine" ? 48 : 56;
           }
           const { ox, oy } = getTreeOffset(r, c);
+          const treeBlight = getLabTreeBlight(r, c);
+          const blightFilter =
+            treeBlight === 2
+              ? "saturate(0.32) hue-rotate(-32deg) brightness(0.76) contrast(1.12)"
+              : treeBlight === 1
+                ? "saturate(0.58) hue-rotate(16deg) brightness(0.87)"
+                : undefined;
           nodes.push(
             <div
               key={`tree-${r}-${c}`}
@@ -558,6 +565,7 @@ export default function VillageScene() {
                 width: w,
                 height: 64,
                 zIndex: r * 10 + 2 + (oy > 1 ? 1 : 0),
+                filter: blightFilter,
                 pointerEvents: "none",
               }}
             >
@@ -599,9 +607,26 @@ export default function VillageScene() {
 
   const bridgeNodes = bridgeSpans
     .filter(({ r, startCol: sc, count }) => r >= startRow && r < endRow && sc + count >= startCol && sc < endCol)
-    .map(({ r, startCol: sc, count }) => {
+    .flatMap(({ r, startCol: sc, count }) => {
       const underBridge = isSailing && Math.abs(pos.row - r) <= 1 && pos.col >= sc - 1 && pos.col <= sc + count;
-      return (
+      const renderSlices = (sy, sh) =>
+        Array.from({ length: count }, (_, i) => {
+          const sliceX = i === 0 ? 0 : i === count - 1 ? 64 : 32;
+          return (
+            <PixelSprite
+              key={i}
+              sheet="bridgeWood"
+              sx={sliceX}
+              sy={sy}
+              sw={32}
+              sh={sh}
+              scale={1}
+            />
+          );
+        });
+
+      return [
+        // Bridge back railing & plank deck behind the player walking on row r
         <div
           key={`br-${r}-${sc}`}
           style={{
@@ -615,22 +640,25 @@ export default function VillageScene() {
             pointerEvents: "none",
           }}
         >
-          {Array.from({ length: count }, (_, i) => {
-            const sliceX = i === 0 ? 0 : i === count - 1 ? 64 : 32;
-            return (
-              <PixelSprite
-                key={i}
-                sheet="bridgeWood"
-                sx={sliceX}
-                sy={0}
-                sw={32}
-                sh={40}
-                scale={1}
-              />
-            );
-          })}
-        </div>
-      );
+          {renderSlices(0, 40)}
+        </div>,
+        // Foreground front bridge railing rendered in front of hero's legs/boots when crossing
+        <div
+          key={`br-rail-${r}-${sc}`}
+          style={{
+            position: "absolute",
+            left: sc * TILE,
+            top: r * TILE + 24,
+            width: count * TILE,
+            height: 12,
+            display: "flex",
+            zIndex: underBridge ? 260 : r * 10 + 8,
+            pointerEvents: "none",
+          }}
+        >
+          {renderSlices(28, 12)}
+        </div>,
+      ];
     });
 
   const isNearNpc = Math.abs(9 - pos.col) <= 1 && Math.abs(22 - pos.row) <= 1;
@@ -914,55 +942,59 @@ export default function VillageScene() {
             <div 
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
-              position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", padding: "2px 10px",
-              ...rpgFrameStyle("/assets/ui/nine_path_panel.png", 6, 6),
+              position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", padding: "3px 10px",
+              ...rpgFrameStyle("slab", { compact: true }),
               zIndex: 6000, pointerEvents: "auto", cursor: "pointer", display: "flex", gap: 8, alignItems: "center",
-              boxShadow: "0 3px 0 rgba(0,0,0,0.45)", whiteSpace: "nowrap", color: "#1d1208"
+              whiteSpace: "nowrap", color: "#f3efe4"
             }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 11, color: "#1d1208" }}>
+              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 11, color: "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
                 {(Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1) && <span>TALK TO SAAD</span>}
                 {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && activeShop && <><DoorOpen size={8} /><span>ENTER {activeShop.label}</span></>}
                 {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isOnBoat && <span>SAIL BOAT</span>}
                 {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isNearDockWhileSailing && <span>DROP ANCHOR</span>}
                 {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isStandingOnDock && !isOnBoat && <span>BOARD BOAT</span>}
               </div>
-              <div style={{ fontSize: 10, color: "#f8d878", background: "#3c2210", padding: "1px 5px" }}>SPACE/A</div>
+              <div style={{ fontSize: 10, color: "#f6e09a", background: "#272b33", border: "1px solid #121418", boxShadow: "inset 1px 1px 0 #707887", padding: "1px 5px" }}>SPACE/A</div>
             </div>
           )}
 
           {/* Intro dialogue */}
           {phase !== "free" && (
             <div style={{
-              position: "absolute", top: 16, left: 8, right: 8, padding: "8px 10px 6px",
-              ...rpgFrameStyle("/assets/ui/nine_path_panel.png", 6, 12),
-              boxShadow: "0 5px 0 rgba(0,0,0,0.45)", zIndex: 6000
+              position: "absolute", top: 16, left: 8, right: 8, padding: "10px 14px 8px",
+              ...rpgFrameStyle("slab"),
+              zIndex: 6000
             }}>
+              <StoneCornerBolts />
               <div style={{
-                position: "absolute", top: -18, left: 44, background: "#2d5a2e", border: "2px solid #f4e8d0",
-                padding: "1px 7px", fontSize: 13, color: "#fff8e0",
+                position: "absolute", top: -17, left: 46, background: "#2c313a", border: "2px solid #14161b",
+                boxShadow: "inset 1px 1px 0 #8f98a8, inset -1px -1px 0 #1b1e24, 0 2px 0 #090a0d",
+                padding: "1px 8px", fontSize: 13, color: "#cde8b5", textShadow: "1px 1px 0 #14161b",
               }}>SAAD IBRA</div>
               <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                 <div style={{
                   width: 32, height: 36, minWidth: 32,
-                  background: "rgba(0,0,0,0.18)", border: "2px solid #4a2810",
+                  background: "#23272f", border: "2px solid #14161b",
+                  boxShadow: "inset 2px 2px 0 #15171c, inset -1px -1px 0 #737c8b",
                   display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
                 }}>
                   <PixelSprite sheet="heroZelda" sx={0} sy={4} sw={16} sh={24} scale={1.5} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, lineHeight: 2.1, minHeight: 28, color: "#1d1208" }}>
+                  <div style={{ fontSize: 16, lineHeight: 2.1, minHeight: 28, color: "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
                     This is the village. Each building leads to a different part of my work. Walk up to any door and press{' '}
-                    <span style={{ display: "inline-block", background: "#3c2210", border: "1px solid #1c0e06", borderBottomWidth: 2, padding: "1px 5px", fontFamily: "'Micro 5', monospace", fontSize: 13, lineHeight: 1.15, verticalAlign: "middle", color: "#fff", margin: "0 2px", whiteSpace: "nowrap" }}>SPACE</span>
+                    <span style={{ display: "inline-block", background: "#272b33", border: "1px solid #121418", borderBottomWidth: 2, boxShadow: "inset 1px 1px 0 #707887", padding: "1px 5px", fontFamily: "'Micro 5', monospace", fontSize: 13, lineHeight: 1.15, verticalAlign: "middle", color: "#f6e09a", margin: "0 2px", whiteSpace: "nowrap", textShadow: "none" }}>SPACE</span>
                     {' '}to step inside.
                     <span style={{ animation: "dialogBlink 0.5s step-end infinite" }}>&#x258A;</span>
                   </div>
                   <div style={{ marginTop: 6, display: "flex", justifyContent: "flex-end" }}>
                     <button onClick={() => setPhase("free")} onPointerDown={(e) => { e.preventDefault(); setPhase("free"); }} style={{
-                      fontFamily: "'Micro 5', monospace", fontSize: 13, background: "#4a2810", color: "#fff8e0",
-                      border: "2px solid #241004", padding: "4px 10px", cursor: "pointer",
+                      fontFamily: "'Micro 5', monospace", fontSize: 13, background: "#333944", color: "#f6ecd2",
+                      border: "2px solid #14161b", boxShadow: "inset 1px 1px 0 #8d96a6, inset -1px -1px 0 #1e222a, 0 2px 0 #0a0b0e",
+                      padding: "4px 10px", cursor: "pointer",
                       display: "flex", alignItems: "center",
                     }}>
-                      <span style={{ fontSize: 9, color: "#f4d078", marginRight: 6, background: "#2a1406", padding: "1px 4px" }}>SPACE/A</span>
+                      <span style={{ fontSize: 9, color: "#f0d486", marginRight: 6, background: "#1f232a", padding: "1px 4px" }}>SPACE/A</span>
                       GOT IT
                     </button>
                   </div>

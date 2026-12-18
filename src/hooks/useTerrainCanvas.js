@@ -1,5 +1,5 @@
 import { useRef, useLayoutEffect } from "react";
-import { MAP, MAP_COLS, MAP_ROWS, getTreeOffset } from "../data/village";
+import { MAP, MAP_COLS, MAP_ROWS, getTreeOffset, getLabBlightAtPixel } from "../data/village";
 import { TILE } from "../engine/constants";
 import { loadImages, getCachedImagesSync } from "../engine/assetLoader";
 import { SHEETS } from "../engine/spriteAtlas";
@@ -37,11 +37,6 @@ function isSolidShoreNeighbor(r, c) {
 function isPathConnected(r, c) {
   const t = tileAt(r, c);
   return t === 1 || t === 9 || t === 10 || t === 11;
-}
-
-function isDryZone(r, c) {
-  const distToLab = Math.hypot(r - 17, c - 28);
-  return distToLab <= 4.6;
 }
 
 function distToAnyLand(r, c) {
@@ -135,6 +130,90 @@ function gradeLandPalette(ctx, w, h) {
     }
   }
   ctx.putImageData(img, 0, 0);
+}
+
+/**
+ * Spreads organic pixel-level Lab disease/blight across the Lab island ground,
+ * creeping in jagged 2x2 pixel tendrils toward surrounding trees with zero green specks inside dry ground.
+ */
+function applyLabBlightDisease(ctx) {
+  const x0 = 20 * TILE;
+  const y0 = 13 * TILE;
+  const bw = 16 * TILE;
+  const bh = 12 * TILE;
+  const img = ctx.getImageData(x0, y0, bw, bh);
+  const d = img.data;
+
+  for (let ly = 0; ly < bh; ly += 2) {
+    const wy = y0 + ly;
+    const r = Math.floor(wy / TILE);
+    for (let lx = 0; lx < bw; lx += 2) {
+      const wx = x0 + lx;
+      const c = Math.floor(wx / TILE);
+      const tile = tileAt(r, c);
+      if (tile === 4 || tile === 8 || tile === 9 || tile === 10 || tile === 11) continue;
+
+      const idx0 = (ly * bw + lx) * 4;
+      if (d[idx0 + 3] === 0) continue;
+
+      const { dist, severity: baseSev } = getLabBlightAtPixel(wx, wy);
+      if (dist > 158) continue;
+
+      let h2 = (((wx >> 1) * 374761393) ^ ((wy >> 1) * 668265263)) >>> 0;
+      h2 = Math.imul(h2 ^ (h2 >>> 13), 0x5bd1e995) >>> 0;
+      h2 = (h2 ^ (h2 >>> 15)) >>> 0;
+
+      // Crisp 6px organic ragged perimeter (zero scattered green islands inside dry ground)
+      if (dist > 152) {
+        const edgeNorm = (158 - dist) / 6;
+        if ((h2 % 100) >= edgeNorm * 100) continue;
+      }
+
+      // Organic dithered transition between core Lab corruption (sev 2) and outer dry blight (sev 1)
+      let sev = baseSev;
+      if (dist >= 86 && dist <= 108) {
+        const coreMix = (108 - dist) / 22;
+        sev = (h2 % 100) < coreMix * 100 ? 2 : 1;
+      }
+
+      for (let sy = 0; sy < 2; sy++) {
+        for (let sx = 0; sx < 2; sx++) {
+          const pidx = ((ly + sy) * bw + (lx + sx)) * 4;
+          if (d[pidx + 3] === 0) continue;
+          const pr = d[pidx];
+          const pg = d[pidx + 1];
+          const pb = d[pidx + 2];
+          // Preserve subtle path/soil texture luminance while eliminating every green hue
+          const lum = (pr * 0.3 + pg * 0.55 + pb * 0.15) / 145;
+          const clampLum = Math.max(0.76, Math.min(1.18, lum));
+          const isTrack = tile === 1 ? 0.91 : 1.0;
+
+          if (sev === 2) {
+            // Core Lab corruption: parched ashen plum-taupe soil + scattered dark fissures
+            const isFissure = (h2 & 63) === 0;
+            if (isFissure) {
+              d[pidx] = 68; d[pidx + 1] = 52; d[pidx + 2] = 66;
+            } else {
+              d[pidx]     = Math.min(255, Math.round(118 * clampLum * isTrack));
+              d[pidx + 1] = Math.min(255, Math.round(100 * clampLum * isTrack));
+              d[pidx + 2] = Math.min(255, Math.round(106 * clampLum * isTrack));
+            }
+          } else {
+            // Outer spreading dry disease: desiccated dead ochre-straw earth (zero green specks)
+            const isSpore = (h2 & 127) === 7;
+            if (isSpore) {
+              d[pidx] = 104; d[pidx + 1] = 88; d[pidx + 2] = 66;
+            } else {
+              d[pidx]     = Math.min(255, Math.round(156 * clampLum * isTrack));
+              d[pidx + 1] = Math.min(255, Math.round(134 * clampLum * isTrack));
+              d[pidx + 2] = Math.min(255, Math.round(86 * clampLum * isTrack));
+            }
+          }
+        }
+      }
+    }
+  }
+  ctx.putImageData(img, x0, y0);
 }
 
 function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
@@ -261,33 +340,6 @@ function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
       const [gx, gy] = h % 3 === 0 ? grassVariants[h % grassVariants.length] : [0, 0];
       drawTile16(lCtx, po, gx, gy, x, y);
 
-      if (isDryZone(r, c) && tile !== 8 && tile !== 9) {
-        for (let qy = 0; qy < 2; qy++) {
-          for (let qx = 0; qx < 2; qx++) {
-            const dr = qy === 0 ? -1 : 1;
-            const dc = qx === 0 ? -1 : 1;
-            const v = isDryZone(r + dr, c);
-            const hz = isDryZone(r, c + dc);
-            let sx = 13;
-            let sy = 1;
-            if (v && hz) {
-              sx = 13;
-              sy = 1;
-            } else if (!v && !hz) {
-              sx = qx === 0 ? 10 : 12;
-              sy = qy === 0 ? 0 : 2;
-            } else if (!v && hz) {
-              sx = 11;
-              sy = qy === 0 ? 0 : 2;
-            } else {
-              sx = qx === 0 ? 10 : 12;
-              sy = 1;
-            }
-            blit8(lCtx, po, sx, sy, qx, qy, x + qx * 16, y + qy * 16);
-          }
-        }
-      }
-
       if (tile === 1) {
         for (let qy = 0; qy < 2; qy++) {
           for (let qx = 0; qx < 2; qx++) {
@@ -351,8 +403,9 @@ function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
     }
   }
 
-  // Enrich terrain grass & dirt palette before compositing soft ground shadows
+  // Enrich terrain grass & dirt palette before applying organic Lab blight spread
   gradeLandPalette(lCtx, W, H);
+  applyLabBlightDisease(lCtx);
 
   // 1) Merged tree canopy shadows (drawn opaque offscreen -> composited once with source-atop
   // so neighboring trees merge smoothly into one forest shadow without overlap seams)

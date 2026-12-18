@@ -621,15 +621,15 @@ export default function NomadshomeScene() {
             <div 
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
-              position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", padding: "2px 8px",
-              ...rpgFrameStyle("/assets/ui/dialog_wood.png", 8, 6),
+              position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", padding: "3px 10px",
+              ...rpgFrameStyle("slab", { compact: true }),
               zIndex: 6000, pointerEvents: "auto", cursor: "pointer", display: "flex", gap: 8, alignItems: "center",
-              boxShadow: "0 3px 0 rgba(0,0,0,0.55)", whiteSpace: "nowrap"
+              whiteSpace: "nowrap"
             }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, color: "#fff8e6" }}>
+              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, color: "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
                 <span>{activePrompt}</span>
               </div>
-              <div style={{ fontSize: 10, color: "#f4d078", background: "#241002", padding: "1px 4px" }}>SPACE/A</div>
+              <div style={{ fontSize: 10, color: "#f6e09a", background: "#272b33", border: "1px solid #121418", boxShadow: "inset 1px 1px 0 #707887", padding: "1px 5px" }}>SPACE/A</div>
             </div>
           )}
 

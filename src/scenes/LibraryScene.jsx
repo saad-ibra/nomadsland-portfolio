@@ -11,7 +11,7 @@ import SaadSprite from "../components/sprites/SaadSprite";
 import ExitDoor from "../components/sprites/ExitDoor";
 import PixelSprite from "../components/sprites/PixelSprite";
 import InteriorTilemapCanvas, { paintZeldaWall } from "../components/ui/InteriorTilemapCanvas";
-import { rpgFrameStyle } from "../components/ui/DialogueBox";
+import { rpgFrameStyle, StoneCornerBolts } from "../components/ui/DialogueBox";
 import { SHEETS } from '../engine/spriteAtlas';
 import { getPrefetchedGoodreads } from '../engine/assetLoader';
 import { TILE } from '../engine/constants';
@@ -671,7 +671,7 @@ export default function LibraryScene() {
   
   const transitionTime = (0.14 / speedMultiplier).toFixed(2);
 
-  const libKeycapStyle = { display: "inline-block", background: "#2a2a40", border: "1px solid #f4e8d0", borderBottomWidth: 2, borderBottomColor: "#0a0a18", padding: "1px 4px", borderRadius: 2, fontFamily: "'Micro 5', monospace", color: "#f8d878", boxShadow: "0 1px 0 #0a0a18", margin: "0 2px", whiteSpace: "nowrap", animation: "keycapGlow 2s ease-in-out infinite" };
+  const libKeycapStyle = { display: "inline-block", background: "#272b33", border: "1px solid #121418", borderBottomWidth: 2, boxShadow: "inset 1px 1px 0 #707887", padding: "1px 5px", fontFamily: "'Micro 5', monospace", color: "#f6e09a", margin: "0 2px", whiteSpace: "nowrap", textShadow: "none" };
 
   return (
     <div ref={containerRef} style={{
@@ -786,18 +786,17 @@ export default function LibraryScene() {
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
               position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)",
-              padding: "2px 8px",
-              ...rpgFrameStyle("/assets/ui/dialog_parchment.png", 6, 6),
+              padding: "3px 10px",
+              ...rpgFrameStyle("slab", { compact: true }),
               zIndex: 650, pointerEvents: "auto", cursor: "pointer", display: "flex", gap: 8, alignItems: "center",
-              boxShadow: "0 3px 0 rgba(0,0,0,0.55)"
             }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, color: "#1f1810" }}>
+              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, color: "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
                 {activeShelf ? getShelfIcon(activeShelf.id, 8) : null}
                 <span>{activeShelf ? activeShelf.label.toUpperCase() : "TALK TO SAAD"}</span>
               </div>
               <div style={{
-                fontSize: 10, color: "#f8d878", background: "#382414",
-                padding: "1px 4px"
+                fontSize: 10, color: "#f6e09a", background: "#272b33", border: "1px solid #121418",
+                boxShadow: "inset 1px 1px 0 #707887", padding: "1px 5px"
               }}>SPACE/A</div>
             </div>
           )}
@@ -806,43 +805,44 @@ export default function LibraryScene() {
           {phase !== "free" && (
             <div style={{
               position: "absolute", top: 16, left: 8, right: 8,
-              padding: "8px 10px 6px",
-              ...rpgFrameStyle("/assets/ui/dialog_parchment.png", 6, 10),
-              boxShadow: "0 4px 0 rgba(0,0,0,0.55)",
+              padding: "10px 14px 8px",
+              ...rpgFrameStyle("slab"),
               zIndex: 650,
             }}>
-              <div style={{ position: "absolute", top: -18, left: 44, background: "#4a2c1c", border: "2px solid #f4e8d0", padding: "1px 7px", fontSize: 13, color: "#ffe49c" }}>SAAD IBRA</div>
+              <StoneCornerBolts />
+              <div style={{ position: "absolute", top: -17, left: 46, background: "#2c313a", border: "2px solid #14161b", boxShadow: "inset 1px 1px 0 #8f98a8, inset -1px -1px 0 #1b1e24, 0 2px 0 #090a0d", padding: "1px 8px", fontSize: 13, color: "#f4dfb0", textShadow: "1px 1px 0 #14161b" }}>SAAD IBRA</div>
               <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                 <div style={{
                   width: 32, height: 36, minWidth: 32,
-                  background: "rgba(0,0,0,0.18)", border: "2px solid #4a2c1c",
+                  background: "#23272f", border: "2px solid #14161b",
+                  boxShadow: "inset 2px 2px 0 #15171c, inset -1px -1px 0 #737c8b",
                   display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
                 }}>
                   <PixelSprite sheet="heroZelda" sx={0} sy={4} sw={16} sh={24} scale={1.5} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 30, color: "#1f1810" }}>
+                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 30, color: "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
                     {renderControlText(dialogueText, libKeycapStyle)}
                     <span style={{ opacity: dialogueText.length < currentLine.length ? 1 : 0, animation: "dialogBlink 0.5s step-end infinite" }}>▊</span>
                   </div>
                   {phase === "intro" && dialogueText.length >= currentLine.length && (
                     <div style={{ display: "flex", gap: 10, marginTop: 6 }}>
-                      <button onClick={skipIntro} style={{ fontFamily: "'Micro 5', monospace", fontSize: 13, background: "#583420", color: "#fff8e6", border: "2px solid #2a180c", padding: "4px 10px", cursor: "pointer", display: "flex", alignItems: "center" }}>
-                        <span style={{ fontSize: 9, color: "#f4d078", marginRight: 6, background: "#381c10", padding: "1px 4px" }}>SPACE</span>
+                      <button onClick={skipIntro} style={{ fontFamily: "'Micro 5', monospace", fontSize: 13, background: "#333944", color: "#f6ecd2", border: "2px solid #14161b", boxShadow: "inset 1px 1px 0 #8d96a6, inset -1px -1px 0 #1e222a, 0 2px 0 #0a0b0e", padding: "4px 10px", cursor: "pointer", display: "flex", alignItems: "center" }}>
+                        <span style={{ fontSize: 9, color: "#f0d486", marginRight: 6, background: "#1f232a", padding: "1px 4px" }}>SPACE</span>
                         GOT IT
                       </button>
                     </div>
                   )}
                   {phase === "touring" && (
-                    <button onClick={endTour} style={{ fontFamily: "'Micro 5', monospace", fontSize: 12, background: "transparent", color: "#4a2c1c", border: "none", padding: "4px 0 0", cursor: "pointer", textDecoration: "underline", display: "flex", alignItems: "center" }}>
-                      <span style={{ fontSize: 8, color: "#4a2c1c", marginRight: 4, border: "1px solid #4a2c1c", padding: "1px 2px" }}>ESC</span>
+                    <button onClick={endTour} style={{ fontFamily: "'Micro 5', monospace", fontSize: 12, background: "transparent", color: "#f0d486", border: "none", padding: "4px 0 0", cursor: "pointer", textDecoration: "underline", display: "flex", alignItems: "center" }}>
+                      <span style={{ fontSize: 8, color: "#f6e09a", marginRight: 4, background: "#272b33", border: "1px solid #121418", padding: "1px 3px" }}>ESC</span>
                       skip tour &gt;
                     </button>
                   )}
                 </div>
               </div>
               {phase === "touring" && dialogueText.length >= currentLine.length && (
-                <div style={{ position: "absolute", right: 12, bottom: 8, fontSize: 18, animation: "dialogBlink 0.8s step-end infinite", color: "#4a2c1c" }}>v</div>
+                <div style={{ position: "absolute", right: 12, bottom: 8, fontSize: 18, animation: "dialogBlink 0.8s step-end infinite", color: "#f0d486" }}>v</div>
               )}
             </div>
           )}

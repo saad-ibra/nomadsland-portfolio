@@ -19,7 +19,7 @@ import ExitDoor from '../components/sprites/ExitDoor';
 import SaadSprite from '../components/sprites/SaadSprite';
 import PixelSprite from '../components/sprites/PixelSprite';
 import InteriorTilemapCanvas from '../components/ui/InteriorTilemapCanvas';
-import { rpgFrameStyle } from '../components/ui/DialogueBox';
+import { rpgFrameStyle, StoneCornerBolts } from '../components/ui/DialogueBox';
 import { SHEETS } from '../engine/spriteAtlas';
 
 class ErrorBoundary extends React.Component {
@@ -603,7 +603,7 @@ export default function ChemistryLabScene() {
 
   const activeStation    = layout.stations.find(s => s.id === nearStation);
   const openStationData  = layout.stations.find(s => s.id === openStation);
-  const labKeycapStyle = { display: "inline-block", background: "#0c2e1e", border: "1px solid #80c8a0", borderBottomWidth: 2, borderBottomColor: "#041810", padding: "1px 4px", borderRadius: 2, fontFamily: "'Micro 5', monospace", color: "#a8e8a8", boxShadow: "0 1px 0 #041810", margin: "0 2px", whiteSpace: "nowrap", animation: "keycapGlow 2s ease-in-out infinite" };
+  const labKeycapStyle = { display: "inline-block", background: "#272b33", border: "1px solid #121418", borderBottomWidth: 2, boxShadow: "inset 1px 1px 0 #707887", padding: "1px 5px", fontFamily: "'Micro 5', monospace", color: "#8cf2ce", margin: "0 2px", whiteSpace: "nowrap", textShadow: "none" };
   const introLine        = reposLoaded
     ? `My lab. Every terminal connects to a GitHub repo. ${stats.public} public, ${stats.private} private. Walk up to one and press SPACE.`
     : "Pulling data from GitHub...";
@@ -790,19 +790,19 @@ export default function ChemistryLabScene() {
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
               position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)",
-              padding: "2px 8px",
-              ...rpgFrameStyle("/assets/ui/dialog_teal.png", 8, 6),
+              padding: "3px 10px",
+              ...rpgFrameStyle("slab", { compact: true }),
               zIndex: 500, pointerEvents: "auto", cursor: "pointer",
               display: "flex", gap: 8, alignItems: "center",
-              boxShadow: "0 3px 0 rgba(0,0,0,0.6)", whiteSpace: "nowrap",
+              whiteSpace: "nowrap",
             }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 10, color: activeStation ? (activeStation.id === "chalkboard" ? "#b0f0b8" : activeStation.isPrivate ? "#ff8888" : "#60ffc0") : "#e6fff8" }}>
+              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 10, color: activeStation ? (activeStation.id === "chalkboard" ? "#b0f0b8" : activeStation.isPrivate ? "#ff9b9b" : "#8cf2ce") : "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
                 {activeStation ? (activeStation.id === "chalkboard" ? <ScrollText size={7} /> : <Terminal size={7} />) : null}
                 <span>{activeStation ? activeStation.label.slice(0, 22).toUpperCase() : "TALK TO SAAD"}</span>
               </div>
               <div style={{
-                fontSize: 10, color: "#60ffc0", background: "#06181c",
-                padding: "1px 4px"
+                fontSize: 10, color: "#8cf2ce", background: "#272b33", border: "1px solid #121418",
+                boxShadow: "inset 1px 1px 0 #707887", padding: "1px 5px"
               }}>SPACE/A</div>
             </div>
           )}
@@ -811,25 +811,28 @@ export default function ChemistryLabScene() {
           {phase !== "free" && (
             <div style={{
               position: "absolute", top: 16, left: 8, right: 8,
-              padding: "8px 10px 6px",
-              ...rpgFrameStyle("/assets/ui/dialog_teal.png", 8, 10),
-              boxShadow: "0 4px 0 rgba(0,0,0,0.6)", zIndex: 500,
+              padding: "10px 14px 8px",
+              ...rpgFrameStyle("slab"),
+              zIndex: 500,
             }}>
+              <StoneCornerBolts />
               <div style={{
-                position: "absolute", top: -18, left: 44,
-                background: "#0d3840", border: "2px solid #60ffc0",
-                padding: "1px 7px", fontSize: 13, color: "#60ffc0",
+                position: "absolute", top: -17, left: 46,
+                background: "#2c313a", border: "2px solid #14161b",
+                boxShadow: "inset 1px 1px 0 #8f98a8, inset -1px -1px 0 #1b1e24, 0 2px 0 #090a0d",
+                padding: "1px 8px", fontSize: 13, color: "#8cf2ce", textShadow: "1px 1px 0 #14161b",
               }}>SAAD IBRA</div>
               <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                 <div style={{
                   width: 32, height: 36, minWidth: 32,
-                  background: "rgba(0,0,0,0.25)", border: "2px solid #2a7078",
+                  background: "#23272f", border: "2px solid #14161b",
+                  boxShadow: "inset 2px 2px 0 #15171c, inset -1px -1px 0 #737c8b",
                   display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
                 }}>
                   <PixelSprite sheet="heroZelda" sx={0} sy={2} sw={16} sh={24} scale={1.75} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 28, color: "#e6fff8" }}>
+                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 28, color: "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
                     {renderControlText(introLine, labKeycapStyle)}
                     <span style={{ animation: "dialogBlink 0.5s step-end infinite" }}>▊</span>
                   </div>
@@ -838,11 +841,12 @@ export default function ChemistryLabScene() {
                       onClick={() => setPhase("free")}
                       style={{
                         fontFamily: "'Micro 5', monospace", fontSize: 13,
-                        background: "#0a2a30", color: "#60ffc0", border: "2px solid #60ffc0",
+                        background: "#333944", color: "#f6ecd2", border: "2px solid #14161b",
+                        boxShadow: "inset 1px 1px 0 #8d96a6, inset -1px -1px 0 #1e222a, 0 2px 0 #0a0b0e",
                         padding: "4px 10px", cursor: "pointer", display: "flex", alignItems: "center"
                       }}
                     >
-                      <span style={{ fontSize: 9, color: "#b0ffdf", marginRight: 6, background: "#06181c", padding: "1px 4px" }}>SPACE/A</span>
+                      <span style={{ fontSize: 9, color: "#8cf2ce", marginRight: 6, background: "#1f232a", padding: "1px 4px" }}>SPACE/A</span>
                       ENTER LAB
                     </button>
                   </div>
