@@ -8,17 +8,13 @@ export const SHEETS = {
   innerZelda:     { src: '/assets/tilesets/inner_zelda.png',     w: 640, h: 400 },
   objectsZelda:   { src: '/assets/tilesets/objects_zelda.png',   w: 528, h: 320 },
   punyOverworld:  { src: '/assets/tilesets/puny_overworld.png',  w: 432, h: 1040 },
-  punyDungeon:    { src: '/assets/tilesets/puny_dungeon.png',    w: 416, h: 320 },
   punyAutumn:     { src: '/assets/tilesets/puny_autumn.png',     w: 336, h: 368 },
-  punyTrees:      { src: '/assets/tilesets/puny_trees.png',      w: 96,  h: 48 },
   interior16:     { src: '/assets/tilesets/interior16.png',      w: 256, h: 256 },
   indoorProps:    { src: '/assets/tilesets/indoor_props.png',    w: 128, h: 432 },
   buildingsRpg:   { src: '/assets/tilesets/buildings_rpg.png',   w: 384, h: 384 },
-  roofsRpg:       { src: '/assets/tilesets/roofs_rpg.png',       w: 512, h: 512 },
   indoorsRpg:     { src: '/assets/tilesets/indoors_rpg.png',     w: 320, h: 352 },
   floorsRpg:      { src: '/assets/tilesets/floors_rpg.png',      w: 288, h: 224 },
   extra1Rpg:      { src: '/assets/tilesets/extra1_rpg.png',      w: 160, h: 256 },
-  extra2Rpg:      { src: '/assets/tilesets/extra2_rpg.png',      w: 192, h: 192 },
   natureProps:    { src: '/assets/tilesets/nature_props.png',    w: 480, h: 128 },
   crystalsProps:  { src: '/assets/tilesets/crystals_props.png',  w: 448, h: 352 },
   labFloor:       { src: '/assets/tilesets/lab_floor.png',       w: 176, h: 288 },
@@ -31,12 +27,20 @@ export const SHEETS = {
   heroZelda:      { src: '/assets/sprites/hero_zelda.png',       w: 272, h: 256 },
   archerGreen:    { src: '/assets/sprites/archer_green.png',     w: 768, h: 256 },
   mageCyan:       { src: '/assets/sprites/mage_cyan.png',        w: 768, h: 256 },
-  soldierBlue:    { src: '/assets/sprites/soldier_blue.png',     w: 768, h: 256 },
   warriorRed:     { src: '/assets/sprites/warrior_red.png',      w: 768, h: 256 },
   labNpcs:        { src: '/assets/sprites/lab_npcs.png',         w: 304, h: 192 },
   vehicles:       { src: '/assets/sprites/vehicles.png',         w: 288, h: 64 },
   fishes:         { src: '/assets/sprites/fishes.png',           w: 128, h: 32 },
 };
+
+export const UI_SKINS = [
+  '/assets/ui/dialog_dark.png',
+  '/assets/ui/dialog_navy.png',
+  '/assets/ui/dialog_parchment.png',
+  '/assets/ui/dialog_teal.png',
+  '/assets/ui/dialog_wood.png',
+  '/assets/ui/nine_path_panel.png',
+];
 
 /** Helper to convert 16px tile grid coords into pixel rect */
 export const t16 = (sheet, c, r, cw = 1, rh = 1) => ({

@@ -13,6 +13,7 @@ import PixelSprite from "../components/sprites/PixelSprite";
 import InteriorTilemapCanvas from "../components/ui/InteriorTilemapCanvas";
 import { rpgFrameStyle } from "../components/ui/DialogueBox";
 import { SHEETS } from '../engine/spriteAtlas';
+import { getPrefetchedGoodreads } from '../engine/assetLoader';
 import { TILE } from '../engine/constants';
 import { usePlayerMovement } from "../hooks/usePlayerMovement";
 import { useTapToMove, TapMarker } from "../hooks/useTapToMove.jsx";
@@ -368,7 +369,16 @@ export default function LibraryScene() {
       }
     };
   }, [musicPlaying, musicVolume, musicMuted, speedMultiplier, playStep]);
-  const [shelves, setShelves] = useState(SHELF_LAYOUT.map(l => ({ ...l, label: "Loading...", count: 0, type: "normal", books: [] })));
+  const [shelves, setShelves] = useState(() => {
+    const pre = getPrefetchedGoodreads();
+    if (Array.isArray(pre)) {
+      return SHELF_LAYOUT.map(layout => {
+        const apiData = pre.find(d => d.id === layout.id) || { count: 0, books: [], label: layout.id, type: "normal" };
+        return { ...layout, ...apiData };
+      });
+    }
+    return SHELF_LAYOUT.map(l => ({ ...l, label: "Loading...", count: 0, type: "normal", books: [] }));
+  });
 
   const containerRef = useRef(null);
   const shelfScrollRef = useRef(null);
@@ -377,8 +387,9 @@ export default function LibraryScene() {
   const tourTimerRef = useRef(null);
   const arriveTimeoutRef = useRef(null);
 
-  // ---- Fetch Pre-synced Goodreads Data (static JSON first, API fallback) ----
+  // ---- Fetch Pre-synced Goodreads Data (skip if preloaded during LoadingScreen) ----
   useEffect(() => {
+    if (getPrefetchedGoodreads()) return;
     async function fetchShelves() {
       const applyData = (data) => {
         const merged = SHELF_LAYOUT.map(layout => {

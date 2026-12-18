@@ -4,6 +4,7 @@ import { useGame } from '../context/GameContext.jsx';
 import { useSmoothPixelGrid } from '../hooks/useSmoothPixelGrid.js';
 import { useViewport } from '../hooks/useViewport.js';
 import { getSharedAudioCtx } from '../engine/sfx.js';
+import { getPrefetchedGithub } from '../engine/assetLoader.js';
 import { renderControlText } from '../utils/renderControls';
 import { ArrowLeft, Terminal, ScrollText, Lock, Hexagon, Star } from "lucide-react";
 import { TILE } from '../engine/constants';
@@ -367,10 +368,13 @@ export default function ChemistryLabScene() {
     isConsoleMinimized,
   } = useGame();
 
-  const [repos, setRepos]           = useState([]);
-  const [stats, setStats]           = useState({ public: 0, private: 0 });
-  const [reposLoaded, setReposLoaded] = useState(false);
-  const [commitStats, setCommitStats] = useState(null);
+  const prefetched = getPrefetchedGithub();
+  const [repos, setRepos]             = useState(() => prefetched?.repos || []);
+  const [stats, setStats]             = useState(() => prefetched?.stats || { public: 0, private: 0 });
+  const [reposLoaded, setReposLoaded] = useState(() => Boolean(prefetched));
+  const [commitStats, setCommitStats] = useState(() =>
+    prefetched ? (prefetched.commitStats || { error: true }) : null
+  );
 
   // Layout derived from live repos — regenerates automatically
   const labLayout = useMemo(() => {
@@ -459,8 +463,9 @@ export default function ChemistryLabScene() {
     return () => { if (musicRef.current.interval) clearInterval(musicRef.current.interval); };
   }, [musicPlaying, musicVolume, musicMuted, speedMultiplier, playStep]);
 
-  // ---- Live GitHub fetch ----
+  // ---- Refresh GitHub snapshot if not already preloaded ----
   useEffect(() => {
+    if (getPrefetchedGithub()) return;
     async function load() {
       try {
         const res = await fetch(`/github.json?t=${Date.now()}`);

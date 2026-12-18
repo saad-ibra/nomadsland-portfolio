@@ -69,11 +69,25 @@ async function run() {
       }
     });
 
+    // Capture the classic LoadingScreen while preloading assets
+    await page.goto(`${baseUrl}/?scene=nomadshome`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await new Promise((r) => setTimeout(r, 250));
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '00_loading.png') });
+
     for (const scene of SCENES) {
       const url = `${baseUrl}/?scene=${scene.id}`;
       console.log(`Verifying scene: ${scene.id} (${url})`);
       await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 });
-      await new Promise((r) => setTimeout(r, 1700));
+      await new Promise((r) => setTimeout(r, 1750));
+
+      // Confirm no unfinished loading/syncing placeholders remain after LoadingScreen exits
+      const hasUnfinishedState = await page.evaluate(() => {
+        const text = document.body.innerText || '';
+        return text.includes('SYNCING…') || text.includes('Loading...');
+      });
+      if (hasUnfinishedState) {
+        throw new Error(`Unfinished state visible in ${scene.id} after loading screen!`);
+      }
 
       if (scene.id === 'nomadshome') {
         await page.screenshot({ path: path.join(SCREENSHOT_DIR, '00_dialogue.png') });

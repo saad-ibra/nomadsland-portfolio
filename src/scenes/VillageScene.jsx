@@ -512,36 +512,127 @@ export default function VillageScene() {
   };
   const boatSprite = getBoatSpriteProps();
 
-  // Render Virtualized Grid — Trees (Y-sorted), bridges (dynamic z), environmental props, NPC
-  // Ground tiles (grass, path, water, cliffs, stairs, docks) are pre-baked on <canvas>.
-  const visibleTiles = [];
-  for (let r = startRow; r < endRow; r++) {
-    for (let c = startCol; c < endCol; c++) {
-      const tile = MAP[r][c];
-      const h = hash(r, c);
+  // Memoize viewport-culled static trees & environmental props so movement/boat ticks skip heavy DOM rebuilds
+  const staticEnvNodes = useMemo(() => {
+    const nodes = [];
+    for (let r = startRow; r < endRow; r++) {
+      for (let c = startCol; c < endCol; c++) {
+        const tile = MAP[r][c];
+        const h = hash(r, c);
 
-      if (tile === 2) { // Forest Broadleaf & Oak Trees
-        const treeVariants = [
-          { sheet: "punyOverworld", sx: 3 * 16, sy: 26 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
-          { sheet: "punyOverworld", sx: 2 * 16, sy: 26 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
-          { sheet: "punyOverworld", sx: 0 * 16, sy: 29 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
-          { sheet: "natureProps",   sx: 80,     sy: 32,      sw: 32, sh: 32, scale: 1.25, dx: -4, dy: -12 },
-        ];
-        const v = treeVariants[h % treeVariants.length];
-        visibleTiles.push(
-          <div key={`tree-${r}-${c}`} style={{
-            position: "absolute", left: c * TILE + v.dx, top: r * TILE + v.dy,
-            zIndex: r * 10 + 2, pointerEvents: "none",
-            filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.22))",
-          }}>
-            <PixelSprite sheet={v.sheet} sx={v.sx} sy={v.sy} sw={v.sw} sh={v.sh} scale={v.scale} flipX={h % 2 === 0} />
-          </div>
-        );
-      } else if (tile === 10) { // Handcrafted Wooden Bridge (stays in DOM for dynamic boat z-sorting)
+        if (tile === 2) {
+          const treeVariants = [
+            { sheet: "punyOverworld", sx: 3 * 16, sy: 26 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
+            { sheet: "punyOverworld", sx: 2 * 16, sy: 26 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
+            { sheet: "punyOverworld", sx: 0, sy: 29 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
+            { sheet: "natureProps",   sx: 80,     sy: 32,      sw: 32, sh: 32, scale: 1.25, dx: -4, dy: -12 },
+          ];
+          const v = treeVariants[h % treeVariants.length];
+          nodes.push(
+            <div key={`tree-${r}-${c}`} style={{
+              position: "absolute", left: c * TILE + v.dx, top: r * TILE + v.dy,
+              zIndex: r * 10 + 2, pointerEvents: "none",
+            }}>
+              <PixelSprite sheet={v.sheet} sx={v.sx} sy={v.sy} sw={v.sw} sh={v.sh} scale={v.scale} flipX={h % 2 === 0} />
+            </div>
+          );
+        } else if (tile === 5) {
+          const isTall = h % 3 === 0;
+          nodes.push(
+            <div key={`pine-${r}-${c}`} style={{
+              position: "absolute", left: c * TILE, top: r * TILE - (isTall ? 40 : 26),
+              zIndex: r * 10 + 2, pointerEvents: "none",
+            }}>
+              <PixelSprite
+                sheet="punyOverworld"
+                sx={(isTall ? 8 : 0) * 16}
+                sy={(isTall ? 7 : 29) * 16}
+                sw={16}
+                sh={isTall ? 48 : 32}
+                scale={2}
+                flipX={h % 2 === 0}
+              />
+            </div>
+          );
+        } else if (tile === 7) {
+          const isCoastalSouth = r >= 23 && (c <= 25 || c >= 32);
+          const distToLab = Math.hypot(r - 17, c - 29);
+          const isAutumn = distToLab <= 6.5;
+
+          if (isCoastalSouth && h % 2 === 0) {
+            nodes.push(
+              <div key={`palm-${r}-${c}`} style={{
+                position: "absolute", left: c * TILE, top: r * TILE - 28,
+                zIndex: r * 10 + 2, pointerEvents: "none",
+              }}>
+                <PixelSprite sheet="punyOverworld" sx={3 * 16} sy={28 * 16} sw={16} sh={32} scale={2} flipX={h % 4 === 0} />
+              </div>
+            );
+          } else if (isAutumn) {
+            const autumnGroves = [
+              { sx: 16 * 16, sy: 0 },
+              { sx: 5 * 16,  sy: 4 * 16 },
+              { sx: 10 * 16, sy: 4 * 16 },
+              { sx: 0,       sy: 14 * 16 },
+            ];
+            const ag = autumnGroves[h % autumnGroves.length];
+            nodes.push(
+              <div key={`oak-${r}-${c}`} style={{
+                position: "absolute", left: c * TILE - 8, top: r * TILE - 18,
+                zIndex: r * 10 + 2, pointerEvents: "none",
+              }}>
+                <PixelSprite sheet="punyAutumn" sx={ag.sx} sy={ag.sy} sw={32} sh={32} scale={1.5} flipX={h % 2 === 0} />
+              </div>
+            );
+          } else {
+            nodes.push(
+              <div key={`oak-${r}-${c}`} style={{
+                position: "absolute", left: c * TILE, top: r * TILE - 26,
+                zIndex: r * 10 + 2, pointerEvents: "none",
+              }}>
+                <PixelSprite sheet="punyOverworld" sx={3 * 16} sy={26 * 16} sw={16} sh={32} scale={2} flipX={h % 2 === 0} />
+              </div>
+            );
+          }
+        }
+      }
+    }
+
+    VILLAGE_PROPS.forEach((p, idx) => {
+      if (p.col < startCol || p.col >= endCol || p.row < startRow || p.row >= endRow) return;
+      nodes.push(
+        <div
+          key={`prop-${idx}`}
+          style={{
+            position: "absolute",
+            left: p.col * TILE,
+            top: p.tall ? (p.row - 1) * TILE + 8 : p.row * TILE,
+            width: TILE,
+            height: TILE,
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "center",
+            zIndex: p.row * 10 + 2,
+            pointerEvents: "none",
+          }}
+        >
+          <PixelSprite name={p.sprite} scale={1} />
+        </div>
+      );
+    });
+
+    return nodes;
+  }, [startCol, endCol, startRow, endRow]);
+
+  const bridgeNodes = useMemo(() => {
+    const nodes = [];
+    for (let r = startRow; r < endRow; r++) {
+      for (let c = startCol; c < endCol; c++) {
+        if (MAP[r][c] !== 10) continue;
         const isLeftEnd = MAP[r]?.[c - 1] !== 10;
         const isRightEnd = MAP[r]?.[c + 1] !== 10;
         const bridgeCol = isLeftEnd ? 10 : isRightEnd ? 13 : (11 + (c % 2));
-        visibleTiles.push(
+        nodes.push(
           <div key={`br-${r}-${c}`} style={{
             position: "absolute", left: c * TILE, top: r * TILE,
             width: TILE, height: TILE,
@@ -551,115 +642,25 @@ export default function VillageScene() {
             <PixelSprite sheet="punyOverworld" sx={bridgeCol * 16} sy={32 * 16} sw={16} sh={16} scale={2} />
           </div>
         );
-      } else if (tile === 5) { // Pine Forest Trees
-        const isTall = h % 3 === 0;
-        visibleTiles.push(
-          <div key={`pine-${r}-${c}`} style={{
-            position: "absolute", left: c * TILE, top: r * TILE - (isTall ? 40 : 26),
-            zIndex: r * 10 + 2, pointerEvents: "none",
-            filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.22))",
-          }}>
-            <PixelSprite
-              sheet="punyOverworld"
-              sx={(isTall ? 8 : 0) * 16}
-              sy={(isTall ? 7 : 29) * 16}
-              sw={16}
-              sh={isTall ? 48 : 32}
-              scale={2}
-              flipX={h % 2 === 0}
-            />
-          </div>
-        );
-      } else if (tile === 7) { // Oak / Autumn / Coastal Palm Trees around The Lab
-        const isCoastalSouth = r >= 23 && (c <= 25 || c >= 32);
-        const distToLab = Math.hypot(r - 17, c - 29);
-        const isAutumn = distToLab <= 6.5;
-
-        if (isCoastalSouth && h % 2 === 0) {
-          visibleTiles.push(
-            <div key={`palm-${r}-${c}`} style={{
-              position: "absolute", left: c * TILE, top: r * TILE - 28,
-              zIndex: r * 10 + 2, pointerEvents: "none",
-              filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.22))",
-            }}>
-              <PixelSprite sheet="punyOverworld" sx={3 * 16} sy={28 * 16} sw={16} sh={32} scale={2} flipX={h % 4 === 0} />
-            </div>
-          );
-        } else if (isAutumn) {
-          const autumnGroves = [
-            { sx: 16 * 16, sy: 0 },
-            { sx: 5 * 16,  sy: 4 * 16 },
-            { sx: 10 * 16, sy: 4 * 16 },
-            { sx: 0,       sy: 14 * 16 },
-          ];
-          const ag = autumnGroves[h % autumnGroves.length];
-          visibleTiles.push(
-            <div key={`oak-${r}-${c}`} style={{
-              position: "absolute", left: c * TILE - 8, top: r * TILE - 18,
-              zIndex: r * 10 + 2, pointerEvents: "none",
-              filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.22))",
-            }}>
-              <PixelSprite sheet="punyAutumn" sx={ag.sx} sy={ag.sy} sw={32} sh={32} scale={1.5} flipX={h % 2 === 0} />
-            </div>
-          );
-        } else {
-          visibleTiles.push(
-            <div key={`oak-${r}-${c}`} style={{
-              position: "absolute", left: c * TILE, top: r * TILE - 26,
-              zIndex: r * 10 + 2, pointerEvents: "none",
-              filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.22))",
-            }}>
-              <PixelSprite sheet="punyOverworld" sx={3 * 16} sy={26 * 16} sw={16} sh={32} scale={2} flipX={h % 2 === 0} />
-            </div>
-          );
-        }
       }
-
-      // Saad NPC
-      if (r === 22 && c === 9) {
-        const isNearNpc = Math.abs(9 - pos.col) <= 1 && Math.abs(22 - pos.row) <= 1;
-        visibleTiles.push(
-          <div key="saad-npc" style={{
-            position: "absolute", left: 9 * TILE, top: 22 * TILE - 6,
-            width: TILE, height: TILE, zIndex: 22 * 10 + 3, pointerEvents: "none",
-          }}>
-            <div style={{
-              position: "absolute", bottom: 0, left: 0,
-              filter: isNearNpc && phase === "free" ? "drop-shadow(0 0 6px rgba(255,235,140,0.85))" : "none",
-            }}>
-              <SaadSprite direction="down" />
-            </div>
-          </div>
-        );
-      }
-
     }
-  }
+    return nodes;
+  }, [startCol, endCol, startRow, endRow, isSailing]);
 
-  // Add visible handcrafted village props
-  VILLAGE_PROPS.forEach((p, idx) => {
-    if (p.col < startCol || p.col >= endCol || p.row < startRow || p.row >= endRow) return;
-    visibleTiles.push(
-      <div
-        key={`prop-${idx}`}
-        style={{
-          position: "absolute",
-          left: p.col * TILE,
-          top: p.tall ? (p.row - 1) * TILE + 8 : p.row * TILE,
-          width: TILE,
-          height: TILE,
-          display: "flex",
-          alignItems: "flex-end",
-          justifyContent: "center",
-          zIndex: p.row * 10 + 2,
-          pointerEvents: "none",
-          filter: "drop-shadow(0 2px 0 rgba(0,0,0,0.28))",
-        }}
-      >
-        <PixelSprite name={p.sprite} scale={1} />
+  const isNearNpc = Math.abs(9 - pos.col) <= 1 && Math.abs(22 - pos.row) <= 1;
+  const saadNpcNode = (9 >= startCol && 9 < endCol && 22 >= startRow && 22 < endRow) ? (
+    <div key="saad-npc" style={{
+      position: "absolute", left: 9 * TILE, top: 22 * TILE - 6,
+      width: TILE, height: TILE, zIndex: 22 * 10 + 3, pointerEvents: "none",
+    }}>
+      <div style={{
+        position: "absolute", bottom: 0, left: 0,
+        filter: isNearNpc && phase === "free" ? "drop-shadow(0 0 6px rgba(255,235,140,0.85))" : "none",
+      }}>
+        <SaadSprite direction="down" />
       </div>
-    );
-  });
+    </div>
+  ) : null;
 
   // Determine if boat is near a bridge or dock — if so, drop it behind land tiles but above dock
   const bRow = isSailing ? pos.row : boatPos.row;
@@ -723,7 +724,9 @@ export default function VillageScene() {
             {/* Tap-to-move visual marker */}
             <TapMarker tapTarget={tapTarget} TILE={TILE} isSailing={isSailing} />
             
-            {visibleTiles}
+            {staticEnvNodes}
+            {bridgeNodes}
+            {saadNpcNode}
 
             {/* Render Buildings */}
             {SHOPS.map(shop => (

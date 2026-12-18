@@ -10,6 +10,8 @@ import LoadingScreen from './components/ui/LoadingScreen.jsx';
 import { GameProvider, useGame } from './context/GameContext.jsx';
 
 import { getSharedAudioCtx } from './engine/sfx.js';
+import { preloadAllGameAssets } from './engine/assetLoader.js';
+import { prebakeVillageTerrain } from './hooks/useTerrainCanvas.js';
 
 // ---- Global AudioContext unlock ----
 // Browsers block audio until the first user gesture. This ensures the
@@ -54,17 +56,27 @@ function AppShell() {
   const { scene, transitionRef } = useGame();
 
   const [appReady, setAppReady] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(0);
   const [showLoadingScreen, setShowLoadingScreen] = useState(true);
 
   useEffect(() => {
-    const handleReady = () => setAppReady(true);
-    const minTimePromise = new Promise(resolve => setTimeout(resolve, 1500));
+    let active = true;
+    const minTimePromise = new Promise(resolve => setTimeout(resolve, 900));
     const readyPromise = new Promise(resolve => {
       if (document.readyState === 'complete') resolve();
-      else window.addEventListener('load', resolve);
+      else window.addEventListener('load', resolve, { once: true });
     });
     const fontsPromise = document.fonts ? document.fonts.ready : Promise.resolve();
-    Promise.all([minTimePromise, readyPromise, fontsPromise]).then(handleReady);
+    const assetsPromise = preloadAllGameAssets((pct) => {
+      if (active) setLoadProgress(pct * 0.9);
+    }).then(() => prebakeVillageTerrain().catch(() => null));
+    Promise.all([minTimePromise, readyPromise, fontsPromise, assetsPromise]).then(() => {
+      if (active) {
+        setLoadProgress(1);
+        setAppReady(true);
+      }
+    });
+    return () => { active = false; };
   }, []);
 
   return (
@@ -81,9 +93,10 @@ function AppShell() {
     }}>
       {/* Loading Screen Overlay */}
       {showLoadingScreen && (
-        <LoadingScreen 
-          ready={appReady} 
-          onDone={() => setShowLoadingScreen(false)} 
+        <LoadingScreen
+          ready={appReady}
+          progress={loadProgress}
+          onDone={() => setShowLoadingScreen(false)}
         />
       )}
 
@@ -96,12 +109,16 @@ function AppShell() {
       {/* Pixelated Iris-Wipe Transition */}
       <SceneTransition ref={transitionRef} />
 
-      {scene === 'village' && <VillageScene />}
-      {scene === 'library' && <LibraryScene />}
-      {scene === 'lab' && <ChemistryLabScene />}
-      {scene === 'newsroom' && <NewsroomScene />}
-      {scene === 'nomadshome' && <NomadshomeScene />}
-      {scene === 'musicroom' && <MusicRoomScene />}
+      {appReady && (
+        <>
+          {scene === 'village' && <VillageScene />}
+          {scene === 'library' && <LibraryScene />}
+          {scene === 'lab' && <ChemistryLabScene />}
+          {scene === 'newsroom' && <NewsroomScene />}
+          {scene === 'nomadshome' && <NomadshomeScene />}
+          {scene === 'musicroom' && <MusicRoomScene />}
+        </>
+      )}
     </div>
   );
 }
