@@ -230,38 +230,73 @@ const StaticWorld = memo(() => (
       paintTile={paintLibraryTile}
     />
 
-    {/* Clean symmetric upper-wall window, painting & bookcases anchored cleanly inside row 1 wall (y=32..64) */}
-    <div style={{ position: "absolute", left: 5.5 * TILE, top: TILE + 6, zIndex: 15, pointerEvents: "none" }}>
-      <PixelSprite name="innWindowNight" scale={1.5} />
-    </div>
-    <div style={{ position: "absolute", left: 9.8 * TILE, top: TILE + 2, zIndex: 15, pointerEvents: "none" }}>
-      <PixelSprite name="innPainting" scale={1} />
+    {/* Grand Triple-Bay Illuminated Library Window centered above the crimson carpet (cols 5.5..8.5, x=176..272) */}
+    <div style={{
+      position: "absolute",
+      left: 5.5 * TILE - 6,
+      top: TILE - 11,
+      width: 3 * TILE + 12,
+      height: 15,
+      background: "#3b2214",
+      borderTop: "2px solid #7a4c2d",
+      borderLeft: "2px solid #22120a",
+      borderRight: "2px solid #22120a",
+      boxShadow: "inset 0 2px 0 #5b3822",
+      zIndex: 13,
+      pointerEvents: "none",
+    }} />
+    <div style={{
+      position: "absolute",
+      left: 5.5 * TILE,
+      top: TILE - 9,
+      width: 3 * TILE,
+      height: 41,
+      display: "flex",
+      zIndex: 15,
+      pointerEvents: "none",
+      filter: "drop-shadow(0 2px 0 rgba(0,0,0,0.45))",
+    }}>
+      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={41} scale={1} />
+      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={41} scale={1} />
+      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={41} scale={1} />
+      {/* Plush red velvet side drapes framing the grand bay window */}
+      <PixelSprite sheet="interior16" sx={126} sy={78} sw={11} sh={44} scale={1} style={{ position: "absolute", left: -4, top: 0, zIndex: 2 }} />
+      <PixelSprite sheet="interior16" sx={165} sy={78} sw={11} sh={44} scale={1} style={{ position: "absolute", right: -4, top: 0, zIndex: 2 }} />
     </div>
 
-    {/* Soft moonlight cast onto carpet */}
+    {/* Three crisp sunlit window-pane beams pouring straight down from the window sill (x=176..272, y=60) */}
     <div style={{
-      position: "absolute", top: 2 * TILE - 2, left: 5 * TILE, width: TILE * 2.5, height: TILE * 5,
-      background: "linear-gradient(to bottom, rgba(130,175,240,0.16), transparent)",
-      clipPath: "polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%)",
-      pointerEvents: "none", zIndex: 400
-    }} />
+      position: "absolute",
+      top: TILE + 29,
+      left: 5.5 * TILE - 18,
+      width: 3 * TILE + 36,
+      height: TILE * 5.2,
+      background: "linear-gradient(to bottom, rgba(255, 240, 188, 0.24) 0%, rgba(255, 232, 165, 0.13) 55%, transparent 100%)",
+      clipPath: "polygon(18px 0, calc(100% - 18px) 0, 100% 100%, 0 100%)",
+      pointerEvents: "none",
+      zIndex: 400,
+    }}>
+      {/* Subtle top mullion shadows directly under the wooden window sill bars, fading smoothly across the floor */}
+      <div style={{ position: "absolute", left: "34%", top: 0, height: "42%", width: 2, background: "linear-gradient(to bottom, rgba(22, 14, 8, 0.18), transparent)" }} />
+      <div style={{ position: "absolute", left: "66%", top: 0, height: "42%", width: 2, background: "linear-gradient(to bottom, rgba(22, 14, 8, 0.18), transparent)" }} />
+    </div>
 
     {/* Handcrafted Props & Book-Lined Wall Alcoves seated inside row 1 & row 8 walls */}
     <PixelLantern col={1} row={1} />
-    <PixelLantern col={11} row={1} />
-    <PixelLantern col={17} row={8} />
-    {/* Decorative wall bookcases resting cleanly along upper wall (row 1) and alcove wall (row 8) */}
+    <PixelLantern col={12} row={1} />
+    <PixelLantern col={16} row={8} />
+    {/* Decorative wall bookcases flanking the grand window along upper wall (row 1) and alcove wall (row 8) */}
     <div style={{ position: "absolute", left: 3.3 * TILE, top: TILE + 4, zIndex: 14, pointerEvents: "none" }}>
       <PixelSprite name="libShelf1" scale={1} />
     </div>
-    <div style={{ position: "absolute", left: 7.7 * TILE, top: TILE + 4, zIndex: 14, pointerEvents: "none" }}>
+    <div style={{ position: "absolute", left: 9.0 * TILE, top: TILE + 4, zIndex: 14, pointerEvents: "none" }}>
       <PixelSprite name="libShelf1" scale={1} />
     </div>
     <div style={{ position: "absolute", left: 13 * TILE, top: 8 * TILE + 2, zIndex: 82, pointerEvents: "none" }}>
       <PixelSprite name="libShelf1" scale={1} />
     </div>
-    <div style={{ position: "absolute", left: 15 * TILE, top: 7 * TILE + 24, zIndex: 82, pointerEvents: "none" }}>
-      <PixelSprite name="innFireplace" scale={1.15} />
+    <div style={{ position: "absolute", left: 15 * TILE, top: 8 * TILE + 2, zIndex: 82, pointerEvents: "none" }}>
+      <PixelSprite name="innPainting" scale={1} />
     </div>
     <div style={{ position: "absolute", left: 1 * TILE, top: 2 * TILE, zIndex: 20, pointerEvents: "none" }}>
       <PixelSprite name="libPlant" scale={1.15} />
@@ -272,12 +307,10 @@ const StaticWorld = memo(() => (
     <ReadingDesk col={10} row={3} />
     <PixelGlobe col={5} row={7} />
     <PixelChair col={3} row={8} />
-    {/* Foyer Study Table, Globe & Warm Reading Lamps so entry hall clearly reads as a Library */}
+    {/* Foyer Study Table & Globe so entry hall clearly reads as a Library */}
     <ReadingDesk col={10} row={11} />
     <PixelChair col={10} row={12} />
     <PixelGlobe col={13} row={11} />
-    <PixelLantern col={10} row={8} />
-    <PixelLantern col={18} row={13} />
   </>
 ));
 

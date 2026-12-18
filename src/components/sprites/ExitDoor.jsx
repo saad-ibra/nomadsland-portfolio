@@ -43,19 +43,39 @@ export default function ExitDoor({ col, row, variant = "wood" }) {
         height: TILE,
         zIndex: 1,
         display: "flex",
-        alignItems: "flex-end",
+        alignItems: "center",
         justifyContent: "center",
         pointerEvents: "none",
       }}
     >
-      <PixelSprite
-        sheet="interior16"
-        sx={0}
-        sy={5 * 16}
-        sw={16}
-        sh={16}
-        scale={2}
-        style={{ height: 22, overflow: "hidden" }}
+      {/* Full 4-corner bordered crimson & gold woven doormat */}
+      <div
+        style={{
+          position: "relative",
+          width: 32,
+          height: 32,
+          display: "grid",
+          gridTemplateColumns: "16px 16px",
+          gridTemplateRows: "16px 16px",
+          filter: "drop-shadow(0 2px 0 rgba(0,0,0,0.45))",
+        }}
+      >
+        <PixelSprite sheet="floorsRpg" sx={7 * 16} sy={9 * 16} sw={16} sh={16} scale={1} />
+        <PixelSprite sheet="floorsRpg" sx={10 * 16} sy={9 * 16} sw={16} sh={16} scale={1} />
+        <PixelSprite sheet="floorsRpg" sx={7 * 16} sy={12 * 16} sw={16} sh={16} scale={1} />
+        <PixelSprite sheet="floorsRpg" sx={10 * 16} sy={12 * 16} sw={16} sh={16} scale={1} />
+      </div>
+      {/* Subtle sunlit outer threshold indicator */}
+      <div
+        style={{
+          position: "absolute",
+          left: 2,
+          right: 2,
+          bottom: 0,
+          height: 3,
+          background: "linear-gradient(to top, rgba(248, 224, 150, 0.7), transparent)",
+          pointerEvents: "none",
+        }}
       />
     </div>
   );
