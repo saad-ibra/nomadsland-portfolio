@@ -155,16 +155,24 @@ function PixelBookCover({ book, typeColors }) {
 // ============================================================
 //  Decorations
 // ============================================================
-const LIB_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src];
+const LIB_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src, SHEETS.indoorsRpg.src];
 
-function paintLibraryTile(ctx, [inner, floors, br], { r, c, tile, x, y, map, cols, rows }) {
+function paintLibraryTile(ctx, [inner, floors, br, ir], { r, c, tile, x, y, map, cols, rows }) {
   if (tile === 0) return;
   if (tile === 2) {
     paintZeldaWall(ctx, inner, br, { r, c, map, cols, rows, wallCode: 2 });
     return;
   }
-  const h = (r * 5 + c * 9) % 3;
-  ctx.drawImage(inner, h * 16, 3 * 16, 16, 16, x, y, TILE, TILE);
+  // Clean straight dark-stained walnut wood floorboards (no diamond rug or wall blocks)
+  const fc = 15 + (c % 2);
+  const fr = 16 + (r % 2);
+  ctx.drawImage(ir, fc * 16, fr * 16, 16, 16, x, y, TILE, TILE);
+  ctx.fillStyle = "rgba(28, 16, 12, 0.28)";
+  ctx.fillRect(x, y, TILE, TILE);
+  if ((r + c) % 2 === 0) {
+    ctx.fillStyle = "rgba(24, 14, 10, 0.35)";
+    ctx.fillRect(x + ((r * 11 + c * 5) % 22) + 4, y + 8, 2, 8);
+  }
 
   if (tile === 3) {
     const up = map[r - 1]?.[c] === 3;
@@ -187,10 +195,10 @@ function PixelLantern({ col, row }) {
 
 function ReadingDesk({ col, row }) {
   return (
-    <div style={{ position: "absolute", left: col * TILE, top: row * TILE - 8, zIndex: row * 10, pointerEvents: "none" }}>
+    <div style={{ position: "absolute", left: col * TILE - 16, top: row * TILE - 20, zIndex: row * 10, pointerEvents: "none" }}>
       <div style={{ position: "relative" }}>
         <PixelSprite name="libDesk" scale={1} />
-        <PixelSprite name="libOpenBook" scale={1} style={{ position: "absolute", left: 8, top: 8 }} />
+        <PixelSprite name="libOpenBook" scale={1} style={{ position: "absolute", left: 24, top: 18 }} />
       </div>
     </div>
   );
@@ -206,8 +214,8 @@ function PixelGlobe({ col, row }) {
 
 function PixelChair({ col, row }) {
   return (
-    <div style={{ position: "absolute", left: col * TILE + 6, top: row * TILE - 6, zIndex: row * 10, pointerEvents: "none" }}>
-      <PixelSprite name="libChair" scale={1.25} />
+    <div style={{ position: "absolute", left: col * TILE, top: row * TILE - 4, zIndex: row * 10, pointerEvents: "none" }}>
+      <PixelSprite name="libChair" scale={1} />
     </div>
   );
 }

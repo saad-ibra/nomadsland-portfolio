@@ -71,7 +71,7 @@ export default function VillageScene() {
 
   const canWalk = useCallback((c, r) => {
     if (c < 0 || c >= MAP_COLS || r < 0 || r >= MAP_ROWS) return false;
-    if (c === 9 && r === 22) return false; // Saad NPC
+    if (c === 9 && r === 23) return false; // Saad NPC grounded beside home path
     
     if (!isSailing && (SHOP_TILES.has(`${c},${r}`) || PROP_TILES.has(`${c},${r}`))) return false; // doors & props
 
@@ -123,6 +123,7 @@ export default function VillageScene() {
       }
       let isNear = null;
       for (const shop of SHOPS) {
+        if (!shop.scene) continue;
         const dc = Math.abs(shop.col - nc);
         const dr = Math.abs(shop.row - nr);
         if ((dc + dr) === 1 || (dc === 0 && dr === 0)) {
@@ -177,7 +178,7 @@ export default function VillageScene() {
         const nx = pos.col + (facing === "right" ? 1 : facing === "left" ? -1 : 0);
         const ny = pos.row + (facing === "down" ? 1 : facing === "up" ? -1 : 0);
         
-        if ((nx === 9 && ny === 22) || (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) {
+        if ((nx === 9 && ny === 23) || (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) {
           setPhase("intro");
           return;
         }
@@ -572,18 +573,21 @@ export default function VillageScene() {
 
     VILLAGE_PROPS.forEach((p, idx) => {
       if (p.col < startCol || p.col >= endCol || p.row < startRow || p.row >= endRow) return;
+      const w = p.w || TILE;
+      const h = p.h || TILE;
       nodes.push(
         <div
           key={`prop-${idx}`}
           style={{
             position: "absolute",
-            left: p.col * TILE,
-            top: p.tall ? (p.row - 1) * TILE + 8 : p.row * TILE,
-            width: TILE,
-            height: TILE,
+            left: p.col * TILE + Math.round((TILE - w) / 2),
+            top: p.row * TILE + (TILE - h),
+            width: w,
+            height: h,
             display: "flex",
             alignItems: "flex-end",
             justifyContent: "center",
+            overflow: "visible",
             zIndex: p.row * 10 + 2,
             pointerEvents: "none",
           }}
@@ -632,11 +636,11 @@ export default function VillageScene() {
       );
     });
 
-  const isNearNpc = Math.abs(9 - pos.col) <= 1 && Math.abs(22 - pos.row) <= 1;
-  const saadNpcNode = (9 >= startCol && 9 < endCol && 22 >= startRow && 22 < endRow) ? (
+  const isNearNpc = Math.abs(9 - pos.col) <= 1 && Math.abs(23 - pos.row) <= 1;
+  const saadNpcNode = (9 >= startCol && 9 < endCol && 23 >= startRow && 23 < endRow) ? (
     <div key="saad-npc" style={{
-      position: "absolute", left: 9 * TILE, top: 22 * TILE - 6,
-      width: TILE, height: TILE, zIndex: 22 * 10 + 3, pointerEvents: "none",
+      position: "absolute", left: 9 * TILE, top: 23 * TILE,
+      width: TILE, height: TILE, zIndex: 23 * 10 + 3, pointerEvents: "none",
     }}>
       <div style={{
         position: "absolute", bottom: 0, left: 0,
@@ -861,7 +865,7 @@ export default function VillageScene() {
           )}
 
           {/* Proximity prompt */}
-          {phase === "free" && (activeShop || isOnBoat || isNearDockWhileSailing || (isStandingOnDock && !isOnBoat) || (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && (
+          {phase === "free" && (activeShop || isOnBoat || isNearDockWhileSailing || (isStandingOnDock && !isOnBoat) || (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) && (
             <div 
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
@@ -871,11 +875,11 @@ export default function VillageScene() {
               boxShadow: "0 3px 0 rgba(0,0,0,0.45)", whiteSpace: "nowrap", color: "#1d1208"
             }}>
               <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 11, color: "#1d1208" }}>
-                {(Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1) && <span>TALK TO SAAD</span>}
-                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && activeShop && <><DoorOpen size={8} /><span>ENTER {activeShop.label}</span></>}
-                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isOnBoat && <span>SAIL BOAT</span>}
-                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isNearDockWhileSailing && <span>DROP ANCHOR</span>}
-                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isStandingOnDock && !isOnBoat && <span>BOARD BOAT</span>}
+                {(Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1) && <span>TALK TO SAAD</span>}
+                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) && activeShop && <><DoorOpen size={8} /><span>ENTER {activeShop.label}</span></>}
+                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) && isOnBoat && <span>SAIL BOAT</span>}
+                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) && isNearDockWhileSailing && <span>DROP ANCHOR</span>}
+                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) && isStandingOnDock && !isOnBoat && <span>BOARD BOAT</span>}
               </div>
               <div style={{ fontSize: 10, color: "#f8d878", background: "#3c2210", padding: "1px 5px" }}>SPACE/A</div>
             </div>

@@ -255,16 +255,21 @@ function MusicRoomScene() {
   );
 }
 
-const MUSIC_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src];
+const MUSIC_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src, SHEETS.indoorsRpg.src];
 
-function paintMusicTile(ctx, [inner, floors, br], { r, c, tile, x, y, map, cols, rows }) {
+function paintMusicTile(ctx, [inner, floors, br, ir], { r, c, tile, x, y, map, cols, rows }) {
   if (tile === 2) {
     paintZeldaWall(ctx, inner, br, { r, c, map, cols, rows, wallCode: 2 });
     return;
   }
-  // Studio wood plank floor
-  const h = (r * 5 + c * 11) % 3;
-  ctx.drawImage(inner, h * 16, 3 * 16, 16, 16, x, y, TILE, TILE);
+  // Clean warm horizontal oak floorboards for studio room
+  const fc = 15 + (c % 2);
+  const fr = 16 + (r % 2);
+  ctx.drawImage(ir, fc * 16, fr * 16, 16, 16, x, y, TILE, TILE);
+  if ((r + c) % 2 === 0) {
+    ctx.fillStyle = "rgba(82, 46, 26, 0.25)";
+    ctx.fillRect(x + ((r * 7 + c * 11) % 20) + 4, y + 10, 2, 10);
+  }
 
   // Center stage rug (cols 6..18, rows 6..12)
   if (tile === 3) {

@@ -23,6 +23,7 @@ const COSTUME_SHEET = {
  */
 export default function PlayerSprite({ direction = "down", stepping = false, costume = "casual" }) {
   const [whistling, setWhistling] = useState(false);
+  const [whistleBlink, setWhistleBlink] = useState(false);
   const [stepFrame, setStepFrame] = useState(0);
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export default function PlayerSprite({ direction = "down", stepping = false, cos
   useEffect(() => {
     if (stepping) {
       setWhistling(false);
+      setWhistleBlink(false);
       return;
     }
     const timer = setTimeout(() => {
@@ -43,9 +45,20 @@ export default function PlayerSprite({ direction = "down", stepping = false, cos
     return () => clearTimeout(timer);
   }, [stepping, direction]);
 
+  useEffect(() => {
+    if (!whistling) {
+      setWhistleBlink(false);
+      return;
+    }
+    setWhistleBlink(true);
+    const id = setInterval(() => setWhistleBlink((b) => !b), 420);
+    return () => clearInterval(id);
+  }, [whistling]);
+
   const sheet = COSTUME_SHEET[costume] || "heroPlayer";
   const row = DIR_ROW[direction] ?? 0;
-  const col = stepping ? (stepFrame === 1 ? 1 : 3) : whistling ? 7 : 0;
+  // Use serene closed-eye frame (col 6) while whistling softly instead of arms-overhead cheering (col 7)
+  const col = stepping ? (stepFrame === 1 ? 1 : 3) : (whistling && whistleBlink ? 6 : 0);
 
   return (
     <div
@@ -77,9 +90,9 @@ export default function PlayerSprite({ direction = "down", stepping = false, cos
         <span
           style={{
             position: "absolute",
-            top: -18,
-            right: -2,
-            fontSize: 11,
+            top: -10,
+            right: -5,
+            fontSize: 10,
             color: costume === "labcoat" ? "#60ffc0" : "#ffd866",
             textShadow: "1px 1px 0 #000",
             animation: "bounceNote 0.6s ease-in-out infinite alternate",

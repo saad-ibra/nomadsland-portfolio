@@ -288,16 +288,21 @@ function TipLineForm({ onClose }) {
   );
 }
 
-const HOME_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src];
+const HOME_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src, SHEETS.indoorsRpg.src];
 
-function paintHomeTile(ctx, [inner, floors, br], { r, c, tile, x, y, map, cols, rows }) {
+function paintHomeTile(ctx, [inner, floors, br, ir], { r, c, tile, x, y, map, cols, rows }) {
   if (tile === 1) {
     paintZeldaWall(ctx, inner, br, { r, c, map, cols, rows, wallCode: 1 });
     return;
   }
-  // Oak floorboards with deterministic plank grain variation
-  const h = (r * 7 + c * 13) % 3;
-  ctx.drawImage(inner, h * 16, 3 * 16, 16, 16, x, y, TILE, TILE);
+  // Clean warm horizontal oak floorboards (no diamond parquet)
+  const fc = 15 + (c % 2);
+  const fr = 16 + (r % 2);
+  ctx.drawImage(ir, fc * 16, fr * 16, 16, 16, x, y, TILE, TILE);
+  if ((r + c) % 2 === 0) {
+    ctx.fillStyle = "rgba(82, 46, 26, 0.25)";
+    ctx.fillRect(x + ((r * 7 + c * 11) % 20) + 4, y + 10, 2, 10);
+  }
 
   // Cozy rug area (cols 5..10, rows 6..9)
   if (c >= 5 && c <= 10 && r >= 6 && r <= 9) {

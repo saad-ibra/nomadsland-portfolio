@@ -43,10 +43,10 @@ const layout = [
   "~~~T....p.....TT~~~~~~~O....p....O~~~~",
   "~~~~TTTTpTTTTT~~~~~~~~~O....p....O~~~~",
   "~~~CCCCCSCCCCCC~~~~~~~~O....p....O~~~~",
-  "~~~C....p.....C~~~~~~~~O....p....O~~~~",
+  "~~~C....pp....C~~~~~~~~O....p....O~~~~",
   "~~~C.f..p.....C~~~~~~~~~OO..p..OO~~~~~",
-  "~~~C..HHHHH...C~~~~~~~~~~~~.p.~~~~~~~~",
-  "~~~C..HHHHH...C~~~~~~~~~~~~.p.~~~~~~~~",
+  "~~~C..HHHHH...C~~~~~~~~~~~~~p~~~~~~~~~",
+  "~~~C..HHHHH...C~~~~~~~~~~~~~p~~~~~~~~~",
   "~~~C..HHHHH...C~~~~~~~~~~~~DDDD~~~~~~~",
   "~~~C..........C~~~~~~~~~~~~DDDD~~~~~~~",
   "~~~C..........C~~~~~~~~~~~~DDDD~~~~~~~",
@@ -91,35 +91,28 @@ export const SHOPS = [
 export const SHOP_TILES = new Set(SHOPS.filter(s => s.id !== "dock").map(s => `${s.col},${s.row}`));
 
 /**
- * Handcrafted Village Environmental Props placed cleanly clear of building facades, doors, and trees.
+ * Grounded Village Environmental Props whose visual sprites align 1:1 with their collision tile.
+ * (Posts/lamps/signposts and the lab purple crystal have been removed.)
  */
 export const VILLAGE_PROPS = [
-  // Newsroom Island (building occupies cols 6..10, rows 5..7)
+  // Newsroom Island
   { col: 5,  row: 7,  sprite: "barrelWood",    solid: true },
-  { col: 11, row: 7,  sprite: "signPost",      solid: true },
-  { col: 13, row: 9,  sprite: "streetLamp",    solid: true, tall: true },
   { col: 6,  row: 10, sprite: "fallenLog",     solid: true },
-  // Music Room Island (building occupies cols 25..29, rows 5..7)
+  // Music Room Island
   { col: 23, row: 7,  sprite: "crateWood",     solid: true },
   { col: 31, row: 7,  sprite: "barrelWood",    solid: true },
-  { col: 24, row: 9,  sprite: "streetLamp",    solid: true, tall: true },
   { col: 30, row: 9,  sprite: "flowerPotPurp", solid: true },
-  // Library Island (building occupies cols 11..15, rows 14..16)
-  { col: 6,  row: 18, sprite: "stoneWell",     solid: true, tall: true },
-  { col: 10, row: 16, sprite: "signBook",      solid: true },
-  { col: 16, row: 18, sprite: "streetLamp",    solid: true, tall: true },
+  // Library Island
+  { col: 6,  row: 18, sprite: "stoneWell",     solid: true, w: 64, h: 64 },
   { col: 5,  row: 20, sprite: "treeStump",     solid: true },
-  // Lab Island (building occupies cols 26..30, rows 16..18)
+  // Lab Island
   { col: 25, row: 17, sprite: "rockSmall",     solid: true },
   { col: 32, row: 17, sprite: "crystalCyan",   solid: true },
-  { col: 25, row: 19, sprite: "crystalPurple", solid: true },
-  { col: 26, row: 21, sprite: "boulderBig",    solid: true },
+  { col: 26, row: 21, sprite: "boulderBig",    solid: true, w: 64, h: 64 },
   { col: 31, row: 21, sprite: "treeStump",     solid: true },
-  // Nomadshome Plateau (building occupies cols 6..10, rows 25..27)
+  // Nomadshome Plateau
   { col: 5,  row: 27, sprite: "flowerPotYel",  solid: true },
-  { col: 11, row: 27, sprite: "signPost",      solid: true },
   { col: 5,  row: 29, sprite: "treeStump",     solid: true },
-  { col: 13, row: 29, sprite: "streetLamp",    solid: true, tall: true },
 ];
 
 export const PROP_TILES = new Set(VILLAGE_PROPS.filter(p => p.solid).map(p => `${p.col},${p.row}`));

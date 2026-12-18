@@ -266,17 +266,19 @@ function buildTerrainCanvases([po, ow, np, dockImg]) {
         }
         drawTile16(lCtx, po, cc, cr, x, y);
       } else if (tile === 9) {
+        // Paint underlying dirt path before drawing stone stairs so path connects seamlessly top-to-bottom
+        drawTile16(lCtx, po, 8, 1, x, y);
         drawTile16(lCtx, po, 4, 6, x, y);
       }
     }
   }
 
-  // Draw unified handcrafted wooden harbor pier slightly overlapping causeway lip (-4px) so planks join seamlessly
+  // Draw unified handcrafted wooden harbor pier cleanly overlapping the narrow single-tile causeway
   if (dockMinC < Infinity && dockMinR < Infinity) {
     lCtx.fillStyle = "#4d3018";
-    lCtx.fillRect((dockMinC + 1) * TILE - 6, dockMinR * TILE - 4, TILE + 12, 8);
+    lCtx.fillRect((dockMinC + 1) * TILE, dockMinR * TILE - 4, TILE, 8);
     lCtx.fillStyle = "#8a5a32";
-    lCtx.fillRect((dockMinC + 1) * TILE - 4, dockMinR * TILE - 3, TILE + 8, 6);
+    lCtx.fillRect((dockMinC + 1) * TILE + 2, dockMinR * TILE - 3, TILE - 4, 6);
     lCtx.drawImage(dockImg, dockMinC * TILE, dockMinR * TILE - 3);
   }
 
