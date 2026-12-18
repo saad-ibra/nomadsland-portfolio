@@ -19,7 +19,7 @@ import { Building } from "../components/village/Buildings.jsx";
 import { useTerrainCanvas } from "../hooks/useTerrainCanvas";
 import {
   MAP, MAP_COLS, MAP_ROWS, SHOPS, SHOP_TILES, START_POS,
-  VILLAGE_PROPS, PROP_TILES,
+  VILLAGE_PROPS, PROP_TILES, getTreeOffset,
 } from "../data/village";
 
 // ============================================================
@@ -51,16 +51,10 @@ export default function VillageScene() {
   const [isSailing, setIsSailing] = useState(false);
   const [showComingSoon, setShowComingSoon] = useState(false);
   const [boatPos, setBoatPos] = useState({ col: 28, row: 30 });
-  const [boatFrame, setBoatFrame] = useState(0);
   const [wakes, setWakes] = useState([]);
   
   const [mountTime] = useState(() => Date.now());
   const [sailStartTime, setSailStartTime] = useState(0);
-
-  useEffect(() => {
-    const id = setInterval(() => setBoatFrame(f => 1 - f), isSailing ? 280 : 650);
-    return () => clearInterval(id);
-  }, [isSailing]);
 
   useEffect(() => {
     if (wakes.length > 0) {
@@ -502,7 +496,9 @@ export default function VillageScene() {
   ].some(adj => MAP[adj.r]?.[adj.c] === 11);
 
   const getBoatSpriteProps = () => {
-    const col = 2 + boatFrame;
+    // Keep hull vertically stable on col 2 so wave bobbing comes strictly from floatBoat,
+    // locking ship and seated hero motion 1:1 in sync.
+    const col = 2;
     if (!isSailing) {
       return { sx: col * 16, sy: 1 * 16, flipX: false };
     }
@@ -551,16 +547,17 @@ export default function VillageScene() {
             sheet = h % 7 === 0 ? "treePine" : "treeOak";
             w = sheet === "treePine" ? 48 : 56;
           }
+          const { ox, oy } = getTreeOffset(r, c);
           nodes.push(
             <div
               key={`tree-${r}-${c}`}
               style={{
                 position: "absolute",
-                left: c * TILE + Math.round((TILE - w) / 2),
-                top: r * TILE - 32,
+                left: c * TILE + Math.round((TILE - w) / 2) + ox,
+                top: r * TILE - 32 + oy,
                 width: w,
                 height: 64,
-                zIndex: r * 10 + 2,
+                zIndex: r * 10 + 2 + (oy > 1 ? 1 : 0),
                 pointerEvents: "none",
               }}
             >
@@ -796,13 +793,13 @@ export default function VillageScene() {
                 />
                 {isSailing && (
                   <>
-                    {/* Seated player tucked inside hull (full head & cap unclipped; lower legs hidden behind gunwale) */}
+                    {/* Seated player tucked inside hull: unclipped cap above, waist/legs masked behind front hull wall */}
                     <div style={{
                       position: "absolute",
                       left: 8,
-                      top: boatFrame ? -12 : -14,
+                      top: -22,
                       width: TILE,
-                      height: 44,
+                      height: 60,
                       overflow: "hidden",
                       display: "flex",
                       alignItems: "flex-end",
@@ -812,22 +809,22 @@ export default function VillageScene() {
                     }}>
                       <PlayerSprite direction={facing} stepping={false} costume="casual" disableIdle />
                     </div>
-                    {/* Front wooden boat gunwale overlapping player's waist so hero sits inside hull */}
+                    {/* Foreground wooden boat hull gunwale rendered over player's lower torso */}
                     <div style={{
                       position: "absolute",
                       left: 0,
                       bottom: 0,
                       width: 48,
-                      height: 18,
+                      height: 21,
                       zIndex: 3,
                       pointerEvents: "none",
                     }}>
                       <PixelSprite
                         sheet="vehicles"
                         sx={boatSprite.sx}
-                        sy={boatSprite.sy + 10}
+                        sy={boatSprite.sy + 9}
                         sw={16}
-                        sh={6}
+                        sh={7}
                         scale={3}
                         flipX={boatSprite.flipX}
                       />

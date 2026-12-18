@@ -40,12 +40,12 @@ const layout = [
   "~~~T....pppppp...D~~~~O...HHHHH...O~~~",
   "~~~T....p........~~~~~O...HHHHH...O~~~",
   "~~~T....pppppppppBBBBBBpppppp..f..O~~~",
-  "~~~TTTTTpTTTTTTT~~~~~~~O....p....O~~~~",
-  "~~~TTTTTpTTTTTT~~~~~~~~O....p....O~~~~",
-  "~~~TTTTTp.TTTTT~~~~~~~~O...OpO...O~~~~",
-  "~~~C.TT.pppppTTC~~~~~~~O..O.p.O..O~~~~",
-  "~~~CTT..f...pTTC~~~~~~~~OOOOpOOOO~~~~~",
-  "~~~CTT......p.C~~~~~~~~~~~~~p~~~~~~~~~",
+  "~~~TP.OTpTPTPOT~~~~~~~~O....p....O~~~~",
+  "~~~OTTPPpT.OTPT~~~~~~~~O....p....O~~~~",
+  "~~~TPT..p.PTO.T~~~~~~~~O...OpO...O~~~~",
+  "~~~C..T.pppppO.C~~~~~~~O..O.p.O..O~~~~",
+  "~~~CT...f...p.TC~~~~~~~~OOOOpOOOO~~~~~",
+  "~~~C.P......pPC~~~~~~~~~~~~~p~~~~~~~~~",
   "~~~C..HHHHH.p.C~~~~~~~~~~~~~p~~~~~~~~~",
   "~~~C..HHHHH.p.C~~~~~~~~~~~~DDDD~~~~~~~",
   "~~~C..HHHHH.p.C~~~~~~~~~~~~DDDD~~~~~~~",
@@ -118,3 +118,25 @@ export const PROP_TILES = new Set(VILLAGE_PROPS.filter(p => p.solid).map(p => `$
 
 // Player spawns just below Nomadshome door
 export const START_POS = { col: 8, row: 29 };
+
+/**
+ * Deterministic organic sub-tile pixel jitter for trees so woodland clusters
+ * (especially near Home) feel naturally scattered instead of grid-aligned.
+ * Clamps away from adjacent paths/doors/cliffs so walkways remain clear.
+ */
+export function getTreeOffset(r, c) {
+  const h1 = (((r * 73856093) ^ (c * 19349663) ^ 0x9e3779b9) >>> 0);
+  const h2 = (((r * 83492791) ^ (c * 2971215073)) >>> 0);
+  const isHomeZone = r >= 19 && c <= 16;
+  const maxX = isHomeZone ? 6 : 3;
+  const maxY = isHomeZone ? 4 : 2;
+  let ox = (h1 % (maxX * 2 + 1)) - maxX;
+  let oy = (h2 % (maxY * 2 + 1)) - maxY;
+  // Pull back away from immediately adjacent paths, houses, water, or bridges
+  const isSensitive = (t) => t === 1 || t === 3 || t === 4 || t === 10 || t === 11;
+  if (ox < 0 && isSensitive(MAP[r]?.[c - 1])) ox = 0;
+  if (ox > 0 && isSensitive(MAP[r]?.[c + 1])) ox = 0;
+  if (oy < 0 && isSensitive(MAP[r - 1]?.[c])) oy = 0;
+  if (oy > 0 && isSensitive(MAP[r + 1]?.[c])) oy = 0;
+  return { ox, oy };
+}

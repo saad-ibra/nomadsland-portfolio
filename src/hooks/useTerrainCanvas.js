@@ -1,5 +1,5 @@
 import { useRef, useLayoutEffect } from "react";
-import { MAP, MAP_COLS, MAP_ROWS } from "../data/village";
+import { MAP, MAP_COLS, MAP_ROWS, getTreeOffset } from "../data/village";
 import { TILE } from "../engine/constants";
 import { loadImages, getCachedImagesSync } from "../engine/assetLoader";
 import { SHEETS } from "../engine/spriteAtlas";
@@ -362,8 +362,9 @@ function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
   const tsCtx = treeShadowCanvas.getContext("2d");
   tsCtx.fillStyle = "#081e0e";
   for (const { r, c, tile } of treeCoords) {
-    const cx = c * TILE + 16;
-    const cy = r * TILE + 26;
+    const { ox, oy } = getTreeOffset(r, c);
+    const cx = c * TILE + 16 + ox;
+    const cy = r * TILE + 26 + oy;
     const rx = tile === 5 ? 18 : 22;
     const ry = tile === 5 ? 8 : 10;
     fillPixelEllipse(tsCtx, cx, cy, rx, ry);
