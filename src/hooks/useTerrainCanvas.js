@@ -9,6 +9,8 @@ const TERRAIN_SHEETS = [
   SHEETS.overworldZelda.src,
   SHEETS.natureProps.src,
   SHEETS.dockPier.src,
+  SHEETS.miniDockL.src,
+  SHEETS.miniDockR.src,
 ];
 
 let terrainCache = null;
@@ -73,7 +75,7 @@ function drawTile16(ctx, img, sx16, sy16, dx, dy) {
   ctx.drawImage(img, sx16 * 16, sy16 * 16, 16, 16, dx, dy, TILE, TILE);
 }
 
-function buildTerrainCanvases([po, ow, np, dockImg]) {
+function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
   // Coastal water frames render everywhere except grass/land interiors (including under bridges & dock
   // so water connects seamlessly beneath bridge railings and harbor pier pilings with zero flat cutouts).
   const waterFrames = [0, 1].map((frameIdx) => {
@@ -168,16 +170,23 @@ function buildTerrainCanvases([po, ow, np, dockImg]) {
   for (let r = 0; r < MAP_ROWS; r++) {
     for (let c = 0; c < MAP_COLS; c++) {
       const tile = MAP[r][c];
-      if (tile === 11) {
-        if (c < dockMinC) dockMinC = c;
-        if (r < dockMinR) dockMinR = r;
-        continue;
-      }
-      if (tile === 4 || tile === 10) continue;
-
       const h = hash(r, c);
       const x = c * TILE;
       const y = r * TILE;
+
+      if (tile === 11) {
+        const isMainDock = tileAt(r, c - 1) === 11 || tileAt(r, c + 1) === 11 || tileAt(r - 1, c) === 11 || tileAt(r + 1, c) === 11;
+        if (isMainDock) {
+          if (c < dockMinC) dockMinC = c;
+          if (r < dockMinR) dockMinR = r;
+        } else {
+          // Single-tile coastal mini dock jetty oriented cleanly from adjacent island shore
+          const shoreOnRight = isLand(r, c + 1);
+          lCtx.drawImage(shoreOnRight ? miniDockL : miniDockR, x, y);
+        }
+        continue;
+      }
+      if (tile === 4 || tile === 10) continue;
 
       const [gx, gy] = h % 3 === 0 ? grassVariants[h % grassVariants.length] : [0, 0];
       drawTile16(lCtx, po, gx, gy, x, y);

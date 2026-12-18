@@ -89,7 +89,7 @@ function PixelShelf({ shelf, isNear, onClick }) {
         <PixelSprite
           name={topperSprite}
           scale={topperScale}
-          style={{ position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", zIndex: 2, pointerEvents: "none" }}
+          style={{ position: "absolute", top: 6, left: "50%", transform: "translateX(-50%)", zIndex: 2, pointerEvents: "none" }}
         />
         <PixelSprite name={shelfSprite} scale={1} />
       </div>
@@ -230,34 +230,37 @@ const StaticWorld = memo(() => (
       paintTile={paintLibraryTile}
     />
 
-    {/* Moonlit arched window on back wall */}
-    <div style={{ position: "absolute", left: 5 * TILE, top: 2, zIndex: 15, pointerEvents: "none" }}>
-      <PixelSprite name="windowArched" scale={2} />
+    {/* Clean symmetric upper-wall window, painting & bookcases anchored cleanly inside row 1 wall (y=32..64) */}
+    <div style={{ position: "absolute", left: 5.5 * TILE, top: TILE + 6, zIndex: 15, pointerEvents: "none" }}>
+      <PixelSprite name="innWindowNight" scale={1.5} />
+    </div>
+    <div style={{ position: "absolute", left: 9.8 * TILE, top: TILE + 2, zIndex: 15, pointerEvents: "none" }}>
+      <PixelSprite name="innPainting" scale={1} />
     </div>
 
     {/* Soft moonlight cast onto carpet */}
     <div style={{
-      position: "absolute", top: 2 * TILE - 2, left: 5 * TILE - 12, width: TILE * 2 + 24, height: TILE * 5,
+      position: "absolute", top: 2 * TILE - 2, left: 5 * TILE, width: TILE * 2.5, height: TILE * 5,
       background: "linear-gradient(to bottom, rgba(130,175,240,0.16), transparent)",
-      clipPath: "polygon(16px 0, calc(100% - 16px) 0, 100% 100%, 0 100%)",
+      clipPath: "polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%)",
       pointerEvents: "none", zIndex: 400
     }} />
 
-    {/* Handcrafted Props & Book-Lined Wall Alcoves */}
+    {/* Handcrafted Props & Book-Lined Wall Alcoves seated inside row 1 & row 8 walls */}
     <PixelLantern col={1} row={1} />
     <PixelLantern col={11} row={1} />
     <PixelLantern col={17} row={8} />
-    {/* Decorative wall bookcases along upper wall (row 1) and alcove wall (row 8) */}
-    <div style={{ position: "absolute", left: 2.5 * TILE, top: 8, zIndex: 14, pointerEvents: "none" }}>
+    {/* Decorative wall bookcases resting cleanly along upper wall (row 1) and alcove wall (row 8) */}
+    <div style={{ position: "absolute", left: 3.3 * TILE, top: TILE + 4, zIndex: 14, pointerEvents: "none" }}>
       <PixelSprite name="libShelf1" scale={1} />
     </div>
-    <div style={{ position: "absolute", left: 8.5 * TILE, top: 8, zIndex: 14, pointerEvents: "none" }}>
+    <div style={{ position: "absolute", left: 7.7 * TILE, top: TILE + 4, zIndex: 14, pointerEvents: "none" }}>
       <PixelSprite name="libShelf1" scale={1} />
     </div>
-    <div style={{ position: "absolute", left: 13 * TILE, top: 8 * TILE - 8, zIndex: 82, pointerEvents: "none" }}>
+    <div style={{ position: "absolute", left: 13 * TILE, top: 8 * TILE + 2, zIndex: 82, pointerEvents: "none" }}>
       <PixelSprite name="libShelf1" scale={1} />
     </div>
-    <div style={{ position: "absolute", left: 15 * TILE, top: 7 * TILE + 6, zIndex: 82, pointerEvents: "none" }}>
+    <div style={{ position: "absolute", left: 15 * TILE, top: 7 * TILE + 24, zIndex: 82, pointerEvents: "none" }}>
       <PixelSprite name="innFireplace" scale={1.15} />
     </div>
     <div style={{ position: "absolute", left: 1 * TILE, top: 2 * TILE, zIndex: 20, pointerEvents: "none" }}>

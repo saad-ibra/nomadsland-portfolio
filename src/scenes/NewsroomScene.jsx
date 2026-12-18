@@ -92,6 +92,8 @@ function isLayoutWalkable(layout, col, row) {
 }
 function canLayoutWalk(layout, col, row) {
   if (col === 5 && row === 3) return false;
+  if ((col === 2 || col === 3) && row === 2) return false; // Journalist desk
+  if (col >= 11 && col <= 12 && (row === 3 || row === 5)) return false; // File cabinet & lounge sofa
   const coord = `${col},${row}`;
   if (layout.articleTiles.has(coord) || layout.pressTiles.has(coord)) return false;
   return isLayoutWalkable(layout, col, row);
@@ -491,21 +493,24 @@ export default function NewsroomScene() {
               paintTile={paintNewsTile}
             />
 
-            {/* Journalist Workstations, Filing Cabinets, Press Sofa, Framed Clippings & Vintage Lamp */}
-            <div style={{ position: "absolute", left: 6.1 * TILE, top: 4, zIndex: 15, pointerEvents: "none" }}>
-              <PixelSprite name="innPainting" scale={1.2} />
+            {/* Journalist Workstations, Filing Cabinets, Press Sofa & Framed Wall Fixtures (inside row 1 wall) */}
+            <div style={{ position: "absolute", left: 2.3 * TILE, top: TILE + 4, zIndex: 15, pointerEvents: "none" }}>
+              <PixelSprite name="innWindowDay" scale={1.4} />
             </div>
-            <div style={{ position: "absolute", left: 2.2 * TILE, top: TILE + 16, zIndex: 18, pointerEvents: "none" }}>
+            <div style={{ position: "absolute", left: 6.1 * TILE, top: TILE + 2, zIndex: 15, pointerEvents: "none" }}>
+              <PixelSprite name="innPainting" scale={1} />
+            </div>
+            <div style={{ position: "absolute", left: 2.2 * TILE, top: 2 * TILE, zIndex: 20, pointerEvents: "none" }}>
               <PixelSprite name="newsPapersDesk" scale={1.75} />
             </div>
-            <div style={{ position: "absolute", left: 11.2 * TILE, top: TILE - 6, zIndex: 16, pointerEvents: "none" }}>
+            <div style={{ position: "absolute", left: 11.4 * TILE, top: TILE, zIndex: 16, pointerEvents: "none" }}>
               <PixelSprite name="newsLamp" scale={0.85} />
             </div>
-            <div style={{ position: "absolute", left: 11.7 * TILE, top: 3 * TILE, zIndex: 32, pointerEvents: "none" }}>
+            <div style={{ position: "absolute", left: 11.5 * TILE, top: 3 * TILE, zIndex: 32, pointerEvents: "none" }}>
               <PixelSprite name="newsFileCab" scale={1.4} />
             </div>
-            <div style={{ position: "absolute", left: 11.2 * TILE, top: 5 * TILE, zIndex: 52, pointerEvents: "none" }}>
-              <PixelSprite name="newsSofa" scale={1.35} />
+            <div style={{ position: "absolute", left: 11.4 * TILE, top: 5 * TILE, zIndex: 52, pointerEvents: "none" }}>
+              <PixelSprite name="newsSofa" scale={1.5} />
             </div>
 
             {/* Printing Press */}

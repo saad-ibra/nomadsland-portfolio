@@ -322,15 +322,15 @@ const StaticWorld = memo(() => (
       paintTile={paintHomeTile}
     />
     <ExitDoor col={7} row={11} />
-    {/* Handcrafted Cottage Back-Wall Windows & Framed Painting */}
-    <div style={{ position: "absolute", left: 3 * TILE, top: 4, zIndex: 15, pointerEvents: "none" }}>
+    {/* Handcrafted Cottage Back-Wall Windows & Framed Painting fitted cleanly inside row 0 wall */}
+    <div style={{ position: "absolute", left: 3 * TILE, top: 6, zIndex: 15, pointerEvents: "none" }}>
       <PixelSprite name="innWindowNight" scale={1.5} />
     </div>
-    <div style={{ position: "absolute", left: 6 * TILE + 24, top: 0, zIndex: 15, pointerEvents: "none" }}>
-      <PixelSprite name="windowWood" scale={1.1} style={{ height: TILE, overflow: "hidden" }} />
+    <div style={{ position: "absolute", left: 6.5 * TILE, top: 6, zIndex: 15, pointerEvents: "none" }}>
+      <PixelSprite name="innWindowDay" scale={1.5} />
     </div>
-    <div style={{ position: "absolute", left: 10 * TILE + 8, top: 2, zIndex: 15, pointerEvents: "none" }}>
-      <PixelSprite name="innPainting" scale={1.5} />
+    <div style={{ position: "absolute", left: 10.5 * TILE, top: 1, zIndex: 15, pointerEvents: "none" }}>
+      <PixelSprite name="innPainting" scale={1} />
     </div>
     {/* Sunbeam shaft */}
     <div style={{

@@ -71,7 +71,7 @@ export default function VillageScene() {
 
   const canWalk = useCallback((c, r) => {
     if (c < 0 || c >= MAP_COLS || r < 0 || r >= MAP_ROWS) return false;
-    if (c === 9 && r === 23) return false; // Saad NPC grounded beside home path
+    if (c === 9 && r === 22) return false; // Saad NPC grounded beside home-to-village path
     
     if (!isSailing && (SHOP_TILES.has(`${c},${r}`) || PROP_TILES.has(`${c},${r}`))) return false; // doors & props
 
@@ -178,7 +178,7 @@ export default function VillageScene() {
         const nx = pos.col + (facing === "right" ? 1 : facing === "left" ? -1 : 0);
         const ny = pos.row + (facing === "down" ? 1 : facing === "up" ? -1 : 0);
         
-        if ((nx === 9 && ny === 23) || (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) {
+        if ((nx === 9 && ny === 22) || (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) {
           setPhase("intro");
           return;
         }
@@ -200,12 +200,12 @@ export default function VillageScene() {
           if (MAP[adj.r]?.[adj.c] === 11) {
             if (triggerTransition) {
               triggerTransition(() => {
-                setBoatPos({ col: pos.col - 0.5, row: pos.row });
+                setBoatPos({ col: pos.col - 0.25, row: pos.row });
                 setPos({ col: adj.c, row: adj.r }); // Step player onto dock
                 setIsSailing(false);
               });
             } else {
-              setBoatPos({ col: pos.col - 0.5, row: pos.row });
+              setBoatPos({ col: pos.col - 0.25, row: pos.row });
               setPos({ col: adj.c, row: adj.r }); // Step player onto dock
               setIsSailing(false);
             }
@@ -636,11 +636,11 @@ export default function VillageScene() {
       );
     });
 
-  const isNearNpc = Math.abs(9 - pos.col) <= 1 && Math.abs(23 - pos.row) <= 1;
-  const saadNpcNode = (9 >= startCol && 9 < endCol && 23 >= startRow && 23 < endRow) ? (
+  const isNearNpc = Math.abs(9 - pos.col) <= 1 && Math.abs(22 - pos.row) <= 1;
+  const saadNpcNode = (9 >= startCol && 9 < endCol && 22 >= startRow && 22 < endRow) ? (
     <div key="saad-npc" style={{
-      position: "absolute", left: 9 * TILE, top: 23 * TILE,
-      width: TILE, height: TILE, zIndex: 23 * 10 + 3, pointerEvents: "none",
+      position: "absolute", left: 9 * TILE, top: 22 * TILE,
+      width: TILE, height: TILE, zIndex: 22 * 10 + 3, pointerEvents: "none",
     }}>
       <div style={{
         position: "absolute", bottom: 0, left: 0,
@@ -815,24 +815,24 @@ export default function VillageScene() {
 
           </div>
 
-          {/* ── PAPER SCROLL MINIMAP ── */}
+          {/* ── COMPACT HORIZONTAL PAPER SCROLL MINIMAP ── */}
           {phase === "free" && (
             <div style={{
               position: "absolute", top: 6, right: 6, zIndex: 5000,
-              width: 92, height: 92,
+              width: 84, height: 64,
               backgroundImage: "url(/assets/ui/minimap_scroll.png)",
               backgroundSize: "100% 100%",
               imageRendering: "pixelated",
-              filter: "drop-shadow(2px 3px 0 rgba(0,0,0,0.45))",
+              filter: "drop-shadow(2px 3px 0 rgba(0,0,0,0.42))",
               pointerEvents: "auto",
             }}>
               <svg
-                width={MAP_COLS * 2} height={MAP_ROWS * 2}
+                width={60} height={54}
                 viewBox={`0 0 ${MAP_COLS} ${MAP_ROWS}`}
                 style={{
                   position: "absolute",
-                  left: 8,
-                  top: 12,
+                  left: 12,
+                  top: 5,
                   display: "block",
                   imageRendering: "pixelated",
                   outline: "1px solid rgba(72, 48, 28, 0.45)",
@@ -889,7 +889,7 @@ export default function VillageScene() {
           )}
 
           {/* Proximity prompt */}
-          {phase === "free" && (activeShop || isOnBoat || isNearDockWhileSailing || (isStandingOnDock && !isOnBoat) || (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) && (
+          {phase === "free" && (activeShop || isOnBoat || isNearDockWhileSailing || (isStandingOnDock && !isOnBoat) || (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && (
             <div 
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
@@ -899,11 +899,11 @@ export default function VillageScene() {
               boxShadow: "0 3px 0 rgba(0,0,0,0.45)", whiteSpace: "nowrap", color: "#1d1208"
             }}>
               <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 11, color: "#1d1208" }}>
-                {(Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1) && <span>TALK TO SAAD</span>}
-                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) && activeShop && <><DoorOpen size={8} /><span>ENTER {activeShop.label}</span></>}
-                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) && isOnBoat && <span>SAIL BOAT</span>}
-                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) && isNearDockWhileSailing && <span>DROP ANCHOR</span>}
-                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 23) <= 1)) && isStandingOnDock && !isOnBoat && <span>BOARD BOAT</span>}
+                {(Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1) && <span>TALK TO SAAD</span>}
+                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && activeShop && <><DoorOpen size={8} /><span>ENTER {activeShop.label}</span></>}
+                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isOnBoat && <span>SAIL BOAT</span>}
+                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isNearDockWhileSailing && <span>DROP ANCHOR</span>}
+                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isStandingOnDock && !isOnBoat && <span>BOARD BOAT</span>}
               </div>
               <div style={{ fontSize: 10, color: "#f8d878", background: "#3c2210", padding: "1px 5px" }}>SPACE/A</div>
             </div>

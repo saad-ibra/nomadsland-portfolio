@@ -151,22 +151,25 @@ export default function PlayerSprite({ direction = "down", stepping = false, cos
         />
       </div>
       {whistleP >= 0 && (
-        <span
+        <svg
+          width="8"
+          height="10"
+          viewBox="0 0 4 5"
+          shapeRendering="crispEdges"
           style={{
             position: "absolute",
             top: -8 - WHISTLE_RISE[whistleP],
-            right: -5,
-            fontSize: 11,
-            fontWeight: "bold",
+            right: -6,
             opacity: WHISTLE_ALPHA[whistleP],
-            color: costume === "labcoat" ? "#60ffc0" : "#ffd866",
-            textShadow: "1px 1px 0 #181818",
             pointerEvents: "none",
             zIndex: 2,
           }}
         >
-          ♪
-        </span>
+          <rect x="0" y="3" width="2" height="2" fill="#181818" />
+          <rect x="1" y="0" width="1" height="4" fill="#181818" />
+          <rect x="2" y="0" width="1" height="1" fill="#181818" />
+          <rect x="2" y="1" width="1" height="1" fill="#181818" />
+        </svg>
       )}
     </div>
   );

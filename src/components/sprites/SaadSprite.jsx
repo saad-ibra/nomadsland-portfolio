@@ -8,48 +8,11 @@ const ZELDA_DIR_ROW = {
   left: 3,
 };
 
-const LAB_DIR_SY = {
-  down: 16,
-  right: 64,
-  left: 112,
-  up: 160,
-};
-
 /**
- * NPC Saad sprite matching PlayerSprite 1:1 scale (32x56px) with natural baked
- * stepped pixel shadow (no synthetic circular CSS ellipse).
+ * Unified NPC Saad sprite (32x56px @ 2x) matching across Home, Village, Library,
+ * Lab, Newsroom, and Music Room.
  */
-export default function SaadSprite({ direction = "down", stepping = false, variant = "casual" }) {
-  if (variant === "lab") {
-    const sx = stepping ? 144 : 112;
-    const sy = LAB_DIR_SY[direction] ?? 16;
-    return (
-      <div
-        style={{
-          position: "relative",
-          width: 32,
-          height: 32,
-          display: "flex",
-          alignItems: "flex-end",
-          justifyContent: "center",
-          pointerEvents: "none",
-          overflow: "visible",
-        }}
-      >
-        <PixelSprite
-          sheet="labNpcs"
-          sx={sx}
-          sy={sy}
-          sw={16}
-          sh={32}
-          width={26}
-          height={52}
-          style={{ position: "relative", zIndex: 1 }}
-        />
-      </div>
-    );
-  }
-
+export default function SaadSprite({ direction = "down", stepping = false }) {
   const row = ZELDA_DIR_ROW[direction] ?? 0;
   const col = stepping ? 1 : 0;
 

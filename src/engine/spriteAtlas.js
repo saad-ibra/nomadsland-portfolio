@@ -28,7 +28,6 @@ export const SHEETS = {
   heroPlayer:     { src: '/assets/sprites/hero_player.png',      w: 272, h: 256 },
   heroNews:       { src: '/assets/sprites/hero_news.png',        w: 272, h: 256 },
   heroLab:        { src: '/assets/sprites/hero_lab.png',         w: 272, h: 256 },
-  labNpcs:        { src: '/assets/sprites/lab_npcs.png',         w: 304, h: 192 },
   vehicles:       { src: '/assets/sprites/vehicles.png',         w: 288, h: 64 },
   fishes:         { src: '/assets/sprites/fishes.png',           w: 128, h: 32 },
   // Handcrafted building exteriors & village environment pieces
@@ -40,6 +39,8 @@ export const SHEETS = {
   treePine:       { src: '/assets/village/tree_pine.png',        w: 48,  h: 64 },
   treeAutumn:     { src: '/assets/village/tree_autumn.png',      w: 56,  h: 64 },
   dockPier:       { src: '/assets/village/dock_pier.png',        w: 128, h: 96 },
+  miniDockL:      { src: '/assets/village/mini_dock_l.png',      w: 32,  h: 32 },
+  miniDockR:      { src: '/assets/village/mini_dock_r.png',      w: 32,  h: 32 },
   bridgeWood:     { src: '/assets/village/bridge_wood.png',      w: 96,  h: 40 },
 };
 
@@ -141,7 +142,6 @@ export const SPRITES = {
   labChartScreen: t16('labStuff', 26, 11, 3, 2),
   labTerminalPub: t16('labStuff', 33, 9, 2, 3),
   labTerminalPriv:t16('labStuff', 17, 13, 3, 3),
-  labBioPod:      t16('labStuff', 31, 7, 2, 3),
   labConsole:     t16('labStuff', 17, 4, 5, 2),
   labFlasks:      t16('labStuff', 31, 2, 3, 1),
   labBench:       pxRect('labStuff', 27 * 16, 9 * 16, 48, 24),

@@ -52,8 +52,8 @@ function generateLabLayout(publicRepos, privateRepos) {
   const pubCount = publicRepos.length;
   const privCount = privateRepos.length;
 
-  // Public wing width grows by 2 tiles per repo
-  const pubWidth = Math.max(14, pubCount * 2 + 10);
+  // Public wing width reserves clear space for ExitDoor corridor + Chalkboard + workbenches
+  const pubWidth = Math.max(20, pubCount * 2 + 16);
   const pubHeight = 7; // rows 0–6; row 0 void, row 1 wall, rows 2–6 floor
 
   // Private vault: vertical wing attached at bottom-right
@@ -84,7 +84,8 @@ function generateLabLayout(publicRepos, privateRepos) {
         if (map[r][c] === 0) map[r][c] = 1;
   }
 
-  // === STATIONS ===
+  // Reserve central ExitDoor bay (startCol ± 2) and Chalkboard bay (chalkCol ± 1) clear of terminals
+  const startCol = Math.floor(pubWidth / 2);
   const chalkCol = Math.max(2, pubWidth - 4);
   const stations = [{
     id: "chalkboard", col: chalkCol, row: 1,
@@ -98,10 +99,12 @@ function generateLabLayout(publicRepos, privateRepos) {
     isPrivate: false, repoData: null,
   });
 
-  // Public terminals every 2 cols, skipping chalkCol
   const pubCols = [];
-  for (let c = 2; c < pubWidth - 2; c += 2)
-    if (c !== chalkCol) pubCols.push(c);
+  for (let c = 2; c < pubWidth - 2; c += 2) {
+    if (Math.abs(c - startCol) <= 2) continue;
+    if (Math.abs(c - chalkCol) <= 1) continue;
+    pubCols.push(c);
+  }
 
   publicRepos.slice(0, pubCols.length).forEach((repo, i) => {
     stations.push({
@@ -127,7 +130,7 @@ function generateLabLayout(publicRepos, privateRepos) {
   });
 
   const stationTiles = new Set(stations.map(s => `${s.col},${s.row}`));
-  const startPos = { col: Math.floor(pubWidth / 2), row: 4 };
+  const startPos = { col: startCol, row: 4 };
 
   return { map, totalCols, totalRows, stations, stationTiles, startPos, chalkCol };
 }
@@ -680,14 +683,11 @@ export default function ChemistryLabScene() {
               }, [])}
             />
 
-            {/* Lab Bio-Pods, Monitoring Consoles, & Chemistry Flask Workbench along back wall */}
-            <div style={{ position: "absolute", left: 1 * TILE + 8, top: 10, zIndex: 14, pointerEvents: "none" }}>
-              <PixelSprite name="labBioPod" scale={1.15} />
+            {/* Clean symmetric laboratory wall benches flanking the clear central ExitDoor corridor */}
+            <div style={{ position: "absolute", left: (layout.startPos.col - 1.95) * TILE, top: TILE + 2, zIndex: 14, pointerEvents: "none" }}>
+              <PixelSprite name="labConsole" width={54} height={26} />
             </div>
-            <div style={{ position: "absolute", left: (layout.startPos.col - 3) * TILE, top: TILE - 4, zIndex: 14, pointerEvents: "none" }}>
-              <PixelSprite name="labConsole" width={88} height={36} />
-            </div>
-            <div style={{ position: "absolute", left: (layout.startPos.col + 2) * TILE - 8, top: TILE + 14, width: 64, height: 32, zIndex: 14, pointerEvents: "none" }}>
+            <div style={{ position: "absolute", left: (layout.startPos.col + 1.2) * TILE, top: TILE + 12, width: 64, height: 32, zIndex: 14, pointerEvents: "none" }}>
               <PixelSprite name="labBench" width={64} height={32} />
               <div style={{ position: "absolute", left: 8, top: -4 }}>
                 <PixelSprite name="labFlasks" scale={1.1} />
@@ -826,7 +826,7 @@ export default function ChemistryLabScene() {
                   background: "rgba(0,0,0,0.25)", border: "2px solid #2a7078",
                   display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
                 }}>
-                  <PixelSprite sheet="labNpcs" sx={112} sy={16} sw={16} sh={24} scale={1.5} />
+                  <PixelSprite sheet="heroZelda" sx={0} sy={2} sw={16} sh={24} scale={1.75} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 28, color: "#e6fff8" }}>
