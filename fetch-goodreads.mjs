@@ -23,8 +23,14 @@ async function run() {
   const fetchPromises = SHELF_CONFIG.map(async (shelf) => {
     const url = `https://www.goodreads.com/review/list_rss/${GOODREADS_USER_ID}?shelf=${shelf.slug}`;
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NomadslandBot/1.0)' },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const xml = await res.text();
+      if (!xml.includes('<rss') && !xml.includes('<channel')) {
+        throw new Error('Goodreads returned non-RSS response');
+      }
       const feed = await parser.parseString(xml);
       const books = feed.items.map(item => ({
         title: item.title || "Unknown Title",
@@ -34,12 +40,17 @@ async function run() {
       }));
       return { id: shelf.id, label: shelf.label, type: shelf.type, count: books.length, books };
     } catch (err) {
-      console.error(err);
+      console.warn(`Goodreads fetch skipped for "${shelf.slug}": ${err.message}`);
       return { id: shelf.id, label: shelf.label, type: shelf.type, count: 0, books: [] };
     }
   });
 
   const shelvesData = await Promise.all(fetchPromises);
+  const totalBooks = shelvesData.reduce((sum, s) => sum + s.count, 0);
+  if (totalBooks === 0 && fs.existsSync('./public/goodreads.json')) {
+    console.warn("No Goodreads books fetched; keeping existing public/goodreads.json");
+    return;
+  }
   fs.writeFileSync('./public/goodreads.json', JSON.stringify(shelvesData, null, 2));
   console.log("Done fetching to public/goodreads.json");
 }
