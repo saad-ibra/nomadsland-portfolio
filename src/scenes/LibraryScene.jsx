@@ -377,30 +377,27 @@ export default function LibraryScene() {
   const tourTimerRef = useRef(null);
   const arriveTimeoutRef = useRef(null);
 
-  // ---- Fetch Live Goodreads Data ----
+  // ---- Fetch Pre-synced Goodreads Data (static JSON first, API fallback) ----
   useEffect(() => {
     async function fetchShelves() {
-      try {
-        const res = await fetch("/api/goodreads");
-        if (!res.ok) throw new Error("API route failed or returned 404 in Vite");
-        const data = await res.json();
+      const applyData = (data) => {
         const merged = SHELF_LAYOUT.map(layout => {
           const apiData = data.find(d => d.id === layout.id) || { count: 0, books: [], label: layout.id, type: "normal" };
           return { ...layout, ...apiData };
         });
         setShelves(merged);
-      } catch (err) {
-        console.warn("Failed to fetch /api/goodreads. Falling back to static /goodreads.json for local Vite dev server.", err);
+      };
+      try {
+        const res = await fetch("/goodreads.json");
+        if (!res.ok) throw new Error("Static goodreads.json unavailable");
+        applyData(await res.json());
+      } catch {
         try {
-          const res = await fetch("/goodreads.json");
-          const data = await res.json();
-          const merged = SHELF_LAYOUT.map(layout => {
-            const apiData = data.find(d => d.id === layout.id) || { count: 0, books: [], label: layout.id, type: "normal" };
-            return { ...layout, ...apiData };
-          });
-          setShelves(merged);
+          const res = await fetch("/api/goodreads");
+          if (!res.ok) throw new Error("API route failed");
+          applyData(await res.json());
         } catch (fallbackErr) {
-          console.error("Fallback to /goodreads.json also failed.", fallbackErr);
+          console.error("Failed to load goodreads shelves:", fallbackErr);
         }
       }
     }
