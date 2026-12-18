@@ -4,8 +4,32 @@
       "name": "gray-matter",
       "description": "Relatrix is a note taking app where you can save files and write chronologically organized opinion cards (of different types). Group these cards using tags and draw direct links between related ideas across your library, all visualized in an interactive 3D space called Relatrix. Built for privacy, all data remains strictly offline and encrypted.",
       "language": "Kotlin",
-      "stars": 55,
+      "stars": 63,
       "url": "https://github.com/saad-ibra/gray-matter",
+      "isPrivate": false
+    },
+    {
+      "name": "integration-failure-classification-api",
+      "description": "",
+      "language": "Python",
+      "stars": 1,
+      "url": "https://github.com/saad-ibra/integration-failure-classification-api",
+      "isPrivate": false
+    },
+    {
+      "name": "Tend",
+      "description": "Tend - Mindful daily rhythm, focus, and productivity Flutter app",
+      "language": "Dart",
+      "stars": 0,
+      "url": "https://github.com/saad-ibra/Tend",
+      "isPrivate": false
+    },
+    {
+      "name": "mental-health-week",
+      "description": "",
+      "language": "JavaScript",
+      "stars": 0,
+      "url": "https://github.com/saad-ibra/mental-health-week",
       "isPrivate": false
     },
     {
@@ -17,12 +41,12 @@
       "isPrivate": false
     },
     {
-      "name": "integration-failure-classification-api",
-      "description": "",
-      "language": "Python",
-      "stars": 0,
-      "url": "https://github.com/saad-ibra/integration-failure-classification-api",
-      "isPrivate": false
+      "name": "royce-assets",
+      "isPrivate": true
+    },
+    {
+      "name": "wings-business-consulting-website",
+      "isPrivate": true
     },
     {
       "name": "BingeOn",
@@ -30,10 +54,6 @@
     },
     {
       "name": "prime-hs",
-      "isPrivate": true
-    },
-    {
-      "name": "wings-business-consulting-website",
       "isPrivate": true
     },
     {
@@ -58,8 +78,8 @@
     }
   ],
   "stats": {
-    "public": 3,
-    "private": 8
+    "public": 5,
+    "private": 9
   },
   "ekg": [
     0,
@@ -83,6 +103,7 @@
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -111,8 +132,7 @@
     0,
     0,
     0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -131,7 +151,7 @@
     "years": [
       {
         "year": 2026,
-        "total": 869,
+        "total": 873,
         "months": [
           0,
           0,
@@ -141,10 +161,10 @@
           23,
           5,
           383,
-          301,
-          0,
-          0,
-          0
+          302,
+          1,
+          1,
+          1
         ]
       },
       {
