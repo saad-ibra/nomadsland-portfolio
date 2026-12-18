@@ -230,41 +230,27 @@ const StaticWorld = memo(() => (
       paintTile={paintLibraryTile}
     />
 
-    {/* Grand Triple-Bay Illuminated Library Window centered above the crimson carpet (cols 5.5..8.5, x=176..272) */}
-    <div style={{
-      position: "absolute",
-      left: 5.5 * TILE - 6,
-      top: TILE - 11,
-      width: 3 * TILE + 12,
-      height: 15,
-      background: "#3b2214",
-      borderTop: "2px solid #7a4c2d",
-      borderLeft: "2px solid #22120a",
-      borderRight: "2px solid #22120a",
-      boxShadow: "inset 0 2px 0 #5b3822",
-      zIndex: 13,
-      pointerEvents: "none",
-    }} />
+    {/* Grand Triple-Bay Illuminated Library Window fitted strictly to the 32px wall height (cols 5.5..8.5, x=176..272) */}
     <div style={{
       position: "absolute",
       left: 5.5 * TILE,
-      top: TILE - 9,
+      top: TILE,
       width: 3 * TILE,
-      height: 41,
+      height: TILE,
       display: "flex",
       zIndex: 15,
       pointerEvents: "none",
-      filter: "drop-shadow(0 2px 0 rgba(0,0,0,0.45))",
+      filter: "drop-shadow(0 1px 0 rgba(0,0,0,0.4))",
     }}>
-      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={41} scale={1} />
-      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={41} scale={1} />
-      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={41} scale={1} />
-      {/* Plush red velvet side drapes framing the grand bay window */}
-      <PixelSprite sheet="interior16" sx={126} sy={78} sw={11} sh={44} scale={1} style={{ position: "absolute", left: -4, top: 0, zIndex: 2 }} />
-      <PixelSprite sheet="interior16" sx={165} sy={78} sw={11} sh={44} scale={1} style={{ position: "absolute", right: -4, top: 0, zIndex: 2 }} />
+      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
+      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
+      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
+      {/* Plush red velvet side drapes fitted to the 32px wall height */}
+      <PixelSprite sheet="interior16" sx={126} sy={78} sw={11} sh={44} width={11} height={32} style={{ position: "absolute", left: -4, top: 0, zIndex: 2 }} />
+      <PixelSprite sheet="interior16" sx={165} sy={78} sw={11} sh={44} width={11} height={32} style={{ position: "absolute", right: -4, top: 0, zIndex: 2 }} />
     </div>
 
-    {/* Three crisp sunlit window-pane beams pouring straight down from the window sill (x=176..272, y=60) */}
+    {/* Three crisp sunlit window-pane beams pouring straight down from the window sill (x=176..272, y=62) */}
     <div style={{
       position: "absolute",
       top: TILE + 29,

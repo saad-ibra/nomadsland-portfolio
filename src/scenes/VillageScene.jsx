@@ -496,16 +496,15 @@ export default function VillageScene() {
   ].some(adj => MAP[adj.r]?.[adj.c] === 11);
 
   const getBoatSpriteProps = () => {
-    // Keep hull vertically stable on col 2 so wave bobbing comes strictly from floatBoat,
-    // locking ship and seated hero motion 1:1 in sync.
-    const col = 2;
+    // AI-generated Zelda wooden sailboat layers (back hull/sail + foreground gunwale mask)
+    // locked inside floatBoat so vessel and seated hero rock 1:1 in sync.
     if (!isSailing) {
-      return { sx: col * 16, sy: 1 * 16, flipX: false };
+      return { back: "shipSide", front: "shipSideFront", flipX: false, seatLeft: 10 };
     }
-    if (facing === "up") return { sx: col * 16, sy: 0 * 16, flipX: false };
-    if (facing === "down") return { sx: col * 16, sy: 2 * 16, flipX: false };
-    if (facing === "right") return { sx: col * 16, sy: 1 * 16, flipX: true };
-    return { sx: col * 16, sy: 1 * 16, flipX: false };
+    if (facing === "up") return { back: "shipUp", front: "shipUpFront", flipX: false, seatLeft: 16 };
+    if (facing === "down") return { back: "shipDown", front: "shipDownFront", flipX: false, seatLeft: 16 };
+    if (facing === "right") return { back: "shipSide", front: "shipSideFront", flipX: true, seatLeft: 22 };
+    return { back: "shipSide", front: "shipSideFront", flipX: false, seatLeft: 10 };
   };
   const boatSprite = getBoatSpriteProps();
 
@@ -777,10 +776,10 @@ export default function VillageScene() {
             {/* ── HANDCRAFTED SAILBOAT (boat + seated player rock together as one wave-synced unit) ── */}
             <div style={{
               position: "absolute", left: 0, top: 0,
-              transform: `translate3d(${(isSailing ? pos.col - 0.25 : boatPos.col) * TILE}px, ${(isSailing ? pos.row - 0.22 : boatPos.row - 0.15) * TILE}px, 0)`,
+              transform: `translate3d(${(isSailing ? pos.col - 0.5 : boatPos.col - 0.25) * TILE}px, ${(isSailing ? pos.row - 0.65 : boatPos.row - 0.55) * TILE}px, 0)`,
               transition: isTransitioning ? "none" : `transform ${moveDurSec}s linear`,
               willChange: "transform",
-              width: 48, height: 48,
+              width: 64, height: 64,
               zIndex: isSailing ? Math.max(boatHullZ, playerZ) : boatHullZ,
               pointerEvents: "auto", cursor: "pointer",
             }} onClick={(e) => { 
@@ -805,27 +804,27 @@ export default function VillageScene() {
             }}>
               <div style={{
                 position: "relative",
-                width: 48, height: 48,
+                width: 64, height: 64,
                 display: "flex", alignItems: "center", justifyContent: "center",
                 transformOrigin: "center bottom",
                 animation: "floatBoat 2.2s ease-in-out infinite",
               }}>
                 <PixelSprite
-                  sheet="vehicles"
-                  sx={boatSprite.sx}
-                  sy={boatSprite.sy}
-                  sw={16}
-                  sh={16}
-                  scale={3}
+                  sheet={boatSprite.back}
+                  sx={0}
+                  sy={0}
+                  sw={64}
+                  sh={64}
+                  scale={1}
                   flipX={boatSprite.flipX}
                 />
                 {isSailing && (
                   <>
-                    {/* Seated player tucked inside hull: unclipped cap above, waist/legs masked behind front hull wall */}
+                    {/* Seated player tucked inside cockpit: head/hat unclipped, legs/waist behind front hull rim */}
                     <div style={{
                       position: "absolute",
-                      left: 8,
-                      top: -22,
+                      left: boatSprite.seatLeft,
+                      top: -6,
                       width: TILE,
                       height: 60,
                       overflow: "hidden",
@@ -837,23 +836,23 @@ export default function VillageScene() {
                     }}>
                       <PlayerSprite direction={facing} stepping={false} costume="casual" disableIdle />
                     </div>
-                    {/* Foreground wooden boat hull gunwale rendered over player's lower torso */}
+                    {/* Foreground wooden boat hull wall rendered over player's lower torso */}
                     <div style={{
                       position: "absolute",
                       left: 0,
-                      bottom: 0,
-                      width: 48,
-                      height: 21,
+                      top: 0,
+                      width: 64,
+                      height: 64,
                       zIndex: 3,
                       pointerEvents: "none",
                     }}>
                       <PixelSprite
-                        sheet="vehicles"
-                        sx={boatSprite.sx}
-                        sy={boatSprite.sy + 9}
-                        sw={16}
-                        sh={7}
-                        scale={3}
+                        sheet={boatSprite.front}
+                        sx={0}
+                        sy={0}
+                        sw={64}
+                        sh={64}
+                        scale={1}
                         flipX={boatSprite.flipX}
                       />
                     </div>

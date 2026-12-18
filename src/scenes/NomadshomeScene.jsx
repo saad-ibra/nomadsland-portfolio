@@ -322,23 +322,44 @@ const StaticWorld = memo(() => (
       paintTile={paintHomeTile}
     />
     <ExitDoor col={7} row={11} />
-    {/* Handcrafted Cottage Back-Wall Windows & Framed Painting fitted cleanly inside row 0 wall */}
-    <div style={{ position: "absolute", left: 3 * TILE, top: 6, zIndex: 15, pointerEvents: "none" }}>
-      <PixelSprite name="innWindowNight" scale={1.5} />
+    {/* Cozy Cottage Sunlit 2-Bay Window & Wall Art fitted cleanly to the 32px row 0 wall */}
+    <div style={{ position: "absolute", left: 3.8 * TILE, top: 0, width: TILE, height: TILE, display: "flex", zIndex: 15, pointerEvents: "none" }}>
+      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
     </div>
-    <div style={{ position: "absolute", left: 6.5 * TILE, top: 6, zIndex: 15, pointerEvents: "none" }}>
-      <PixelSprite name="innWindowDay" scale={1.5} />
+    <div style={{
+      position: "absolute",
+      left: 6.5 * TILE,
+      top: 0,
+      width: 2 * TILE,
+      height: TILE,
+      display: "flex",
+      zIndex: 15,
+      pointerEvents: "none",
+      filter: "drop-shadow(0 1px 0 rgba(0,0,0,0.4))",
+    }}>
+      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
+      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
+      <PixelSprite sheet="interior16" sx={126} sy={78} sw={11} sh={44} width={11} height={32} style={{ position: "absolute", left: -4, top: 0, zIndex: 2 }} />
+      <PixelSprite sheet="interior16" sx={165} sy={78} sw={11} sh={44} width={11} height={32} style={{ position: "absolute", right: -4, top: 0, zIndex: 2 }} />
     </div>
-    <div style={{ position: "absolute", left: 10.5 * TILE, top: 1, zIndex: 15, pointerEvents: "none" }}>
+    <div style={{ position: "absolute", left: 10.5 * TILE, top: 0, zIndex: 15, pointerEvents: "none" }}>
       <PixelSprite name="innPainting" scale={1} />
     </div>
-    {/* Sunbeam shaft */}
+    {/* Warm sunlight beams pouring directly from both cottage window sills */}
     <div style={{
-      position: "absolute", top: TILE - 2, left: 6 * TILE - 10, width: TILE * 3 + 40, height: TILE * 5,
-      background: "linear-gradient(to bottom, rgba(255,228,160,0.22), transparent)",
-      clipPath: "polygon(24px 0, calc(100% - 24px) 0, 100% 100%, 0 100%)",
-      mixBlendMode: "screen", pointerEvents: "none", zIndex: 300,
+      position: "absolute", top: TILE - 3, left: 3.8 * TILE - 8, width: TILE + 16, height: TILE * 3.8,
+      background: "linear-gradient(to bottom, rgba(255, 236, 178, 0.2), transparent)",
+      clipPath: "polygon(8px 0, calc(100% - 8px) 0, 100% 100%, 0 100%)",
+      pointerEvents: "none", zIndex: 300,
     }} />
+    <div style={{
+      position: "absolute", top: TILE - 3, left: 6.5 * TILE - 14, width: 2 * TILE + 28, height: TILE * 5,
+      background: "linear-gradient(to bottom, rgba(255, 236, 178, 0.24) 0%, rgba(255, 228, 160, 0.12) 55%, transparent 100%)",
+      clipPath: "polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%)",
+      pointerEvents: "none", zIndex: 300,
+    }}>
+      <div style={{ position: "absolute", left: "50%", top: 0, height: "42%", width: 2, background: "linear-gradient(to bottom, rgba(22, 14, 8, 0.16), transparent)" }} />
+    </div>
   </>
 ));
 

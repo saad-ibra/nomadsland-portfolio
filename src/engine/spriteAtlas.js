@@ -42,6 +42,12 @@ export const SHEETS = {
   miniDockL:      { src: '/assets/village/mini_dock_l.png',      w: 44,  h: 40 },
   miniDockR:      { src: '/assets/village/mini_dock_r.png',      w: 44,  h: 40 },
   bridgeWood:     { src: '/assets/village/bridge_wood.png',      w: 96,  h: 40 },
+  shipSide:       { src: '/assets/village/ship_side.png',        w: 64,  h: 64 },
+  shipSideFront:  { src: '/assets/village/ship_side_front.png',  w: 64,  h: 64 },
+  shipDown:       { src: '/assets/village/ship_down.png',        w: 64,  h: 64 },
+  shipDownFront:  { src: '/assets/village/ship_down_front.png',  w: 64,  h: 64 },
+  shipUp:         { src: '/assets/village/ship_up.png',          w: 64,  h: 64 },
+  shipUpFront:    { src: '/assets/village/ship_up_front.png',    w: 64,  h: 64 },
 };
 
 export const UI_SKINS = [
