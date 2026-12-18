@@ -7,13 +7,16 @@ import { ArrowLeft } from "lucide-react";
 import { TILE } from '../engine/constants';
 import PlayerSprite from "../components/sprites/PlayerSprite";
 import SaadSprite from "../components/sprites/SaadSprite";
+import PixelSprite from "../components/sprites/PixelSprite";
+import InteriorTilemapCanvas from "../components/ui/InteriorTilemapCanvas";
 import ControlBar from "../components/ui/ControlBar";
 import ExitDoor from "../components/sprites/ExitDoor";
-import DialogueBox from "../components/ui/DialogueBox";
+import DialogueBox, { rpgFrameStyle } from "../components/ui/DialogueBox";
 import { usePlayerMovement } from "../hooks/usePlayerMovement";
 import { useTapToMove, TapMarker } from "../hooks/useTapToMove.jsx";
 import { playWoodStep } from "../engine/sfx";
 import { useGame } from '../context/GameContext.jsx';
+import { SHEETS } from '../engine/spriteAtlas';
 
 const MAP_COLS = 24;
 const MAP_ROWS = 18;
@@ -215,15 +218,15 @@ function MusicRoomScene() {
           {activePrompt && (
             <div onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
-              position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", padding: "4px 8px",
-              background: "rgba(10,10,20,0.85)", border: "2px solid #DAA520", borderRadius: 4,
+              position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", padding: "2px 8px",
+              ...rpgFrameStyle("/assets/ui/dialog_navy.png", 8, 6),
               zIndex: 6000, pointerEvents: "auto", cursor: "pointer", display: "flex", gap: 8, alignItems: "center",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.6)", whiteSpace: "nowrap"
+              boxShadow: "0 3px 0 rgba(0,0,0,0.55)", whiteSpace: "nowrap"
             }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, color: "#DAA520" }}>
+              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, color: "#f4c848" }}>
                 <span>{activePrompt}</span>
               </div>
-              <div style={{ fontSize: 10, color: "#fff", background: "rgba(0,0,0,0.4)", padding: "2px 4px", borderRadius: 2 }}>SPACE/A</div>
+              <div style={{ fontSize: 10, color: "#b8d0f8", background: "#0c1424", padding: "1px 4px" }}>SPACE/A</div>
             </div>
           )}
             <button onClick={() => changeScene('village')} style={{
@@ -248,55 +251,114 @@ function MusicRoomScene() {
   );
 }
 
+const MUSIC_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src];
+
+function paintMusicTile(ctx, [inner, floors, br], { r, c, tile, x, y }) {
+  if (tile === 2) {
+    if (r === 0) {
+      const wc = c % 2 === 0 ? 5 : 6;
+      ctx.drawImage(br, wc * 16, 20 * 16, 16, 16, x, y, TILE, TILE);
+    } else {
+      ctx.drawImage(inner, 6 * 16, 0, 16, 16, x, y, TILE, TILE);
+    }
+    return;
+  }
+  // Studio wood plank floor
+  const h = (r * 5 + c * 11) % 3;
+  ctx.drawImage(inner, h * 16, 3 * 16, 16, 16, x, y, TILE, TILE);
+
+  // Center stage rug (cols 6..18, rows 6..12)
+  if (tile === 3) {
+    const rc = c === 6 ? 7 : c === 18 ? 10 : 8 + (c % 2);
+    const rr = r === 6 ? 9 : r === 12 ? 12 : 10 + (r % 2);
+    ctx.drawImage(floors, rc * 16, rr * 16, 16, 16, x, y, TILE, TILE);
+  }
+}
+
 const StaticWorld = memo(({ musicPlaying }) => (
   <>
-    <div style={{ position: "absolute", left: TILE, top: TILE, width: (MAP_COLS-2)*TILE, height: (MAP_ROWS-2)*TILE, background: "#2C1B18" }}>
-        {Array.from({ length: MAP_ROWS - 2 }).map((_, r) => (
-          <div key={r} style={{ position: "absolute", top: r * TILE, left: 0, right: 0, height: 1, background: "rgba(0,0,0,0.3)" }} />
+    <InteriorTilemapCanvas
+      map={MAP}
+      cols={MAP_COLS}
+      rows={MAP_ROWS}
+      sheets={MUSIC_SHEETS}
+      paintTile={paintMusicTile}
+    />
+
+    {/* Acoustic wall torches */}
+    <div style={{ position: "absolute", left: 6 * TILE, top: 0, zIndex: 12, pointerEvents: "none" }}>
+      <PixelSprite name="torchWall" scale={1} />
+    </div>
+    <div style={{ position: "absolute", left: 17 * TILE, top: 0, zIndex: 12, pointerEvents: "none" }}>
+      <PixelSprite name="torchWall" scale={1} />
+    </div>
+
+    {/* Mixing Desk & Synthesizer Console (cols 9..15, rows 4..5) */}
+    <div style={{
+      position: "absolute", left: 9 * TILE, top: 4 * TILE, width: 7 * TILE, height: 2 * TILE,
+      zIndex: 45, pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "space-around",
+      ...rpgFrameStyle("/assets/ui/dialog_wood.png", 8, 6),
+      boxShadow: "0 4px 0 rgba(0,0,0,0.45)", padding: "0 6px",
+    }}>
+      <PixelSprite name="musicConsole" scale={1.75} />
+      {/* Beat-reactive studio monitor screen */}
+      <div style={{ width: 64, height: 32, background: "#0e1518", border: "2px solid #4a3020", display: "flex", gap: 2, padding: 3, alignItems: "flex-end" }}>
+        {Array.from({ length: 12 }).map((_, i) => (
+          <div key={i} style={{
+            flex: 1,
+            background: i % 4 === 0 ? "#e05050" : (i % 2 === 0 ? "#eab308" : "#22c55e"),
+            height: "20%",
+            animation: musicPlaying ? `eqBounce ${0.18 + (i % 6) * 0.05}s infinite alternate steps(4)` : "none",
+          }} />
         ))}
-        <div style={{ position: "absolute", left: 5*TILE, top: 5*TILE, width: 13*TILE, height: 7*TILE, background: "#1A1A1A", border: "2px solid #333", borderRadius: 8 }}>
-          <div style={{ position: "absolute", inset: 4, background: "#222", borderRadius: 4 }} />
-        </div>
+      </div>
+      <PixelSprite name="musicPiano" scale={2} />
+      {/* Studio producer stool */}
+      <div style={{ position: "absolute", top: 2.1 * TILE, left: "50%", transform: "translateX(-50%)" }}>
+        <PixelSprite sheet="indoorsRpg" sx={18 * 16} sy={16 * 16} sw={32} sh={32} scale={0.9} />
+      </div>
     </div>
-    <div style={{ position: "absolute", left: TILE, top: 0, width: (MAP_COLS-2)*TILE, height: TILE, background: "#3A3A3A", borderBottom: "4px solid #111", display: "flex" }}>
-        {Array.from({ length: MAP_COLS - 2 }).map((_, c) => (
-          <div key={c} style={{ flex: 1, borderRight: "1px solid #222", borderLeft: "1px solid #444", background: c % 2 === 0 ? "#333" : "#3A3A3A" }} />
-        ))}
+
+    {/* Left & Right Studio Monitors / Speakers (col 8 row 4, col 16 row 4) */}
+    <div style={{ position: "absolute", left: 8 * TILE, top: 4 * TILE, width: TILE, height: TILE, zIndex: 42, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+      <PixelSprite name="musicSpeaker" scale={1} />
     </div>
-    <div style={{ position: "absolute", left: 9*TILE, top: 4*TILE, width: 7*TILE, height: 2*TILE, background: "#222", border: "2px solid #000", borderRadius: 4, display: "flex", justifyContent: "center", alignItems: "center", gap: 16 }}>
-        <div style={{ width: 64, height: 32, background: "#111", border: "1px solid #444", display: "flex", flexDirection: "column", gap: 2, padding: 2, overflow: "hidden" }}>
-          <div style={{ display: "flex", gap: 2, flex: 1, alignItems: "flex-end" }}>
-              {Array.from({length: 14}).map((_,i) => (
-                <div key={i} style={{ flex: 1, background: i % 4 === 0 ? "#ef4444" : (i % 2 === 0 ? "#f59e0b" : "#10b981"), height: "20%",
-                  animation: musicPlaying ? `eqBounce ${0.15 + (i%7)*0.05}s infinite alternate ease-in-out` : "none" }} />
-              ))}
-          </div>
-        </div>
-        <div style={{ position: "absolute", top: 2.2*TILE, left: "50%", transform: "translateX(-50%)", width: 24, height: 24, background: "#1A1A1A", borderRadius: "50%", border: "2px solid #000" }} />
+    <div style={{ position: "absolute", left: 16 * TILE, top: 4 * TILE, width: TILE, height: TILE, zIndex: 42, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+      <PixelSprite name="musicSpeaker" scale={1} />
     </div>
-    <div style={{ position: "absolute", left: 8*TILE, top: 4*TILE, width: TILE, height: TILE, background: "#111", border: "2px solid #000" }}>
-        <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: 16, height: 16, borderRadius: "50%", background: "#222", border: "1px solid #000" }} />
+
+    {/* Drum & Percussion Stage (cols 18..21, rows 12..15) */}
+    <div style={{
+      position: "absolute", left: 18 * TILE, top: 12 * TILE, width: 4 * TILE, height: 4 * TILE,
+      zIndex: 125, pointerEvents: "none", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 8, padding: 8,
+    }}>
+      <PixelSprite name="musicDrum" scale={2.5} />
+      <PixelSprite name="musicHarp" scale={2} />
+      <PixelSprite name="crateWood" scale={1.1} />
+      <PixelSprite name="musicBoombox" scale={1} />
     </div>
-    <div style={{ position: "absolute", left: 16*TILE, top: 4*TILE, width: TILE, height: TILE, background: "#111", border: "2px solid #000" }}>
-        <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: 16, height: 16, borderRadius: "50%", background: "#222", border: "1px solid #000" }} />
+
+    {/* Guitars & Lutes Corner (cols 3..5, rows 13..15) */}
+    <div style={{
+      position: "absolute", left: 3 * TILE, top: 13 * TILE, width: 3 * TILE, height: 3 * TILE,
+      zIndex: 135, pointerEvents: "none", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 6,
+    }}>
+      <PixelSprite name="musicLute" scale={2.2} />
+      <PixelSprite name="musicViolin" scale={2.2} />
+      <PixelSprite name="musicAmpCases" scale={1.75} />
     </div>
-    <div style={{ position: "absolute", left: 18*TILE, top: 12*TILE, width: 4*TILE, height: 4*TILE }}>
-        <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: 40, height: 40, background: "#EEE", border: "4px solid #8B0000", borderRadius: "50%" }} />
-        <div style={{ position: "absolute", left: 4, top: 20, width: 24, height: 24, background: "#FFF", border: "2px solid #CCC", borderRadius: "50%" }} />
-        <div style={{ position: "absolute", left: 0, top: 4, width: 20, height: 20, background: "#DAA520", borderRadius: "50%" }} />
-        <div style={{ position: "absolute", right: 0, top: 0, width: 28, height: 28, background: "#DAA520", borderRadius: "50%" }} />
-        <div style={{ position: "absolute", right: 8, bottom: 8, width: 30, height: 30, background: "#EEE", border: "4px solid #8B0000", borderRadius: "50%" }} />
-    </div>
-    <div style={{ position: "absolute", left: 3*TILE, top: 13*TILE, width: 3*TILE, height: 3*TILE, display: "flex", gap: 8 }}>
-        <div style={{ width: 16, height: 48, background: "#111", borderRadius: 8, position: "relative", transform: "rotate(15deg)" }}>
-          <div style={{ position: "absolute", left: 6, top: -16, width: 4, height: 24, background: "#D2B48C" }} />
-        </div>
-        <div style={{ width: 18, height: 50, background: "#8B0000", borderRadius: 8, position: "relative", transform: "rotate(-10deg)" }}>
-          <div style={{ position: "absolute", left: 7, top: -20, width: 4, height: 28, background: "#D2B48C" }} />
-        </div>
-    </div>
-    <div style={{ position: "absolute", left: 20*TILE, top: 2*TILE, width: 3*TILE, height: 3*TILE, background: "#8B4513", border: "2px solid #5C3A21", display: "flex", flexWrap: "wrap", padding: 4, gap: 2 }}>
-        {Array.from({length: 6}).map((_,i) => <div key={i} style={{ width: 12, height: 24, background: ["#FFD700", "#FF4500", "#1E90FF", "#32CD32"][i%4], border: "1px solid #000" }} />)}
+
+    {/* Vinyl Crates & Turntable Shelf (cols 20..22, rows 2..4) */}
+    <div style={{
+      position: "absolute", left: 20 * TILE, top: 2 * TILE, width: 3 * TILE, height: 3 * TILE,
+      zIndex: 25, pointerEvents: "none", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 4, padding: 4,
+    }}>
+      <PixelSprite name="crateWood" scale={1} />
+      <PixelSprite name="musicTurntable" scale={2} />
+      <PixelSprite name="musicVinyl" scale={1} />
+      <PixelSprite name="crateWood" scale={1} />
+      <PixelSprite name="musicBoombox" scale={1} />
+      <PixelSprite name="crateWood" scale={1} />
     </div>
   </>
 ));

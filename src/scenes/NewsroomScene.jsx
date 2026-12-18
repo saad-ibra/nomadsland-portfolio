@@ -14,6 +14,10 @@ import PlayerSprite from '../components/sprites/PlayerSprite';
 import ControlBar from '../components/ui/ControlBar';
 import ExitDoor from '../components/sprites/ExitDoor';
 import SaadSprite from '../components/sprites/SaadSprite';
+import PixelSprite from '../components/sprites/PixelSprite';
+import InteriorTilemapCanvas from '../components/ui/InteriorTilemapCanvas';
+import { rpgFrameStyle } from '../components/ui/DialogueBox';
+import { SHEETS } from '../engine/spriteAtlas';
 import { BLOG_POSTS } from '../data/posts';
 
 class ErrorBoundary extends React.Component {
@@ -111,30 +115,17 @@ function PixelArticle({ article, isNear, onClick }) {
       style={{
         position: "absolute",
         left: article.col * TILE,
-        top: article.row * TILE - 8,
-        width: TILE, height: TILE + 8,
-        display: "flex", alignItems: "flex-end", justifyContent: "center",
+        top: article.row * TILE - 4,
+        width: TILE, height: TILE + 4,
+        display: "flex", alignItems: "center", justifyContent: "center",
         cursor: "pointer",
         filter: active
-          ? "brightness(1.2) drop-shadow(0 0 8px rgba(255,255,255,0.8))"
-          : "drop-shadow(0 4px 6px rgba(0,0,0,0.5))",
-        transition: "filter 0.15s",
+          ? "brightness(1.2) drop-shadow(0 0 8px rgba(248,216,120,0.85))"
+          : "drop-shadow(0 3px 4px rgba(0,0,0,0.5))",
         zIndex: article.row * 10,
       }}
     >
-      <svg width="32" height="40" viewBox="0 0 16 20" style={{ imageRendering: "pixelated", overflow: "visible" }}>
-        {/* Paper */}
-        <rect x="3" y="6" width="10" height="12" fill="#eef7f2" />
-        <rect x="2" y="7" width="12" height="10" fill="#eef7f2" />
-        {/* Header/Photo */}
-        <rect x="4" y="8" width="8" height="3" fill="#889098" />
-        {/* Text lines */}
-        <rect x="4" y="12" width="8" height="1" fill="#222" />
-        <rect x="4" y="14" width="8" height="1" fill="#222" />
-        <rect x="4" y="16" width="6" height="1" fill="#222" />
-        {/* Pin */}
-        <circle cx="8" cy="5.5" r="1.5" fill="#c03030" />
-      </svg>
+      <PixelSprite name="newsArticle" scale={1.75} />
     </div>
     </ErrorBoundary>
   );
@@ -147,29 +138,14 @@ function PrintingPress({ col }) {
   return (
     <div style={{
       position: "absolute",
-      left: col * TILE, top: 2 * TILE - 16,
-      width: 4 * TILE, height: TILE + 16,
-      zIndex: 25,
+      left: col * TILE, top: 2 * TILE - 12,
+      width: 4 * TILE, height: TILE + 12,
+      display: "flex", alignItems: "center", justifyContent: "center", gap: 4,
+      zIndex: 25, pointerEvents: "none",
+      filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.5))",
     }}>
-      <svg width={4 * TILE} height={TILE + 16} viewBox="0 0 64 48" style={{ imageRendering: "pixelated", overflow: "visible" }}>
-        {/* Main machine body */}
-        <rect x="0" y="20" width="64" height="20" rx="2" fill="#586068" />
-        <rect x="0" y="24" width="64" height="12" fill="#404850" />
-        {/* Large rollers */}
-        <circle cx="16" cy="16" r="8" fill="#2a3036" />
-        <circle cx="16" cy="16" r="6" fill="#181a1c" />
-        <circle cx="48" cy="16" r="8" fill="#2a3036" />
-        <circle cx="48" cy="16" r="6" fill="#181a1c" />
-        <rect x="12" y="16" width="40" height="4" fill="#eef7f2" /> {/* paper feeding through */}
-        {/* Control panel */}
-        <rect x="24" y="28" width="16" height="8" rx="1" fill="#2a3036" />
-        <rect x="26" y="30" width="3" height="2" fill="#40a040" />
-        <rect x="30" y="30" width="3" height="2" fill="#c03030" />
-        <rect x="34" y="30" width="4" height="2" fill="#e8c888" />
-        {/* Base legs */}
-        <rect x="4" y="40" width="8" height="6" fill="#2a3036" />
-        <rect x="52" y="40" width="8" height="6" fill="#2a3036" />
-      </svg>
+      <PixelSprite name="newsPress" width={104} height={42} />
+      <PixelSprite name="newsDesk" scale={1.35} />
     </div>
   );
 }
@@ -193,29 +169,37 @@ export default function NewsroomScene() {
   const layoutRef = useRef(layout);
   useEffect(() => { layoutRef.current = layout; }, [layout]);
 
-  const renderedTiles = useMemo(() => layout.map.map((row, r) => row.map((tile, c) => {
-    if (tile === 0) return null;
-    let bg, bx = "none";
+  const newsSheets = useMemo(() => [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src], []);
+  const paintNewsTile = useCallback((ctx, [inner, floors, br], { r, c, tile, x, y, map }) => {
+    if (tile === 0) return;
     if (tile === 2) {
-      bg = "repeating-linear-gradient(90deg,#4a545e,#4a545e 4px,#586068 4px,#586068 8px)";
-      bx = "inset 0 -3px 0 #2a3036, inset 0 -8px 8px rgba(0,0,0,0.5)";
-    } else if (tile === 4) {
-      bg = "repeating-linear-gradient(45deg,#8a6442,#8a6442 2px,#9a7452 2px,#9a7452 4px)";
-      bx = "inset -3px 0 0 #5a3c24, inset 0 -8px 8px rgba(0,0,0,0.5)";
-    } else if (tile === 3) {
-      bg = "#2a3a4a";
-      bx = "inset 0 0 0 1px #1a2a3a";
-    } else {
-      bg = (r + c) % 2 === 0 ? "#c4d0d8" : "#a4b0b8";
-      bx = "inset 0 0 0 1px rgba(0,0,0,0.05)";
+      const below = map[r + 1]?.[c];
+      if (below === 1 || below === 3) {
+        const wc = c % 2 === 0 ? 5 : 6;
+        ctx.drawImage(br, wc * 16, 20 * 16, 16, 16, x, y, TILE, TILE);
+      } else {
+        ctx.drawImage(inner, 6 * 16, 0, 16, 16, x, y, TILE, TILE);
+      }
+      return;
     }
-    return (
-      <div key={`${r}-${c}`} style={{
-        position: "absolute", left: c * TILE, top: r * TILE,
-        width: TILE + 1, height: TILE + 1, background: bg, boxShadow: bx,
-      }} />
-    );
-  })), [layout]);
+    if (tile === 4) {
+      // Corkboard bulletin wall
+      ctx.drawImage(inner, (c % 2) * 16, 3 * 16, 16, 16, x, y, TILE, TILE);
+      return;
+    }
+    // Checkered stone/wood newsroom floor
+    const fc = 1 + ((r + c) % 2);
+    ctx.drawImage(floors, fc * 16, 9 * 16, 16, 16, x, y, TILE, TILE);
+    if (tile === 3) {
+      const up = map[r - 1]?.[c] === 3;
+      const dn = map[r + 1]?.[c] === 3;
+      const lf = map[r]?.[c - 1] === 3;
+      const rt = map[r]?.[c + 1] === 3;
+      const rc = !lf ? 7 : !rt ? 10 : 8 + (c % 2);
+      const rr = !up ? 9 : !dn ? 12 : 10 + (r % 2);
+      ctx.drawImage(floors, rc * 16, rr * 16, 16, 16, x, y, TILE, TILE);
+    }
+  }, []);
 
   const [nearObject, setNearObject] = useState(null); // ID of article
   const [openPost, setOpenPost]     = useState(null);
@@ -504,8 +488,19 @@ export default function NewsroomScene() {
             <TapMarker tapTarget={tapTarget} TILE={TILE} />
 
 
-            {/* Tile layer */}
-            {renderedTiles}
+            {/* Pixel-art tilemap layer */}
+            <InteriorTilemapCanvas
+              map={layout.map}
+              cols={layout.totalCols}
+              rows={layout.totalRows}
+              sheets={newsSheets}
+              paintTile={paintNewsTile}
+            />
+
+            {/* Vintage wall lamp */}
+            <div style={{ position: "absolute", left: 11 * TILE, top: TILE - 8, zIndex: 16, pointerEvents: "none" }}>
+              <PixelSprite name="newsLamp" scale={0.9} />
+            </div>
 
             {/* Printing Press */}
             <PrintingPress col={7} />
@@ -594,16 +589,17 @@ export default function NewsroomScene() {
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
               position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)",
-              padding: "4px 8px",
-              background: "rgba(0,0,0,0.9)", border: "2px solid #fff",
+              padding: "2px 8px",
+              ...rpgFrameStyle("/assets/ui/dialog_dark.png", 8, 6),
               zIndex: 500, display: "flex", alignItems: "center", gap: 6, cursor: "pointer", pointerEvents: "auto",
+              boxShadow: "0 3px 0 rgba(0,0,0,0.6)",
             }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#fff" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#f4f2ec" }}>
                 {nearObject ? <FileText size={8} /> : null}<span>{nearObject ? activeArticle?.label : "TALK TO SAAD"}</span>
               </div>
               <div style={{
-                fontSize: 10, color: "#000", background: "#fff",
-                padding: "2px 4px"
+                fontSize: 10, color: "#f8d878", background: "#181d24",
+                padding: "1px 4px"
               }}>SPACE/A</div>
             </div>
           )}
@@ -612,39 +608,40 @@ export default function NewsroomScene() {
           {phase !== "free" && (
             <div style={{
               position: "absolute", top: 16, left: 8, right: 8,
-              padding: "18px 14px 10px",
-              background: "#fff", border: "4px solid #000", zIndex: 500,
-              animation: "dialogSlideIn 0.3s ease-out"
+              padding: "8px 10px 6px",
+              ...rpgFrameStyle("/assets/ui/dialog_dark.png", 8, 10),
+              zIndex: 500,
+              boxShadow: "0 4px 0 rgba(0,0,0,0.6)",
             }}>
-              <div style={{ position: "absolute", top: 3, right: 3, width: 4, height: 4, borderRight: "2px solid #000", borderTop: "2px solid #000", opacity: 0.35, pointerEvents: "none" }} />
-              <div style={{ position: "absolute", bottom: 3, left: 3, width: 4, height: 4, borderLeft: "2px solid #000", borderBottom: "2px solid #000", opacity: 0.35, pointerEvents: "none" }} />
-              <div style={{ position: "absolute", bottom: 3, right: 3, width: 4, height: 4, borderRight: "2px solid #000", borderBottom: "2px solid #000", opacity: 0.35, pointerEvents: "none" }} />
               <div style={{
-                position: "absolute", top: -12, left: 54,
-                background: "#000", border: "2px solid #fff",
-                padding: "2px 8px", fontSize: 14, color: "#fff",
+                position: "absolute", top: -18, left: 44,
+                background: "#8a2222", border: "2px solid #f4e8d0",
+                padding: "1px 7px", fontSize: 13, color: "#fff8e6",
               }}>SAAD IBRA</div>
               <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <img src="/favicon.svg" alt="" draggable={false} style={{
-                  width: 30, height: 30, minWidth: 30,
-                  imageRendering: "pixelated", borderRadius: 2, marginTop: 1,
-                }} />
+                <div style={{
+                  width: 32, height: 36, minWidth: 32,
+                  background: "rgba(0,0,0,0.25)", border: "2px solid #68707c",
+                  display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
+                }}>
+                  <PixelSprite sheet="heroZelda" sx={0} sy={4} sw={16} sh={24} scale={1.5} />
+                </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, lineHeight: 2.4, minHeight: 28, color: "#000" }}>
+                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 28, color: "#f4f2ec" }}>
                     {introLine}
                     <span style={{ animation: "dialogBlink 0.5s step-end infinite" }}>▊</span>
                   </div>
-                  <div style={{ marginTop: 8 }}>
+                  <div style={{ marginTop: 6, display: "flex", justifyContent: "flex-end" }}>
                     <button
                       onClick={() => setPhase("free")}
                       style={{
-                        fontFamily: "'Micro 5', monospace", fontSize: 14,
-                        background: "#000", color: "#fff", border: "none",
-                        padding: "8px 14px", cursor: "pointer",
-                        boxShadow: "4px 4px 0 #888", display: "flex", alignItems: "center"
+                        fontFamily: "'Micro 5', monospace", fontSize: 13,
+                        background: "#2c343e", color: "#f8d878", border: "2px solid #f4e8d0",
+                        padding: "4px 10px", cursor: "pointer",
+                        display: "flex", alignItems: "center"
                       }}
                     >
-                      <span style={{ fontSize: 10, color: "#000", marginRight: 8, background: "#fff", padding: "2px 4px" }}>SPACE/A</span>
+                      <span style={{ fontSize: 9, color: "#d0d8e0", marginRight: 6, background: "#181d24", padding: "1px 4px" }}>SPACE/A</span>
                       GET TO WORK
                     </button>
                   </div>

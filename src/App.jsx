@@ -8,7 +8,6 @@ import MusicRoomScene from './scenes/MusicRoomScene.jsx';
 import SceneTransition from './components/ui/SceneTransition.jsx';
 import LoadingScreen from './components/ui/LoadingScreen.jsx';
 import { GameProvider, useGame } from './context/GameContext.jsx';
-import './App.css';
 
 import { getSharedAudioCtx } from './engine/sfx.js';
 

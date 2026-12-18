@@ -24,9 +24,12 @@ export function GameProvider({ children }) {
   const [isTabActive, setIsTabActive] = useState(!document.hidden);
 
   // ── Scene Navigation ──
-  const [scene, setScene] = useState(
-    () => localStorage.getItem("currentScene") || 'nomadshome'
-  );
+  const [scene, setScene] = useState(() => {
+    const valid = ['nomadshome', 'village', 'library', 'lab', 'newsroom', 'musicroom'];
+    const param = new URLSearchParams(window.location.search).get('scene');
+    if (param && valid.includes(param)) return param;
+    return localStorage.getItem("currentScene") || 'nomadshome';
+  });
   const [previousScene, setPreviousScene] = useState(null);
 
   // ── Transition ──

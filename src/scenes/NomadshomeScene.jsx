@@ -8,11 +8,14 @@ import { useViewport } from '../hooks/useViewport.js';
 import { TILE } from '../engine/constants';
 import PlayerSprite from "../components/sprites/PlayerSprite";
 import SaadSprite from "../components/sprites/SaadSprite";
+import PixelSprite from "../components/sprites/PixelSprite";
+import InteriorTilemapCanvas from "../components/ui/InteriorTilemapCanvas";
 import ControlBar from "../components/ui/ControlBar";
-import DialogueBox from "../components/ui/DialogueBox";
+import DialogueBox, { rpgFrameStyle } from "../components/ui/DialogueBox";
 import { usePlayerMovement } from "../hooks/usePlayerMovement";
 import { useTapToMove, TapMarker } from "../hooks/useTapToMove.jsx";
 import { getSharedAudioCtx, playWoodStep, playBlip } from "../engine/sfx";
+import { SHEETS } from "../engine/spriteAtlas";
 import ExitDoor from "../components/sprites/ExitDoor";
 
 // --- MAP CONFIG ---
@@ -61,17 +64,94 @@ const NPC_POS = { col: 8, row: 7 };
 
 const FurnitureSprite = ({ item }) => {
   const { type } = item;
-  if (type === "bed") return <div style={{ width: "100%", height: "100%", background: "#4a3c31", borderRadius: 4, position: "relative", boxShadow: "2px 4px 6px rgba(0,0,0,0.5)", border: "2px solid #2a1c11" }}><div style={{ position: "absolute", bottom: 0, left: 2, right: 2, height: "65%", background: "#3a6080", borderRadius: "0 0 2px 2px", borderTop: "3px solid #2a4060", backgroundImage: "repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.1) 10px, rgba(0,0,0,0.1) 20px)" }} /><div style={{ position: "absolute", top: 6, left: 6, width: "35%", height: 16, background: "#e0e0e0", borderRadius: 2, boxShadow: "1px 2px 2px rgba(0,0,0,0.3)" }} /><div style={{ position: "absolute", top: 6, right: 6, width: "35%", height: 16, background: "#e0e0e0", borderRadius: 2, boxShadow: "1px 2px 2px rgba(0,0,0,0.3)" }} /></div>;
-  if (type === "nightstand") return <div style={{ width: "100%", height: "100%", position: "relative", display: "flex", flexDirection: "column", justifyContent: "flex-start" }}><div style={{ width: "100%", height: "100%", background: "#6b4a2e", border: "2px solid #3a1c11", borderRadius: 2, position: "relative", boxShadow: "2px 2px 4px rgba(0,0,0,0.4)" }}><div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 4, height: 2, background: "#3a1c11" }} /></div><div style={{ position: "absolute", top: -8, left: 4, width: 14, height: 14, background: "#f4d03f", borderRadius: "50%", boxShadow: "0 0 20px 10px rgba(244, 208, 63, 0.5)", border: "1px solid #c89c00" }} /></div>;
-  if (type === "pc_desk") return <div style={{ width: "100%", height: "100%", background: "#8e6c4e", border: "2px solid #5c4028", borderRadius: 4, position: "relative", boxShadow: "2px 4px 6px rgba(0,0,0,0.5)" }}><div style={{ position: "absolute", inset: -2, background: "rgba(100, 200, 255, 0.2)", filter: "blur(8px)", pointerEvents: "none" }} /><div style={{ position: "absolute", bottom: "10%", left: "15%", width: "70%", height: "30%", background: "#111", borderRadius: 2, border: "1px solid #333" }} /><div style={{ position: "absolute", bottom: "45%", left: "15%", width: "70%", height: "40%", background: "#050505", border: "2px solid #222", borderRadius: 4, boxShadow: "0 0 10px rgba(50, 150, 255, 0.4)", overflow: "hidden" }}><div style={{ position: "absolute", top: 2, left: 2, width: "30%", height: 2, background: "#e06c75" }} /><div style={{ position: "absolute", top: 6, left: 2, width: "60%", height: 2, background: "#98c379" }} /><div style={{ position: "absolute", top: 10, left: 6, width: "40%", height: 2, background: "#61afef" }} /><div style={{ position: "absolute", top: 14, left: 6, width: "50%", height: 2, background: "#e5c07b" }} /><div style={{ position: "absolute", top: 18, left: 2, width: "20%", height: 2, background: "#c678dd" }} /></div><div style={{ position: "absolute", bottom: "15%", left: "25%", width: "30%", height: "15%", background: "#222", borderRadius: 1, display: "flex", flexWrap: "wrap", gap: 1, padding: 1 }}><div style={{ flex: 1, background: "#fff", opacity: 0.8 }} /><div style={{ flex: 1, background: "#fff", opacity: 0.8 }} /><div style={{ flex: 1, background: "#fff", opacity: 0.8 }} /></div><div style={{ position: "absolute", bottom: "15%", left: "60%", width: "8%", height: "15%", background: "#fff", borderRadius: "40%" }} /><div style={{ position: "absolute", bottom: "20%", right: "15%", width: 6, height: 6, background: "#f1c40f", borderRadius: "50%", border: "1px solid #d4ac0d" }}><div style={{ position: "absolute", inset: 1, background: "#3e2723", borderRadius: "50%" }} /></div></div>;
-  if (type === "kitchen") return <div style={{ width: "100%", height: "100%", background: "#34495e", border: "2px solid #2c3e50", borderRadius: 2, position: "relative", display: "flex", flexDirection: "column", boxShadow: "2px 2px 5px rgba(0,0,0,0.5)" }}><div style={{ width: "100%", height: "60%", background: "#ecf0f1", borderBottom: "2px solid #bdc3c7", position: "relative" }}><div style={{ position: "absolute", top: 4, left: 4, width: 14, height: 14, background: "#95a5a6", borderRadius: 2, border: "1px solid #7f8c8d" }}><div style={{ position: "absolute", top: -2, left: "50%", width: 4, height: 6, background: "#7f8c8d", marginLeft: -2 }} /></div><div style={{ position: "absolute", top: 6, left: 24, width: 12, height: 10, background: "#d35400", borderRadius: 2 }} /><div style={{ position: "absolute", bottom: 2, right: 4, width: 16, height: 16, background: "#2c3e50", borderRadius: 2 }}><div style={{ position: "absolute", top: 2, left: 2, width: 4, height: 4, background: "#e74c3c", borderRadius: "50%" }} /><div style={{ position: "absolute", top: 2, right: 2, width: 4, height: 4, background: "#e74c3c", borderRadius: "50%" }} /><div style={{ position: "absolute", bottom: 2, left: 2, width: 4, height: 4, background: "#e74c3c", borderRadius: "50%" }} /><div style={{ position: "absolute", bottom: 2, right: 2, width: 4, height: 4, background: "#e74c3c", borderRadius: "50%" }} /></div></div><div style={{ width: "100%", flex: 1, display: "flex" }}><div style={{ flex: 1, borderRight: "1px solid #2c3e50", position: "relative" }}><div style={{ position: "absolute", top: 4, right: 2, width: 2, height: 6, background: "#bdc3c7" }} /></div><div style={{ flex: 1, position: "relative" }}><div style={{ position: "absolute", top: 4, left: 2, width: 2, height: 6, background: "#bdc3c7" }} /></div></div></div>;
-  if (type === "toilet") return <div style={{ width: "100%", height: "100%", position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end" }}><div style={{ width: "80%", height: "40%", background: "#ecf0f1", border: "2px solid #bdc3c7", borderRadius: "4px 4px 0 0", position: "relative" }}><div style={{ position: "absolute", top: 2, right: 2, width: 4, height: 2, background: "#95a5a6" }} /></div><div style={{ width: "70%", height: "40%", background: "#fff", border: "2px solid #bdc3c7", borderRadius: "0 0 10px 10px", position: "relative", zIndex: 2 }}><div style={{ position: "absolute", inset: 2, background: "#ecf0f1", borderRadius: "0 0 6px 6px" }} /><div style={{ position: "absolute", top: -2, left: -2, right: -2, height: 4, background: "#fff", border: "1px solid #bdc3c7", borderRadius: "4px 4px 0 0" }} /></div></div>;
-  if (type === "fridge") return <div style={{ width: "100%", height: "100%", background: "#ecf0f1", border: "2px solid #bdc3c7", borderRadius: 2, position: "relative", boxShadow: "2px 2px 5px rgba(0,0,0,0.4)" }}><div style={{ position: "absolute", top: 2, bottom: "45%", left: 2, right: 2, border: "1px solid #bdc3c7", borderBottom: "2px solid #95a5a6" }}><div style={{ position: "absolute", left: 2, top: "30%", width: 2, height: "40%", background: "#bdc3c7" }} /></div><div style={{ position: "absolute", top: "55%", bottom: 2, left: 2, right: 2, border: "1px solid #bdc3c7" }}><div style={{ position: "absolute", left: 2, top: "10%", width: 2, height: "30%", background: "#bdc3c7" }} /></div></div>;
-  if (type === "rug") return <div style={{ width: "100%", height: "100%", background: "#8b2525", border: "2px solid #5c1818", borderRadius: 8, position: "relative", opacity: 0.9 }}><div style={{ position: "absolute", inset: 4, border: "2px dashed #b58945", borderRadius: 4 }} /><div style={{ position: "absolute", inset: 12, border: "2px solid #b58945", borderRadius: 2, background: "#6a1b1b" }} /></div>;
-  if (type === "aquarium") return <div style={{ width: "100%", height: "100%", background: "#111", border: "2px solid #2c3e50", borderRadius: 4, position: "relative", display: "flex", flexDirection: "column" }}><div style={{ flex: 1, background: "rgba(52, 152, 219, 0.4)", position: "relative", overflow: "hidden", borderBottom: "4px solid #1a252f" }}><div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 10, background: "linear-gradient(180deg, rgba(255,255,255,0.4) 0%, transparent 100%)" }} /><div style={{ position: "absolute", top: "40%", left: "30%", width: 10, height: 5, animation: "swimRight 8s infinite linear alternate" }}><div style={{ position: "absolute", right: 0, top: 0, width: 7, height: 5, background: "#e67e22", borderRadius: "50%" }} /><div style={{ position: "absolute", left: 0, top: 0, width: 4, height: 5, background: "#e67e22", clipPath: "polygon(0 0, 100% 50%, 0 100%)" }} /></div><div style={{ position: "absolute", top: "60%", right: "30%", width: 10, height: 5, animation: "swimLeft 6s infinite linear alternate" }}><div style={{ position: "absolute", left: 0, top: 0, width: 7, height: 5, background: "#d35400", borderRadius: "50%" }} /><div style={{ position: "absolute", right: 0, top: 0, width: 4, height: 5, background: "#d35400", clipPath: "polygon(100% 0, 0 50%, 100% 100%)" }} /></div><div style={{ position: "absolute", bottom: 0, left: "20%", width: 2, height: 2, background: "rgba(255,255,255,0.6)", borderRadius: "50%", animation: "dustParticle 4s infinite linear" }} /><div style={{ position: "absolute", bottom: 0, right: "40%", width: 3, height: 3, background: "rgba(255,255,255,0.6)", borderRadius: "50%", animation: "dustParticle 5s infinite linear 2s" }} /></div><div style={{ height: 6, background: "#2c3e50" }} /></div>;
-  if (type === "bookshelf") return <div style={{ width: "100%", height: "100%", background: "#3a2210", border: "2px solid #201008", borderRadius: 2, position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-evenly", boxShadow: "2px 2px 4px rgba(0,0,0,0.5)" }}><div style={{ width: "100%", height: 3, background: "#201008" }} /><div style={{ width: "100%", height: 3, background: "#201008" }} /><div style={{ position: "absolute", top: 4, left: 4, width: 6, height: 12, background: "#8b2222" }} /><div style={{ position: "absolute", top: 5, left: 14, width: 4, height: 11, background: "#225588" }} /><div style={{ position: "absolute", top: 6, left: 22, width: 5, height: 10, background: "#d4af37" }} /><div style={{ position: "absolute", bottom: 4, left: 6, width: 6, height: 12, background: "#228b22" }} /><div style={{ position: "absolute", bottom: 4, left: 16, width: 4, height: 12, background: "#4b0082" }} /></div>;
-  if (type === "plant") return <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "flex-end", justifyContent: "center" }}><div style={{ width: "70%", height: "60%", background: "#e67e22", borderRadius: "2px 2px 6px 6px", border: "2px solid #d35400", position: "relative" }}><div style={{ position: "absolute", bottom: "90%", left: "10%", width: "80%", height: "160%", background: "#27ae60", borderRadius: "8px 8px 0 0", border: "2px solid #2ecc71" }}><div style={{ position: "absolute", top: "20%", left: "-60%", width: "60%", height: "40%", background: "#27ae60", borderRadius: "4px 0 0 4px", border: "2px solid #2ecc71", borderRight: "none" }}><div style={{ position: "absolute", bottom: "100%", left: 0, width: "100%", height: "80%", background: "#27ae60", borderRadius: "4px 4px 0 0", border: "2px solid #2ecc71", borderBottom: "none" }} /></div><div style={{ position: "absolute", top: "40%", right: "-50%", width: "50%", height: "30%", background: "#27ae60", borderRadius: "0 4px 4px 0", border: "2px solid #2ecc71", borderLeft: "none" }}><div style={{ position: "absolute", bottom: "100%", right: 0, width: "100%", height: "60%", background: "#27ae60", borderRadius: "4px 4px 0 0", border: "2px solid #2ecc71", borderBottom: "none" }} /></div></div></div></div>;
-  if (type === "resume") return <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}><div style={{ width: 12, height: 14, background: "#fdf6e3", border: "1px solid #dcd3b6", borderRadius: 1, position: "relative", boxShadow: "1px 1px 2px rgba(0,0,0,0.3)", transform: "rotate(-5deg)" }}><div style={{ position: "absolute", top: 2, left: 2, width: 6, height: 1, background: "#93a1a1" }}/><div style={{ position: "absolute", top: 4, left: 2, width: 8, height: 1, background: "#93a1a1" }}/><div style={{ position: "absolute", top: 6, left: 2, width: 7, height: 1, background: "#93a1a1" }}/><div style={{ position: "absolute", top: -2, right: 2, width: 4, height: 6, border: "1px solid #586e75", borderRadius: 2, transform: "rotate(15deg)", background: "transparent" }}/></div></div>;
+  if (type === "bed") {
+    return (
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <PixelSprite name="homeBed" scale={2} />
+      </div>
+    );
+  }
+  if (type === "nightstand") {
+    return (
+      <div style={{ width: "100%", height: "100%", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <PixelSprite name="homeNightstand" scale={2} />
+        <div style={{ position: "absolute", top: -10, left: 6 }}>
+          <PixelSprite name="libLantern" scale={1.25} />
+        </div>
+      </div>
+    );
+  }
+  if (type === "pc_desk") {
+    return (
+      <div style={{ width: "100%", height: "100%", position: "relative", display: "flex", alignItems: "flex-start", justifyContent: "center" }}>
+        <PixelSprite name="homePcDesk" scale={2} />
+        <div style={{ position: "absolute", bottom: 2, left: 32 }}>
+          <PixelSprite sheet="indoorProps" sx={5 * 16} sy={23 * 16} sw={16} sh={16} scale={1.5} />
+        </div>
+      </div>
+    );
+  }
+  if (type === "kitchen") {
+    return (
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <PixelSprite name="homeKitchen" scale={2} />
+        <PixelSprite sheet="indoorsRpg" sx={14 * 16} sy={0} sw={32} sh={32} scale={1} />
+      </div>
+    );
+  }
+  if (type === "toilet") {
+    return (
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+        <PixelSprite name="homeToilet" scale={2} />
+      </div>
+    );
+  }
+  if (type === "fridge") {
+    return (
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <PixelSprite sheet="indoorProps" sx={4 * 16} sy={22 * 16} sw={16} sh={32} scale={2} />
+      </div>
+    );
+  }
+  if (type === "rug") return null; // Pre-rendered onto InteriorTilemapCanvas
+  if (type === "aquarium") {
+    return (
+      <div style={{ width: "100%", height: "100%", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+        <PixelSprite sheet="labFloor" sx={5 * 16} sy={16 * 16} sw={32} sh={32} scale={2} style={{ border: "2px solid #2b2118" }} />
+        <div style={{ position: "absolute", top: 14, left: 8, animation: "swimRight 7s infinite linear alternate" }}>
+          <PixelSprite sheet="fishes" sx={32} sy={0} sw={32} sh={32} scale={0.7} />
+        </div>
+        <div style={{ position: "absolute", bottom: 10, right: 8, animation: "swimLeft 5.5s infinite linear alternate" }}>
+          <PixelSprite sheet="fishes" sx={64} sy={0} sw={32} sh={32} scale={0.65} />
+        </div>
+      </div>
+    );
+  }
+  if (type === "bookshelf") {
+    return (
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 2 }}>
+        <PixelSprite name="homeBookshelf" scale={1} />
+        <PixelSprite name="homeBookshelf" scale={1} />
+      </div>
+    );
+  }
+  if (type === "plant") {
+    return (
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+        <PixelSprite name="homePlant" scale={2} />
+      </div>
+    );
+  }
+  if (type === "resume") {
+    return (
+      <div style={{ width: "100%", height: "100%", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <PixelSprite sheet="indoorProps" sx={6 * 16} sy={23 * 16} sw={16} sh={16} scale={2} />
+        <div style={{ position: "absolute", top: 2, left: 6 }}>
+          <PixelSprite name="homeResume" scale={1.25} />
+        </div>
+      </div>
+    );
+  }
   return null;
 };
 
@@ -85,88 +165,34 @@ function TipLinePhone({ isNear }) {
     <div
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
       style={{
-        position: "absolute", left: 5 * TILE, top: 1 * TILE - 8,
+        position: "absolute", left: 5 * TILE, top: 1 * TILE - 4,
         width: TILE, height: TILE,
         display: "flex", alignItems: "flex-end", justifyContent: "center",
         filter: active ? "brightness(1.2)" : "none",
-        transition: "filter 0.15s", zIndex: 11,
+        zIndex: 11,
       }}
     >
-      {/* Floating Pixel Exclamation Mark */}
+      {/* Pixel Quest Exclamation Marker from objects_zelda */}
       <div style={{
         position: "absolute",
-        bottom: "80%",
+        bottom: "75%",
         left: "50%",
         transform: "translateX(-50%)",
         pointerEvents: "none",
-        animation: "questBob 2s infinite ease-in-out",
+        animation: "questBob 2s infinite steps(4)",
         zIndex: 12,
       }}>
-        {/* Golden glow behind the mark */}
-        <div style={{
-          position: "absolute",
-          inset: -6,
-          borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(244,208,63,0.45) 0%, rgba(244,208,63,0.15) 40%, transparent 70%)",
-          animation: "questGlow 2s infinite alternate ease-in-out",
-        }} />
-        {/* Sparkle particles */}
-        <div style={{ position: "absolute", top: -2, left: -4, width: 3, height: 3, background: "#fff", borderRadius: "50%", animation: "sparkle1 2.5s infinite ease-in-out", opacity: 0 }} />
-        <div style={{ position: "absolute", top: 4, right: -5, width: 2, height: 2, background: "#ffe68a", borderRadius: "50%", animation: "sparkle2 3s infinite ease-in-out 0.8s", opacity: 0 }} />
-        <div style={{ position: "absolute", bottom: 0, left: -3, width: 2, height: 2, background: "#fff", borderRadius: "50%", animation: "sparkle3 2.8s infinite ease-in-out 1.5s", opacity: 0 }} />
-        {/* The pixel exclamation mark itself */}
-        <svg width="12" height="22" viewBox="0 0 6 11" style={{ imageRendering: "pixelated", display: "block", filter: "drop-shadow(0 1px 0 #8a6d00) drop-shadow(0 2px 3px rgba(0,0,0,0.6))" }}>
-          {/* Shaft */}
-          <rect x="2" y="0" width="2" height="7" fill="#f4d03f" />
-          {/* Highlight edge */}
-          <rect x="2" y="0" width="1" height="7" fill="#ffe68a" />
-          {/* Dark edge */}
-          <rect x="3" y="1" width="1" height="6" fill="#c9a800" />
-          {/* Dot */}
-          <rect x="2" y="9" width="2" height="2" fill="#f4d03f" />
-          <rect x="2" y="9" width="1" height="1" fill="#ffe68a" />
-          <rect x="3" y="10" width="1" height="1" fill="#c9a800" />
-        </svg>
+        <PixelSprite sheet="objectsZelda" sx={2 * 16} sy={8 * 16} sw={16} sh={16} scale={1.5} />
       </div>
-      
+
       <style>{`
         @keyframes questBob {
           0%, 100% { transform: translateX(-50%) translateY(0); }
-          50% { transform: translateX(-50%) translateY(-5px); }
-        }
-        @keyframes questGlow {
-          0% { opacity: 0.6; transform: scale(0.9); }
-          100% { opacity: 1; transform: scale(1.15); }
-        }
-        @keyframes sparkle1 {
-          0%, 100% { opacity: 0; transform: translate(0, 0) scale(0.5); }
-          50% { opacity: 1; transform: translate(-3px, -4px) scale(1); }
-        }
-        @keyframes sparkle2 {
-          0%, 100% { opacity: 0; transform: translate(0, 0) scale(0.5); }
-          50% { opacity: 0.9; transform: translate(3px, -3px) scale(1.2); }
-        }
-        @keyframes sparkle3 {
-          0%, 100% { opacity: 0; transform: translate(0, 0) scale(0.5); }
-          50% { opacity: 0.8; transform: translate(-2px, 3px) scale(1); }
-        }
-        @keyframes float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-4px); }
+          50% { transform: translateX(-50%) translateY(-4px); }
         }
       `}</style>
 
-      <svg width="32" height="32" viewBox="0 0 16 16" style={{ imageRendering: "pixelated", overflow: "visible" }}>
-        {/* Phone base */}
-        <rect x="4" y="4" width="8" height="4" rx="1" fill="#c03030" />
-        <rect x="5" y="4" width="6" height="3" fill="#a02020" />
-        {/* Rotary dial / buttons */}
-        <circle cx="8" cy="6" r="1.5" fill="#eef7f2" />
-        {/* Handset */}
-        <rect x="3" y="1" width="10" height="2" rx="1" fill="#c03030" />
-        <rect x="2" y="1" width="3" height="3" rx="1" fill="#a02020" />
-        <rect x="11" y="1" width="3" height="3" rx="1" fill="#a02020" />
-      </svg>
+      <PixelSprite name="homePhone" scale={0.85} />
     </div>
   );
 }
@@ -262,37 +288,53 @@ function TipLineForm({ onClose }) {
   );
 }
 
+const HOME_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src];
+
+function paintHomeTile(ctx, [inner, floors, br], { r, c, tile, x, y }) {
+  if (tile === 1) {
+    if (r === 0) {
+      // Handcrafted wood-paneled cottage top wall
+      const wc = c % 2 === 0 ? 5 : 6;
+      ctx.drawImage(br, wc * 16, 20 * 16, 16, 16, x, y, TILE, TILE);
+    } else {
+      // Dark timber border beams
+      ctx.drawImage(inner, 6 * 16, 0, 16, 16, x, y, TILE, TILE);
+    }
+    return;
+  }
+  // Oak floorboards with deterministic plank grain variation
+  const h = (r * 7 + c * 13) % 3;
+  ctx.drawImage(inner, h * 16, 3 * 16, 16, 16, x, y, TILE, TILE);
+
+  // Cozy rug area (cols 5..10, rows 6..9)
+  if (c >= 5 && c <= 10 && r >= 6 && r <= 9) {
+    const rc = c === 5 ? 7 : c === 10 ? 10 : 8 + (c % 2);
+    const rr = r === 6 ? 9 : r === 9 ? 12 : 10 + (r % 2);
+    ctx.drawImage(floors, rc * 16, rr * 16, 16, 16, x, y, TILE, TILE);
+  }
+}
+
 const StaticWorld = memo(() => (
   <>
-    {MAP.map((row, r) => row.map((tile, c) => {
-       const key = `${r}_${c}`;
-       if (tile === 1) return <div key={key} style={{ position: "absolute", left: c*TILE, top: r*TILE, width: TILE, height: TILE, background: "#5a3a2a", border: "1px solid #3a1c11", backgroundImage: "repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(0,0,0,0.1) 4px, rgba(0,0,0,0.1) 6px)", zIndex: r * 10 }} />;
-       if (tile === 2) return (
-          <div key={key}>
-            <div style={{ position: "absolute", left: c*TILE, top: r*TILE, width: TILE, height: TILE, background: (r + c) % 2 === 0 ? "#8c6b45" : "#805c38", border: "1px solid rgba(0,0,0,0.1)", zIndex: 0 }} />
-            <ExitDoor col={c} row={r} />
-          </div>
-       );
-       return <div key={key} style={{ position: "absolute", left: c*TILE, top: r*TILE, width: TILE, height: TILE, background: (r + c) % 2 === 0 ? "#8c6b45" : "#805c38", border: "1px solid rgba(0,0,0,0.1)", zIndex: 0 }} />;
-    }))}
-    {/* Window */}
-    <div style={{ position: "absolute", top: 4, left: TILE * 6 + 12, width: TILE * 3, height: TILE - 8, background: "linear-gradient(to bottom, #ff7b54, #ffd56b)", border: "2px solid #3a1c11", zIndex: 15, boxShadow: "inset 0 0 12px rgba(255,255,255,0.7), 0 0 40px rgba(255,160,80,0.6)" }}>
-      <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, background: "#3a1c11", transform: "translateX(-50%)" }} />
-      <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 2, background: "#3a1c11", transform: "translateY(-50%)" }} />
+    <InteriorTilemapCanvas
+      map={MAP}
+      cols={MAP_COLS}
+      rows={MAP_ROWS}
+      sheets={HOME_SHEETS}
+      paintTile={paintHomeTile}
+    />
+    <ExitDoor col={7} row={11} />
+    {/* Handcrafted Cottage Window */}
+    <div style={{ position: "absolute", left: 6 * TILE + 24, top: 0, zIndex: 15, pointerEvents: "none" }}>
+      <PixelSprite name="windowWood" scale={1.1} style={{ height: TILE, overflow: "hidden" }} />
     </div>
-
-    {/* Sunbeam */}
+    {/* Sunbeam shaft */}
     <div style={{
-      position: "absolute", top: TILE - 2, left: TILE * 6 - 10, width: TILE * 3 + 48, height: TILE * 6,
-      background: "linear-gradient(to bottom, rgba(255,220,150,0.4), transparent)",
+      position: "absolute", top: TILE - 2, left: 6 * TILE - 10, width: TILE * 3 + 40, height: TILE * 5,
+      background: "linear-gradient(to bottom, rgba(255,228,160,0.22), transparent)",
       clipPath: "polygon(24px 0, calc(100% - 24px) 0, 100% 100%, 0 100%)",
-      mixBlendMode: "overlay", pointerEvents: "none", zIndex: 300
-    }}>
-      <div style={{ position: "absolute", left: "30%", top: "40%", width: 2, height: 2, background: "#fff", animation: "dustParticle 4s infinite linear", opacity: 0 }} />
-      <div style={{ position: "absolute", left: "60%", top: "60%", width: 2, height: 2, background: "#fff", animation: "dustParticle 5s infinite linear 1.5s", opacity: 0 }} />
-      <div style={{ position: "absolute", left: "40%", top: "20%", width: 2, height: 2, background: "#fff", animation: "dustParticle 3.5s infinite linear 0.7s", opacity: 0 }} />
-      <div style={{ position: "absolute", left: "70%", top: "30%", width: 2, height: 2, background: "#fff", animation: "dustParticle 6s infinite linear 2.5s", opacity: 0 }} />
-    </div>
+      mixBlendMode: "screen", pointerEvents: "none", zIndex: 300,
+    }} />
   </>
 ));
 
@@ -568,9 +610,6 @@ export default function NomadshomeScene() {
 
               <div ref={playerRef} style={{ position: "absolute", left: 0, top: 0, willChange: "transform", width: TILE, height: TILE, display: "flex", alignItems: "center", justifyContent: "center", zIndex: pos.row * 10 + 5 }}><PlayerSprite direction={facing} stepping={stepping} costume="casual" /></div>
             </div>
-            {/* Dawn Overlays */}
-            <div style={{ position: "absolute", inset: 0, background: "#ff8a50", mixBlendMode: "multiply", opacity: 0.4, pointerEvents: "none", zIndex: 899 }} />
-            <div style={{ position: "absolute", inset: 0, background: "#603080", mixBlendMode: "overlay", opacity: 0.3, pointerEvents: "none", zIndex: 900 }} />
           </div>
 
           {/* Proximity prompt */}
@@ -578,15 +617,15 @@ export default function NomadshomeScene() {
             <div 
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
-              position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", padding: "4px 8px",
-              background: "rgba(10,10,20,0.85)", border: "2px solid #f4e8d0", borderRadius: 4,
+              position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", padding: "2px 8px",
+              ...rpgFrameStyle("/assets/ui/dialog_wood.png", 8, 6),
               zIndex: 6000, pointerEvents: "auto", cursor: "pointer", display: "flex", gap: 8, alignItems: "center",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.6)", whiteSpace: "nowrap"
+              boxShadow: "0 3px 0 rgba(0,0,0,0.55)", whiteSpace: "nowrap"
             }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, color: "#f4e8d0" }}>
+              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, color: "#fff8e6" }}>
                 <span>{activePrompt}</span>
               </div>
-              <div style={{ fontSize: 10, color: "#ffbaba", background: "rgba(0,0,0,0.4)", padding: "2px 4px", borderRadius: 2 }}>SPACE/A</div>
+              <div style={{ fontSize: 10, color: "#f4d078", background: "#241002", padding: "1px 4px" }}>SPACE/A</div>
             </div>
           )}
 

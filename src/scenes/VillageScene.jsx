@@ -12,12 +12,14 @@ import { playWaterSlosh, playGrassStep, playDirtStep, playWoodStep, playTileStep
 import PlayerSprite from "../components/sprites/PlayerSprite";
 import ControlBar from "../components/ui/ControlBar";
 import SaadSprite from "../components/sprites/SaadSprite";
+import PixelSprite from "../components/sprites/PixelSprite";
+import { rpgFrameStyle } from "../components/ui/DialogueBox";
 import { Building } from "../components/village/Buildings.jsx";
 
 import { useTerrainCanvas } from "../hooks/useTerrainCanvas";
 import {
   MAP, MAP_COLS, MAP_ROWS, SHOPS, SHOP_TILES, START_POS,
-  PALETTE,
+  VILLAGE_PROPS, PROP_TILES,
 } from "../data/village";
 
 // ============================================================
@@ -49,10 +51,16 @@ export default function VillageScene() {
   const [isSailing, setIsSailing] = useState(false);
   const [showComingSoon, setShowComingSoon] = useState(false);
   const [boatPos, setBoatPos] = useState({ col: 29.5, row: 29 });
+  const [boatFrame, setBoatFrame] = useState(0);
   const [wakes, setWakes] = useState([]);
   
   const [mountTime] = useState(() => Date.now());
   const [sailStartTime, setSailStartTime] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setBoatFrame(f => 1 - f), isSailing ? 280 : 650);
+    return () => clearInterval(id);
+  }, [isSailing]);
 
   useEffect(() => {
     if (wakes.length > 0) {
@@ -65,14 +73,14 @@ export default function VillageScene() {
     if (c < 0 || c >= MAP_COLS || r < 0 || r >= MAP_ROWS) return false;
     if (c === 9 && r === 22) return false; // Saad NPC
     
-    if (!isSailing && SHOP_TILES.has(`${c},${r}`)) return false; // doors
+    if (!isSailing && (SHOP_TILES.has(`${c},${r}`) || PROP_TILES.has(`${c},${r}`))) return false; // doors & props
 
     const t = MAP[r][c];
     if (isSailing) {
       return t === 4 || t === 10; // Allow water and bridge while sailing
     } else {
       if (t === 0 || t === 1 || t === 6 || t === 9 || t === 10 || t === 11) return true;
-            return false;
+      return false;
     }
   }, [isSailing, boatPos]);
 
@@ -492,210 +500,119 @@ export default function VillageScene() {
     { c: pos.col - 1, r: pos.row }, { c: pos.col + 1, r: pos.row },
   ].some(adj => MAP[adj.r]?.[adj.c] === 11);
 
-  const getBoatTransform = () => {
-    if (!isSailing) return "none";
-    if (facing === "left") return "scaleX(-1)";
-    return "none";
+  const getBoatSpriteProps = () => {
+    const col = 2 + boatFrame;
+    if (!isSailing) {
+      return { sx: col * 16, sy: 1 * 16, flipX: false };
+    }
+    if (facing === "up") return { sx: col * 16, sy: 0 * 16, flipX: false };
+    if (facing === "down") return { sx: col * 16, sy: 2 * 16, flipX: false };
+    if (facing === "right") return { sx: col * 16, sy: 1 * 16, flipX: true };
+    return { sx: col * 16, sy: 1 * 16, flipX: false };
   };
+  const boatSprite = getBoatSpriteProps();
 
-  // Render Virtualized Grid — ONLY trees (Y-sorted), bridges (dynamic z), NPC, and barricade
-  // Ground tiles (grass, path, water, cliffs, stairs, docks) are on the pre-baked <canvas>.
+  // Render Virtualized Grid — Trees (Y-sorted), bridges (dynamic z), environmental props, NPC
+  // Ground tiles (grass, path, water, cliffs, stairs, docks) are pre-baked on <canvas>.
   const visibleTiles = [];
   for (let r = startRow; r < endRow; r++) {
     for (let c = startCol; c < endCol; c++) {
       const tile = MAP[r][c];
-      
       const h = hash(r, c);
-      let bg = PALETTE.grass[h % PALETTE.grass.length]; // default grass base
-      let content = null;
 
-      const distToLab = Math.sqrt(Math.pow(r - 17, 2) + Math.pow(c - 29, 2));
-      const dryness = Math.max(0, Math.min(1, 1 - (distToLab - 2) / 7));
-      const isDry = (h % 100) / 100 < dryness;
-
-      if (tile === 0 || tile === 6 || tile === 1 || tile === 3 || tile === 4 || tile === 8 || tile === 9 || tile === 11) {
-        // Ground tiles are painted on the pre-baked <canvas> — skip DOM rendering
-      } else if (tile === 2) { // Tree
-        // Render a detailed pixel-art Pokémon-style RPG tree
-        const SPECIES = isDry ? [
-          ["#5c3a21", "#c28144", "#e8a864", "#8c562b"], // dry broadleaf
-          ["#4d311c", "#a86b32", "#cc8b4a", "#734522"], // dry oak
-          ["#3d2716", "#8f5726", "#b06e33", "#59361a"], // dry pine
-        ] : [
-          ["#1a4d24", "#5db34a", "#a3e37e", "#2f7d3a"], // broadleaf
-          ["#173d1f", "#4f9c3c", "#87c95f", "#26622c"], // oak
-          ["#0f3322", "#2f7d4a", "#5cae74", "#1c5433"], // pine
+      if (tile === 2) { // Forest Broadleaf & Oak Trees
+        const treeVariants = [
+          { sheet: "punyOverworld", sx: 3 * 16, sy: 26 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
+          { sheet: "punyOverworld", sx: 2 * 16, sy: 26 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
+          { sheet: "punyOverworld", sx: 0 * 16, sy: 29 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
+          { sheet: "natureProps",   sx: 80,     sy: 32,      sw: 32, sh: 32, scale: 1.25, dx: -4, dy: -12 },
         ];
-        const VARIANTS = [
-          [{cx:28,cy:25,r:15},{cx:15,cy:27,r:11},{cx:41,cy:27,r:11},{cx:21,cy:14,r:10},{cx:35,cy:14,r:10},{cx:28,cy:35,r:12}],
-          [{cx:28,cy:40,r:14},{cx:28,cy:28,r:12},{cx:28,cy:17,r:10},{cx:28,cy:8,r:7}],
-          [{cx:17,cy:27,r:13},{cx:39,cy:27,r:13},{cx:28,cy:18,r:11},{cx:28,cy:35,r:12}],
-        ];
-
-        const uid = `${r}-${h}`; // swap for a true row/col key if available, must be unique per tile
-        const circles = VARIANTS[h % VARIANTS.length];
-        const [outline, base, hi, sh] = SPECIES[h % SPECIES.length];
-        const flip = h % 2 === 0;
-        const circleTags = circles.map(c => <circle key={c.cx+","+c.cy} cx={c.cx} cy={c.cy} r={c.r} />);
-
+        const v = treeVariants[h % treeVariants.length];
         visibleTiles.push(
-          <div key={`${r}-${c}`} style={{
-            position: "absolute", left: c * TILE - 8, top: r * TILE - 22, width: TILE + 16, height: TILE + 24,
-            zIndex: r * 10 + 2, display: "flex", alignItems: "flex-end", justifyContent: "center",
-            pointerEvents: "none",
+          <div key={`tree-${r}-${c}`} style={{
+            position: "absolute", left: c * TILE + v.dx, top: r * TILE + v.dy,
+            zIndex: r * 10 + 2, pointerEvents: "none",
+            filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.22))",
           }}>
-            <svg viewBox="0 0 56 66" width="56" height="66"
-                 style={{ transform: flip ? "scaleX(-1)" : "none", overflow: "visible" }}>
-              <defs>
-                <clipPath id={`clip-${uid}`}>{circleTags}</clipPath>
-                <filter id={`outline-${uid}`} x="-50%" y="-50%" width="200%" height="200%">
-                  <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="dilated" />
-                  <feFlood floodColor={outline} result="outlineColor" />
-                  <feComposite in="outlineColor" in2="dilated" operator="in" result="outlinePart" />
-                  <feMerge>
-                    <feMergeNode in="outlinePart" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-
-              {/* ground shadow */}
-              <ellipse cx="28" cy="60" rx="15" ry="4.5" fill="#000" opacity="0.28" />
-
-              {/* two-tone trunk */}
-              <rect x="23" y="46" width="5" height="13" fill="#6b4423" stroke="#2e1c0e" strokeWidth="1.6" />
-              <rect x="28" y="46" width="5" height="13" fill="#4a2f18" stroke="#2e1c0e" strokeWidth="1.6" />
-
-              {/* canopy: circle union + filter = chunky pixel outline, free */}
-              <g filter={`url(#outline-${uid})`} fill={base}>{circleTags}</g>
-
-              {/* cel-shading */}
-              <ellipse cx="20" cy="17" rx="11" ry="9" fill={hi} opacity="0.55" clipPath={`url(#clip-${uid})`} />
-              <ellipse cx="37" cy="33" rx="12" ry="10" fill={sh} opacity="0.45" clipPath={`url(#clip-${uid})`} />
-
-              {/* gloss chips */}
-              <rect x="17" y="12" width="3" height="3" fill="#fff" opacity="0.85" clipPath={`url(#clip-${uid})`} />
-
-              {/* fruit, same hash rules as before */}
-              {h % 5 === 0 && <circle cx="16" cy="22" r="2.6" fill="#e0524a" stroke="#7a1f1c" strokeWidth="1.2" clipPath={`url(#clip-${uid})`} />}
-              {h % 7 === 0 && <circle cx="37" cy="20" r="2.6" fill="#e0524a" stroke="#7a1f1c" strokeWidth="1.2" clipPath={`url(#clip-${uid})`} />}
-              {h % 13 === 0 && <circle cx="28" cy="31" r="3.4" fill="#ffd75e" stroke="#8a6a10" strokeWidth="1.4" clipPath={`url(#clip-${uid})`} />}
-            </svg>
+            <PixelSprite sheet={v.sheet} sx={v.sx} sy={v.sy} sw={v.sw} sh={v.sh} scale={v.scale} flipX={h % 2 === 0} />
           </div>
         );
-      } else if (tile === 10) { // Bridge — stays as DOM for dynamic z-index (sailing vs walking)
+      } else if (tile === 10) { // Handcrafted Wooden Bridge (stays in DOM for dynamic boat z-sorting)
+        const isLeftEnd = MAP[r]?.[c - 1] !== 10;
+        const isRightEnd = MAP[r]?.[c + 1] !== 10;
+        const bridgeCol = isLeftEnd ? 10 : isRightEnd ? 13 : (11 + (c % 2));
         visibleTiles.push(
           <div key={`br-${r}-${c}`} style={{
             position: "absolute", left: c * TILE, top: r * TILE,
-            width: TILE + 1, height: TILE + 1,
-            background: PALETTE.bridge[h % PALETTE.bridge.length],
+            width: TILE, height: TILE,
             zIndex: isSailing ? r * 10 + 9 : r * 10 + 3,
-          }}>
-            {[0, 8, 16, 24].map(sx => (
-              <div key={sx} style={{ position: "absolute", left: sx, top: 0, width: 1, height: TILE, background: "#5c3a18" }} />
-            ))}
-            <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, background: "#5c3a18" }} />
-            <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 2, background: "#5c3a18" }} />
-          </div>
-        );
-      } else if (tile === 5) { // Pine Tree
-        const PINE_PALETTES = isDry ? [
-          ["#4a2c16", "#7d4a24", "#ad6a35", "#5c3619"],
-          ["#3d2311", "#663b1b", "#94582a", "#4d2c14"],
-          ["#5c341b", "#8f522a", "#c2733f", "#734120"],
-        ] : [
-          ["#0d3a1f", "#1a5c2a", "#3a8a4a", "#0f4a22"],
-          ["#0a3018", "#166628", "#2d7a3c", "#0c3a1a"],
-          ["#0f3322", "#1e6830", "#40905a", "#134428"],
-        ];
-        const PINE_SHAPES = [
-          [{cx:20,cy:36,r:13},{cx:20,cy:26,r:11},{cx:20,cy:17,r:9},{cx:20,cy:9,r:6}],
-          [{cx:20,cy:38,r:12},{cx:20,cy:28,r:10},{cx:20,cy:19,r:8},{cx:20,cy:11,r:5.5}],
-          [{cx:20,cy:37,r:14},{cx:20,cy:27,r:11},{cx:20,cy:18,r:8},{cx:20,cy:10,r:5}],
-        ];
-        const puid = `p${r}-${c}`;
-        const pCircles = PINE_SHAPES[h % PINE_SHAPES.length];
-        const [pOutline, pBase, pHi, pSh] = PINE_PALETTES[h % PINE_PALETTES.length];
-        const pFlip = h % 2 === 0;
-        const pTags = pCircles.map(ci => <circle key={ci.cy} cx={ci.cx} cy={ci.cy} r={ci.r} />);
-        visibleTiles.push(
-          <div key={`${r}-${c}`} style={{
-            position: "absolute", left: c * TILE - 4, top: r * TILE - 24,
-            width: TILE + 8, height: TILE + 26,
-            zIndex: r * 10 + 2, display: "flex", alignItems: "flex-end", justifyContent: "center",
             pointerEvents: "none",
           }}>
-            <svg viewBox="0 0 40 62" width="40" height="62"
-                 style={{ transform: pFlip ? "scaleX(-1)" : "none", overflow: "visible" }}>
-              <defs>
-                <clipPath id={`pclip-${puid}`}>{pTags}</clipPath>
-                <filter id={`pout-${puid}`} x="-50%" y="-50%" width="200%" height="200%">
-                  <feMorphology in="SourceAlpha" operator="dilate" radius="1.8" result="d" />
-                  <feFlood floodColor={pOutline} result="oc" />
-                  <feComposite in="oc" in2="d" operator="in" result="op" />
-                  <feMerge><feMergeNode in="op" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-              </defs>
-              <ellipse cx="20" cy="58" rx="10" ry="3.5" fill="#000" opacity="0.22" />
-              <rect x="17" y="46" width="3" height="12" fill="#6b4423" stroke="#2e1c0e" strokeWidth="1.4" />
-              <rect x="20" y="46" width="3" height="12" fill="#4a2f18" stroke="#2e1c0e" strokeWidth="1.4" />
-              <g filter={`url(#pout-${puid})`} fill={pBase}>{pTags}</g>
-              <ellipse cx="16" cy="14" rx="6" ry="5" fill={pHi} opacity="0.5" clipPath={`url(#pclip-${puid})`} />
-              <ellipse cx="24" cy="30" rx="7" ry="6" fill={pSh} opacity="0.4" clipPath={`url(#pclip-${puid})`} />
-              <rect x="15" y="8" width="2" height="2" fill="#fff" opacity="0.7" clipPath={`url(#pclip-${puid})`} />
-            </svg>
+            <PixelSprite sheet="punyOverworld" sx={bridgeCol * 16} sy={32 * 16} sw={16} sh={16} scale={2} />
           </div>
         );
-      } else if (tile === 7) { // Oak Tree
-        const OAK_PALETTES = isDry ? [
-          ["#4d311c", "#a86b32", "#cc8b4a", "#734522"],
-          ["#3d2716", "#8f5726", "#b06e33", "#59361a"],
-          ["#5c3a21", "#c28144", "#e8a864", "#8c562b"],
-        ] : [
-          ["#1a4d22", "#2d6a36", "#5aa060", "#1f5a28"],
-          ["#174420", "#28603a", "#4a9050", "#1c5030"],
-          ["#1a5028", "#38783e", "#60b068", "#245a30"],
-        ];
-        const OAK_SHAPES = [
-          [{cx:24,cy:24,r:17},{cx:12,cy:26,r:12},{cx:36,cy:26,r:12},{cx:18,cy:14,r:10},{cx:30,cy:14,r:10},{cx:24,cy:34,r:13}],
-          [{cx:24,cy:22,r:18},{cx:10,cy:28,r:11},{cx:38,cy:28,r:11},{cx:24,cy:12,r:10},{cx:24,cy:36,r:12}],
-          [{cx:24,cy:25,r:16},{cx:14,cy:22,r:13},{cx:34,cy:22,r:13},{cx:20,cy:12,r:9},{cx:28,cy:12,r:9},{cx:24,cy:36,r:11}],
-        ];
-        const ouid = `o${r}-${c}`;
-        const oCircles = OAK_SHAPES[h % OAK_SHAPES.length];
-        const [oOutline, oBase, oHi, oSh] = OAK_PALETTES[h % OAK_PALETTES.length];
-        const oFlip = h % 2 === 0;
-        const oTags = oCircles.map(ci => <circle key={`${ci.cx},${ci.cy}`} cx={ci.cx} cy={ci.cy} r={ci.r} />);
+      } else if (tile === 5) { // Pine Forest Trees
+        const isTall = h % 3 === 0;
         visibleTiles.push(
-          <div key={`${r}-${c}`} style={{
-            position: "absolute", left: c * TILE - 8, top: r * TILE - 22,
-            width: TILE + 16, height: TILE + 24,
-            zIndex: r * 10 + 2, display: "flex", alignItems: "flex-end", justifyContent: "center",
-            pointerEvents: "none",
+          <div key={`pine-${r}-${c}`} style={{
+            position: "absolute", left: c * TILE, top: r * TILE - (isTall ? 40 : 26),
+            zIndex: r * 10 + 2, pointerEvents: "none",
+            filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.22))",
           }}>
-            <svg viewBox="0 0 48 62" width="48" height="62"
-                 style={{ transform: oFlip ? "scaleX(-1)" : "none", overflow: "visible" }}>
-              <defs>
-                <clipPath id={`oclip-${ouid}`}>{oTags}</clipPath>
-                <filter id={`oout-${ouid}`} x="-50%" y="-50%" width="200%" height="200%">
-                  <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d" />
-                  <feFlood floodColor={oOutline} result="oc" />
-                  <feComposite in="oc" in2="d" operator="in" result="op" />
-                  <feMerge><feMergeNode in="op" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-              </defs>
-              <ellipse cx="24" cy="58" rx="14" ry="4" fill="#000" opacity="0.25" />
-              <rect x="20" y="44" width="4" height="14" fill="#6b4423" stroke="#2e1c0e" strokeWidth="1.5" />
-              <rect x="24" y="44" width="4" height="14" fill="#4a2f18" stroke="#2e1c0e" strokeWidth="1.5" />
-              <g filter={`url(#oout-${ouid})`} fill={oBase}>{oTags}</g>
-              <ellipse cx="16" cy="15" rx="10" ry="8" fill={oHi} opacity="0.5" clipPath={`url(#oclip-${ouid})`} />
-              <ellipse cx="32" cy="30" rx="10" ry="8" fill={oSh} opacity="0.4" clipPath={`url(#oclip-${ouid})`} />
-              <rect x="14" y="10" width="3" height="3" fill="#fff" opacity="0.7" clipPath={`url(#oclip-${ouid})`} />
-              {h % 4 === 0 && <circle cx="14" cy="28" r="2.5" fill="#8a6a30" stroke="#5a4020" strokeWidth="1" clipPath={`url(#oclip-${ouid})`} />}
-              {h % 9 === 0 && <circle cx="34" cy="24" r="2.5" fill="#8a6a30" stroke="#5a4020" strokeWidth="1" clipPath={`url(#oclip-${ouid})`} />}
-            </svg>
+            <PixelSprite
+              sheet="punyOverworld"
+              sx={(isTall ? 8 : 0) * 16}
+              sy={(isTall ? 7 : 29) * 16}
+              sw={16}
+              sh={isTall ? 48 : 32}
+              scale={2}
+              flipX={h % 2 === 0}
+            />
           </div>
         );
+      } else if (tile === 7) { // Oak / Autumn / Coastal Palm Trees around The Lab
+        const isCoastalSouth = r >= 23 && (c <= 25 || c >= 32);
+        const distToLab = Math.hypot(r - 17, c - 29);
+        const isAutumn = distToLab <= 6.5;
+
+        if (isCoastalSouth && h % 2 === 0) {
+          visibleTiles.push(
+            <div key={`palm-${r}-${c}`} style={{
+              position: "absolute", left: c * TILE, top: r * TILE - 28,
+              zIndex: r * 10 + 2, pointerEvents: "none",
+              filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.22))",
+            }}>
+              <PixelSprite sheet="punyOverworld" sx={3 * 16} sy={28 * 16} sw={16} sh={32} scale={2} flipX={h % 4 === 0} />
+            </div>
+          );
+        } else if (isAutumn) {
+          const autumnGroves = [
+            { sx: 16 * 16, sy: 0 },
+            { sx: 5 * 16,  sy: 4 * 16 },
+            { sx: 10 * 16, sy: 4 * 16 },
+            { sx: 0,       sy: 14 * 16 },
+          ];
+          const ag = autumnGroves[h % autumnGroves.length];
+          visibleTiles.push(
+            <div key={`oak-${r}-${c}`} style={{
+              position: "absolute", left: c * TILE - 8, top: r * TILE - 18,
+              zIndex: r * 10 + 2, pointerEvents: "none",
+              filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.22))",
+            }}>
+              <PixelSprite sheet="punyAutumn" sx={ag.sx} sy={ag.sy} sw={32} sh={32} scale={1.5} flipX={h % 2 === 0} />
+            </div>
+          );
+        } else {
+          visibleTiles.push(
+            <div key={`oak-${r}-${c}`} style={{
+              position: "absolute", left: c * TILE, top: r * TILE - 26,
+              zIndex: r * 10 + 2, pointerEvents: "none",
+              filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.22))",
+            }}>
+              <PixelSprite sheet="punyOverworld" sx={3 * 16} sy={26 * 16} sw={16} sh={32} scale={2} flipX={h % 2 === 0} />
+            </div>
+          );
+        }
       }
 
       // Saad NPC
@@ -703,13 +620,12 @@ export default function VillageScene() {
         const isNearNpc = Math.abs(9 - pos.col) <= 1 && Math.abs(22 - pos.row) <= 1;
         visibleTiles.push(
           <div key="saad-npc" style={{
-            position: "absolute", left: 9 * TILE, top: 22 * TILE,
+            position: "absolute", left: 9 * TILE, top: 22 * TILE - 6,
             width: TILE, height: TILE, zIndex: 22 * 10 + 3, pointerEvents: "none",
           }}>
             <div style={{
-              position: "absolute", bottom: 4, left: 0,
-              filter: isNearNpc && phase === "free" ? "drop-shadow(0 0 6px rgba(255,255,255,0.6))" : "none",
-              transition: "filter 0.2s",
+              position: "absolute", bottom: 0, left: 0,
+              filter: isNearNpc && phase === "free" ? "drop-shadow(0 0 6px rgba(255,235,140,0.85))" : "none",
             }}>
               <SaadSprite direction="down" />
             </div>
@@ -719,6 +635,31 @@ export default function VillageScene() {
 
     }
   }
+
+  // Add visible handcrafted village props
+  VILLAGE_PROPS.forEach((p, idx) => {
+    if (p.col < startCol || p.col >= endCol || p.row < startRow || p.row >= endRow) return;
+    visibleTiles.push(
+      <div
+        key={`prop-${idx}`}
+        style={{
+          position: "absolute",
+          left: p.col * TILE,
+          top: p.tall ? (p.row - 1) * TILE + 8 : p.row * TILE,
+          width: TILE,
+          height: TILE,
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "center",
+          zIndex: p.row * 10 + 2,
+          pointerEvents: "none",
+          filter: "drop-shadow(0 2px 0 rgba(0,0,0,0.28))",
+        }}
+      >
+        <PixelSprite name={p.sprite} scale={1} />
+      </div>
+    );
+  });
 
   // Determine if boat is near a bridge or dock — if so, drop it behind land tiles but above dock
   const bRow = isSailing ? pos.row : boatPos.row;
@@ -764,8 +705,8 @@ export default function VillageScene() {
         {/* ── GAME VIEWPORT ── */}
         <div style={{
           position: "relative", width: internalW, height: internalH,
-          overflow: "hidden", background: PALETTE.water[0],
-          boxShadow: "0 0 0 4px #1a5580",
+          overflow: "hidden", background: "#0b8ea8",
+          boxShadow: "0 0 0 4px #1f3328",
           imageRendering: "pixelated",
         }}>
 
@@ -812,24 +753,25 @@ export default function VillageScene() {
               
               return (
                 <div key={w.id} style={{
-                  position: "absolute", left: (w.c + 0.5) * TILE - 3, top: (w.r + 0.5) * TILE - 3,
-                  width: 6, height: 6, background: "#fff", borderRadius: "50%",
-                  opacity: Math.max(0, 0.4 - (age / 8) * 0.4),
-                  transform: `scale(${1 + (age / 8) * 1.5})`,
+                  position: "absolute", left: w.c * TILE + 6, top: w.r * TILE + 12,
+                  opacity: Math.max(0, 0.7 - (age / 8) * 0.65),
                   zIndex: 1, pointerEvents: "none"
-                }} />
+                }}>
+                  <PixelSprite sheet="extra1Rpg" sx={7 * 16} sy={2 * 16} sw={16} sh={16} scale={1.25} />
+                </div>
               );
             })}
 
-            {/* ── MOORED BOAT (HULL) ── */}
+            {/* ── HANDCRAFTED SAILBOAT (from vehicles.png) ── */}
             <div style={{
               position: "absolute",
-              left: (isSailing ? pos.col - 0.5 : boatPos.col) * TILE,
-              top: (isSailing ? pos.row : boatPos.row) * TILE,
+              left: (isSailing ? pos.col - 0.15 : boatPos.col + 0.35) * TILE,
+              top: (isSailing ? pos.row - 0.2 : boatPos.row - 0.1) * TILE,
               transition: isTransitioning ? "none" : isSailing ? "left 0.09s linear, top 0.09s linear" : "left 0.14s linear, top 0.14s linear",
-              width: TILE * 2, height: TILE * 1.5,
+              width: 40, height: 40,
+              display: "flex", alignItems: "center", justifyContent: "center",
               animation: "floatBoat 4s ease-in-out infinite",
-              zIndex: boatHullZ,
+              zIndex: isSailing ? boatSailZ : boatHullZ,
               pointerEvents: "auto", cursor: "pointer",
             }} onClick={(e) => { 
               e.stopPropagation();
@@ -851,73 +793,26 @@ export default function VillageScene() {
                 }
               }
             }}>
-              <div style={{ transform: getBoatTransform(), width: "100%", height: "100%", transition: "transform 0.2s" }}>
-                {(!isSailing || facing === "left" || facing === "right") && (
-                  <div style={{ position: "absolute", bottom: 4, left: 4, width: TILE*2 - 8, height: 14, background: "#a05a2c", border: "2px solid #3a1c0a", borderRadius: "4px 4px 14px 14px", boxShadow: "inset 0 -4px 0 rgba(0,0,0,0.3)" }} />
-                )}
-                {isSailing && facing === "down" && (
-                  <div style={{ position: "absolute", bottom: 4, left: TILE - 10, width: 20, height: 18, background: "#a05a2c", border: "2px solid #3a1c0a", borderRadius: "4px 4px 18px 18px", boxShadow: "inset 0 -4px 0 rgba(0,0,0,0.3)" }} />
-                )}
-                {isSailing && facing === "up" && (
-                  <div style={{ position: "absolute", bottom: 4, left: TILE - 10, width: 20, height: 14, background: "#a05a2c", border: "2px solid #3a1c0a", borderRadius: "4px", boxShadow: "inset 0 -2px 0 rgba(0,0,0,0.3)" }} />
-                )}
-              </div>
+              <PixelSprite
+                sheet="vehicles"
+                sx={boatSprite.sx}
+                sy={boatSprite.sy}
+                sw={16}
+                sh={16}
+                scale={2.5}
+                flipX={boatSprite.flipX}
+              />
             </div>
-
-            {/* ── MOORED BOAT (SAIL & MAST) ── */}
-            <div style={{
-              position: "absolute",
-              left: (isSailing ? pos.col - 0.5 : boatPos.col) * TILE,
-              top: (isSailing ? pos.row : boatPos.row) * TILE,
-              transition: isTransitioning ? "none" : isSailing ? "left 0.09s linear, top 0.09s linear" : "left 0.14s linear, top 0.14s linear",
-              width: TILE * 2, height: TILE * 1.5,
-              animation: "floatBoat 4s ease-in-out infinite",
-              zIndex: boatSailZ,
-              pointerEvents: "none",
-            }}>
-              <div style={{ transform: getBoatTransform(), width: "100%", height: "100%", transition: "transform 0.2s" }}>
-                {(!isSailing || facing === "left" || facing === "right") && (
-                  <>
-                    <div style={{ position: "absolute", bottom: 18, left: TILE - 2, width: 4, height: 32, background: "#d4a520", border: "2px solid #3a1c0a", borderRadius: 2 }} />
-                    <div style={{ position: "absolute", bottom: 22, left: TILE, width: 22, height: 20, background: "#f8f8f8", border: "2px solid #3a1c0a", borderRadius: "0 16px 16px 0", boxShadow: "inset -4px 0 0 rgba(0,0,0,0.1)" }} />
-                  </>
-                )}
-                {isSailing && facing === "down" && (
-                  <>
-                    <div style={{ position: "absolute", bottom: 18, left: TILE - 2, width: 4, height: 32, background: "#d4a520", border: "2px solid #3a1c0a", borderRadius: 2 }} />
-                    <div style={{ position: "absolute", bottom: 22, left: TILE - 14, width: 28, height: 20, background: "#f8f8f8", border: "2px solid #3a1c0a", borderRadius: "14px 14px 4px 4px", boxShadow: "inset 0 -4px 0 rgba(0,0,0,0.1)" }} />
-                  </>
-                )}
-                {isSailing && facing === "up" && (
-                  <>
-                    <div style={{ position: "absolute", bottom: 22, left: TILE - 14, width: 28, height: 20, background: "#e8e8e8", border: "2px solid #3a1c0a", borderRadius: "14px 14px 4px 4px", boxShadow: "inset 0 4px 0 rgba(0,0,0,0.05)" }} />
-                    <div style={{ position: "absolute", bottom: 42, left: TILE - 2, width: 4, height: 8, background: "#d4a520", border: "2px solid #3a1c0a", borderRadius: "2px 2px 0 0" }} />
-                  </>
-                )}
-              </div>
-            </div>
-
 
           </div>
-
-          {/* ── DUSK OVERLAY ── */}
-          <div style={{
-            position: "absolute", inset: 0,
-            background: "#ff8a50", mixBlendMode: "multiply", opacity: 0.4,
-            pointerEvents: "none", zIndex: 4000,
-          }} />
-          <div style={{
-            position: "absolute", inset: 0,
-            background: "#603080", mixBlendMode: "overlay", opacity: 0.3,
-            pointerEvents: "none", zIndex: 4001,
-          }} />
 
           {/* ── MINIMAP ── */}
           {phase === "free" && (
             <div style={{
               position: "absolute", top: 6, right: 6, zIndex: 5000,
-              background: "rgba(0,0,0,0.7)", border: "2px solid rgba(255,255,255,0.3)",
-              borderRadius: 4, padding: 3, pointerEvents: "auto",
+              background: "#1c1208", border: "2px solid #d4b068",
+              boxShadow: "inset 0 0 0 2px #4a2e14, 3px 3px 0 rgba(0,0,0,0.65)",
+              padding: 3, pointerEvents: "auto",
             }}>
               <svg
                 width={MAP_COLS * 2} height={MAP_ROWS * 2}
@@ -979,55 +874,55 @@ export default function VillageScene() {
             <div 
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
-              position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", padding: "5px 12px",
-              background: "#f8f8f8", border: `2px solid #302820`, borderRadius: 4,
+              position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", padding: "2px 10px",
+              ...rpgFrameStyle("/assets/ui/nine_path_panel.png", 6, 6),
               zIndex: 6000, pointerEvents: "auto", cursor: "pointer", display: "flex", gap: 8, alignItems: "center",
-              boxShadow: `0 4px 0 rgba(0,0,0,0.2)`, whiteSpace: "nowrap", color: "#302820"
+              boxShadow: "0 3px 0 rgba(0,0,0,0.45)", whiteSpace: "nowrap", color: "#1d1208"
             }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 10.5, color: "#302820" }}>
+              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 11, color: "#1d1208" }}>
                 {(Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1) && <span>TALK TO SAAD</span>}
                 {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && activeShop && <><DoorOpen size={8} /><span>ENTER {activeShop.label}</span></>}
                 {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isOnBoat && <span>SAIL BOAT</span>}
                 {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isNearDockWhileSailing && <span>DROP ANCHOR</span>}
                 {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isStandingOnDock && !isOnBoat && <span>SUMMON & SAIL</span>}
               </div>
-              <div style={{ fontSize: 10, color: "#fff", background: "#302820", padding: "2px 5px", borderRadius: 2 }}>SPACE/A</div>
+              <div style={{ fontSize: 10, color: "#f8d878", background: "#3c2210", padding: "1px 5px" }}>SPACE/A</div>
             </div>
           )}
 
           {/* Intro dialogue */}
           {phase !== "free" && (
             <div style={{
-              position: "absolute", top: 16, left: 8, right: 8, padding: "18px 14px 10px",
-              background: "#f8f8f8", border: "2px solid #302820", borderRadius: 4,
-              boxShadow: "0 6px 0 rgba(0,0,0,0.3)", zIndex: 6000, animation: "dialogSlideIn 0.3s ease-out"
+              position: "absolute", top: 16, left: 8, right: 8, padding: "8px 10px 6px",
+              ...rpgFrameStyle("/assets/ui/nine_path_panel.png", 6, 12),
+              boxShadow: "0 5px 0 rgba(0,0,0,0.45)", zIndex: 6000
             }}>
-              <div style={{ position: "absolute", top: 3, right: 3, width: 4, height: 4, borderRight: "2px solid #302820", borderTop: "2px solid #302820", opacity: 0.35, pointerEvents: "none" }} />
-              <div style={{ position: "absolute", bottom: 3, left: 3, width: 4, height: 4, borderLeft: "2px solid #302820", borderBottom: "2px solid #302820", opacity: 0.35, pointerEvents: "none" }} />
-              <div style={{ position: "absolute", bottom: 3, right: 3, width: 4, height: 4, borderRight: "2px solid #302820", borderBottom: "2px solid #302820", opacity: 0.35, pointerEvents: "none" }} />
               <div style={{
-                position: "absolute", top: -10, left: 54, background: "#d84040", border: "2px solid #302820",
-                padding: "2px 8px", fontSize: 12, color: "#fff", borderRadius: 2,
+                position: "absolute", top: -18, left: 44, background: "#2d5a2e", border: "2px solid #f4e8d0",
+                padding: "1px 7px", fontSize: 13, color: "#fff8e0",
               }}>SAAD IBRA</div>
               <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <img src="/favicon.svg" alt="" draggable={false} style={{
-                  width: 30, height: 30, minWidth: 30,
-                  imageRendering: "pixelated", borderRadius: 2, marginTop: 1,
-                }} />
+                <div style={{
+                  width: 32, height: 36, minWidth: 32,
+                  background: "rgba(0,0,0,0.18)", border: "2px solid #4a2810",
+                  display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
+                }}>
+                  <PixelSprite sheet="heroZelda" sx={0} sy={4} sw={16} sh={24} scale={1.5} />
+                </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, lineHeight: 2.4, minHeight: 28, color: "#302820" }}>
+                  <div style={{ fontSize: 16, lineHeight: 2.1, minHeight: 28, color: "#1d1208" }}>
                     This is the village. Each building leads to a different part of my work. Walk up to any door and press{' '}
-                    <span style={{ display: "inline-block", background: "#302820", border: "1px solid #504030", borderBottomWidth: 2, borderBottomColor: "#1a1410", padding: "1px 4px", borderRadius: 2, fontFamily: "'Micro 5', monospace", color: "#fff", boxShadow: "0 1px 0 #1a1410", margin: "0 2px", whiteSpace: "nowrap", animation: "keycapGlow 2s ease-in-out infinite" }}>SPACE</span>
+                    <span style={{ display: "inline-block", background: "#3c2210", border: "1px solid #1c0e06", borderBottomWidth: 2, padding: "1px 5px", fontFamily: "'Micro 5', monospace", fontSize: 13, lineHeight: 1.15, verticalAlign: "middle", color: "#fff", margin: "0 2px", whiteSpace: "nowrap" }}>SPACE</span>
                     {' '}to step inside.
                     <span style={{ animation: "dialogBlink 0.5s step-end infinite" }}>&#x258A;</span>
                   </div>
-                  <div style={{ marginTop: 8, display: "flex", justifyContent: "flex-end" }}>
-                    <button onPointerDown={(e) => { e.preventDefault(); setPhase("free"); }} style={{
-                      fontFamily: "'Micro 5', monospace", fontSize: 12, background: "#408ad8", color: "#fff",
-                      border: "2px solid #302820", padding: "6px 12px", borderRadius: 4, cursor: "pointer",
-                      boxShadow: "0 2px 0 #302820", display: "flex", alignItems: "center",
+                  <div style={{ marginTop: 6, display: "flex", justifyContent: "flex-end" }}>
+                    <button onClick={() => setPhase("free")} onPointerDown={(e) => { e.preventDefault(); setPhase("free"); }} style={{
+                      fontFamily: "'Micro 5', monospace", fontSize: 13, background: "#4a2810", color: "#fff8e0",
+                      border: "2px solid #241004", padding: "4px 10px", cursor: "pointer",
+                      display: "flex", alignItems: "center",
                     }}>
-                      <span style={{ fontSize: 10, color: "#302820", marginRight: 8, background: "rgba(255,255,255,0.4)", padding: "2px 4px", borderRadius: 2 }}>SPACE/A</span>
+                      <span style={{ fontSize: 9, color: "#f4d078", marginRight: 6, background: "#2a1406", padding: "1px 4px" }}>SPACE/A</span>
                       GOT IT
                     </button>
                   </div>

@@ -1,157 +1,156 @@
-import { useState, useEffect, useCallback } from "react";
-import { renderControlText, DIALOG_KEYFRAMES } from "../../utils/renderControls";
+import React, { useState, useEffect, useCallback } from "react";
+import { renderControlText } from "../../utils/renderControls";
+import PixelSprite from "../sprites/PixelSprite";
 
 /**
- * DialogueBox - Reusable retro RPG dialogue overlay.
- *
- * Props:
- *   lines      - string[] of dialogue lines
- *   lineIndex  - current line index
- *   onAdvance  - called when SPACE/A pressed (go to next line)
- *   onDismiss  - called when conversation ends or ESC pressed
- *   speaker    - name badge text (default "SAAD IBRA"), null to hide badge
- *   portrait   - portrait image src (default "/favicon.svg"), null to hide
- *   theme      - color theme string: "home"|"village"|"library"|"lab"|"newsroom"|"music"
- *   lastButtonLabel - label for the dismiss button on the final line (default "GOT IT")
+ * 9-slice handcrafted RPG window border helper using downloaded PNG UI skins.
  */
-
-const THEMES = {
-  home: {
-    bg: "rgba(40,25,15,0.95)",
-    border: "2px solid #f4e8d0",
-    innerShadow: "inset 0 0 0 2px rgba(40,25,15,0.95), inset 0 0 0 4px #6a4a2e",
-    speakerBg: "#5C4033",
-    speakerBorder: "2px solid #f4e8d0",
-    speakerColor: "#f4e8d0",
-    textColor: "#f4e8d0",
-    btnBg: "#8B5A2B",
-    btnColor: "#fff",
-    btnShadow: "0 3px 0 #3E2723",
-    hintBg: "rgba(0,0,0,0.2)",
-    hintColor: "#cdb99c",
-    keycapBg: "#6a4a2e",
-    keycapBorder: "#f4e8d0",
-    keycapText: "#f8d878",
-    keycapShadow: "#3E2723",
-    cornerColor: "#f4e8d0",
-  },
-  village: {
-    bg: "#f8f8f8",
-    border: "2px solid #302820",
-    innerShadow: "0 6px 0 rgba(0,0,0,0.3)",
-    speakerBg: "#d84040",
-    speakerBorder: "2px solid #302820",
-    speakerColor: "#fff",
-    textColor: "#302820",
-    btnBg: "#408ad8",
-    btnColor: "#fff",
-    btnShadow: "0 2px 0 #302820",
-    hintBg: "rgba(255,255,255,0.4)",
-    hintColor: "#302820",
-    keycapBg: "#302820",
-    keycapBorder: "#504030",
-    keycapText: "#fff",
-    keycapShadow: "#1a1410",
-    cornerColor: "#302820",
-  },
-  library: {
-    bg: "rgba(10,10,20,0.94)",
-    border: "2px solid #f4e8d0",
-    innerShadow: "inset 0 0 0 2px rgba(10,10,20,0.94), inset 0 0 0 4px #888",
-    speakerBg: "#1a1a28",
-    speakerBorder: "2px solid #f4e8d0",
-    speakerColor: "#f8d878",
-    textColor: "#f4e8d0",
-    btnBg: "#4a3020",
-    btnColor: "#f4e8d0",
-    btnShadow: "0 3px 0 #201008",
-    hintBg: "rgba(0,0,0,0.2)",
-    hintColor: "#a8a080",
-    keycapBg: "#2a2a40",
-    keycapBorder: "#f4e8d0",
-    keycapText: "#f8d878",
-    keycapShadow: "#0a0a18",
-    cornerColor: "#f4e8d0",
-  },
-  lab: {
-    bg: "rgba(6,10,14,0.97)",
-    border: "2px solid #eef7f2",
-    innerShadow: "inset 0 0 0 4px #162e4c",
-    speakerBg: "#0c1e2e",
-    speakerBorder: "2px solid #eef7f2",
-    speakerColor: "#80c8a0",
-    textColor: "#eef7f2",
-    btnBg: "#1a5a3a",
-    btnColor: "#fff",
-    btnShadow: "0 3px 0 #0a3020",
-    hintBg: "rgba(0,0,0,0.2)",
-    hintColor: "#a8e8a8",
-    keycapBg: "#0c2e1e",
-    keycapBorder: "#80c8a0",
-    keycapText: "#a8e8a8",
-    keycapShadow: "#041810",
-    cornerColor: "#eef7f2",
-  },
-  newsroom: {
-    bg: "#fff",
-    border: "4px solid #000",
-    innerShadow: "none",
-    speakerBg: "#000",
-    speakerBorder: "2px solid #fff",
-    speakerColor: "#fff",
-    textColor: "#000",
-    btnBg: "#000",
-    btnColor: "#fff",
-    btnShadow: "4px 4px 0 #888",
-    hintBg: "#fff",
-    hintColor: "#000",
-    keycapBg: "#000",
-    keycapBorder: "#555",
-    keycapText: "#fff",
-    keycapShadow: "#333",
-    cornerColor: "#000",
-  },
-  music: {
-    bg: "rgba(20,10,10,0.95)",
-    border: "2px solid #DAA520",
-    innerShadow: "inset 0 0 0 2px rgba(20,10,10,0.95), inset 0 0 0 4px #4a2020",
-    speakerBg: "#8B0000",
-    speakerBorder: "2px solid #DAA520",
-    speakerColor: "#DAA520",
-    textColor: "#fff",
-    btnBg: "#8B0000",
-    btnColor: "#fff",
-    btnShadow: "0 3px 0 #4a0000",
-    hintBg: "rgba(0,0,0,0.2)",
-    hintColor: "#DAA520",
-    keycapBg: "#4a1010",
-    keycapBorder: "#DAA520",
-    keycapText: "#DAA520",
-    keycapShadow: "#2a0808",
-    cornerColor: "#DAA520",
-  },
-};
-
-/** Build an inline keycap style from a theme's keycap colors */
-function keycapStyle(t) {
+export function rpgFrameStyle(skinPath = "/assets/ui/dialog_wood.png", slice = 8, borderW = 10) {
   return {
-    display: "inline-block",
-    background: t.keycapBg,
-    border: `1px solid ${t.keycapBorder}`,
-    borderBottomWidth: 2,
-    borderBottomColor: t.keycapShadow,
-    padding: "1px 4px",
-    borderRadius: 2,
-    fontFamily: "'Micro 5', monospace",
-    color: t.keycapText,
-    boxShadow: `0 1px 0 ${t.keycapShadow}`,
-    margin: "0 2px",
-    whiteSpace: "nowrap",
-    animation: "keycapGlow 2s ease-in-out infinite",
+    borderStyle: "solid",
+    borderWidth: borderW,
+    borderImageSource: `url(${skinPath})`,
+    borderImageSlice: `${slice} fill`,
+    borderImageRepeat: "stretch",
+    imageRendering: "pixelated",
+    backgroundColor: "transparent",
   };
 }
 
-function useTypewriter(text, speed = 24) {
+export const THEMES = {
+  home: {
+    skin: "/assets/ui/dialog_wood.png",
+    slice: 8,
+    borderW: 10,
+    badgeBg: "#4a2408",
+    badgeBorder: "2px solid #f4d078",
+    badgeColor: "#ffe49c",
+    textColor: "#fff8e6",
+    btnBg: "#3d1e06",
+    btnColor: "#fff8e6",
+    btnBorder: "2px solid #d4a448",
+    hintBg: "#241002",
+    hintColor: "#f4d078",
+    keyBg: "#2c1404",
+    keyColor: "#f8d878",
+    keyBorder: "#8c5c20",
+  },
+  village: {
+    skin: "/assets/ui/nine_path_panel.png",
+    slice: 6,
+    borderW: 12,
+    badgeBg: "#2d5a2e",
+    badgeBorder: "2px solid #f4e8d0",
+    badgeColor: "#fff8e0",
+    textColor: "#1d1208",
+    btnBg: "#4a2810",
+    btnColor: "#fff8e0",
+    btnBorder: "2px solid #241004",
+    hintBg: "#2a1406",
+    hintColor: "#f4d078",
+    keyBg: "#3c2210",
+    keyColor: "#fff",
+    keyBorder: "#1c0e06",
+  },
+  library: {
+    skin: "/assets/ui/dialog_parchment.png",
+    slice: 6,
+    borderW: 10,
+    badgeBg: "#4a2c1c",
+    badgeBorder: "2px solid #f4e8d0",
+    badgeColor: "#ffe49c",
+    textColor: "#1f1810",
+    btnBg: "#583420",
+    btnColor: "#fff8e6",
+    btnBorder: "2px solid #2a180c",
+    hintBg: "#381c10",
+    hintColor: "#f4d078",
+    keyBg: "#382414",
+    keyColor: "#f4e8d0",
+    keyBorder: "#1c1008",
+  },
+  lab: {
+    skin: "/assets/ui/dialog_teal.png",
+    slice: 8,
+    borderW: 10,
+    badgeBg: "#0d3840",
+    badgeBorder: "2px solid #60ffc0",
+    badgeColor: "#60ffc0",
+    textColor: "#e6fff8",
+    btnBg: "#0a2a30",
+    btnColor: "#60ffc0",
+    btnBorder: "2px solid #60ffc0",
+    hintBg: "#06181c",
+    hintColor: "#b0ffdf",
+    keyBg: "#082028",
+    keyColor: "#60ffc0",
+    keyBorder: "#2a7078",
+  },
+  newsroom: {
+    skin: "/assets/ui/dialog_dark.png",
+    slice: 8,
+    borderW: 10,
+    badgeBg: "#8a2222",
+    badgeBorder: "2px solid #f4e8d0",
+    badgeColor: "#fff8e6",
+    textColor: "#f4f2ec",
+    btnBg: "#2c343e",
+    btnColor: "#f8d878",
+    btnBorder: "2px solid #f4e8d0",
+    hintBg: "#181d24",
+    hintColor: "#d0d8e0",
+    keyBg: "#282e38",
+    keyColor: "#f8d878",
+    keyBorder: "#68707c",
+  },
+  music: {
+    skin: "/assets/ui/dialog_navy.png",
+    slice: 8,
+    borderW: 10,
+    badgeBg: "#1c2c4c",
+    badgeBorder: "2px solid #f4c848",
+    badgeColor: "#f4c848",
+    textColor: "#f0f4ff",
+    btnBg: "#16243c",
+    btnColor: "#f4c848",
+    btnBorder: "2px solid #7894c8",
+    hintBg: "#0c1424",
+    hintColor: "#b8d0f8",
+    keyBg: "#142038",
+    keyColor: "#f4c848",
+    keyBorder: "#486498",
+  },
+};
+
+function keycapStyle(t) {
+  return {
+    display: "inline-block",
+    background: t.keyBg,
+    border: `1px solid ${t.keyBorder}`,
+    borderBottomWidth: 2,
+    padding: "1px 5px",
+    fontFamily: "'Micro 5', monospace",
+    fontSize: 13,
+    lineHeight: 1.15,
+    verticalAlign: "middle",
+    color: t.keyColor,
+    margin: "0 2px",
+    whiteSpace: "nowrap",
+  };
+}
+
+const DIALOG_KEYFRAMES = `
+  @keyframes dialogStepIn {
+    0% { opacity: 0; transform: translateY(-6px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes dialogBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+`;
+
+function useTypewriter(text, speed = 26) {
   const [shown, setShown] = useState("");
   const [done, setDone] = useState(false);
 
@@ -171,10 +170,10 @@ function useTypewriter(text, speed = 24) {
     return () => clearInterval(id);
   }, [text, speed]);
 
-  const skipToEnd = () => {
+  const skipToEnd = useCallback(() => {
     setShown(text);
     setDone(true);
-  };
+  }, [text]);
 
   return { shown, done, skipToEnd };
 }
@@ -202,8 +201,8 @@ export default function DialogueBox({
     }
     if (isLastLine) {
       if (onDismiss) onDismiss();
-    } else {
-      if (onAdvance) onAdvance();
+    } else if (onAdvance) {
+      onAdvance();
     }
   }, [done, isLastLine, onDismiss, onAdvance, skipToEnd]);
 
@@ -220,7 +219,6 @@ export default function DialogueBox({
         if (onDismiss) onDismiss();
       }
     };
-    // Use capture phase to prevent other elements (like player movement) from handling the event
     window.addEventListener("keydown", handleKeyDown, { capture: true });
     return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
   }, [handleAction, onDismiss]);
@@ -228,82 +226,109 @@ export default function DialogueBox({
   return (
     <>
       <style>{DIALOG_KEYFRAMES}</style>
-      <div style={{
-        position: "absolute", top: 16, left: 8, right: 8,
-        padding: "18px 14px 10px",
-        background: t.bg, border: t.border, borderRadius: 2,
-        boxShadow: t.innerShadow,
-        zIndex: 650,
-        animation: "dialogSlideIn 0.3s ease-out",
-      }}>
-        {/* Corner decorations */}
-        <div style={{ position: "absolute", top: 3, right: 3, width: 4, height: 4, borderRight: `2px solid ${t.cornerColor}`, borderTop: `2px solid ${t.cornerColor}`, opacity: 0.35, pointerEvents: "none" }} />
-        <div style={{ position: "absolute", bottom: 3, left: 3, width: 4, height: 4, borderLeft: `2px solid ${t.cornerColor}`, borderBottom: `2px solid ${t.cornerColor}`, opacity: 0.35, pointerEvents: "none" }} />
-        <div style={{ position: "absolute", bottom: 3, right: 3, width: 4, height: 4, borderRight: `2px solid ${t.cornerColor}`, borderBottom: `2px solid ${t.cornerColor}`, opacity: 0.35, pointerEvents: "none" }} />
-
-        {/* Speaker badge */}
+      <div
+        style={{
+          position: "absolute",
+          top: 16,
+          left: 8,
+          right: 8,
+          padding: "8px 10px 6px",
+          ...rpgFrameStyle(t.skin, t.slice, t.borderW),
+          boxShadow: "0 4px 0 rgba(0,0,0,0.45)",
+          zIndex: 650,
+          animation: "dialogStepIn 0.18s steps(3)",
+        }}
+      >
         {speaker && (
-          <div style={{
-            position: "absolute", top: -12, left: portrait ? 54 : 10,
-            background: t.badgeBg || t.speakerBg || "#d84040", border: t.border || t.speakerBorder,
-            padding: "2px 8px", fontSize: 14, color: t.badgeColor || t.speakerColor || "#fff", borderRadius: 2,
-          }}>
+          <div
+            style={{
+              position: "absolute",
+              top: -18,
+              left: portrait ? 44 : 4,
+              background: t.badgeBg,
+              border: t.badgeBorder,
+              padding: "1px 7px",
+              fontSize: 13,
+              color: t.badgeColor,
+              letterSpacing: "0.5px",
+            }}
+          >
             {speaker}
           </div>
         )}
 
-        {/* Content: portrait + text */}
         <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
           {portrait && (
-            <img src={portrait} alt="" draggable={false} style={{
-              width: 30, height: 30, minWidth: 30,
-              imageRendering: "pixelated",
-              borderRadius: 2,
-              marginTop: 1,
-            }} />
+            <div
+              style={{
+                width: 32,
+                height: 36,
+                minWidth: 32,
+                background: "rgba(0,0,0,0.22)",
+                border: "2px solid rgba(0,0,0,0.4)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                overflow: "hidden",
+                marginTop: 2,
+              }}
+            >
+              {portrait === "/favicon.svg" ? (
+                <PixelSprite sheet="heroZelda" sx={0} sy={4} sw={16} sh={24} scale={1.5} />
+              ) : (
+                <img src={portrait} alt="" draggable={false} style={{ width: 28, height: 28, imageRendering: "pixelated" }} />
+              )}
+            </div>
           )}
+
           <div style={{ flex: 1, minWidth: 0 }}>
-            {/* Text with typewriter cursor and styled keycaps */}
-            <div style={{ fontSize: 16, lineHeight: 2.2, minHeight: 32, color: t.textColor }}>
+            <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 30, color: t.textColor }}>
               {renderControlText(shown, kcStyle)}
-              <span style={{
-                opacity: done ? 0 : 1,
-                animation: "dialogBlink 0.5s step-end infinite",
-              }}>&#x258A;</span>
+              <span style={{ opacity: done ? 0 : 1, animation: "dialogBlink 0.5s step-end infinite" }}>&#x258A;</span>
             </div>
 
-            {/* Action buttons */}
-            <div style={{ marginTop: 8, display: "flex", justifyContent: "flex-end", gap: 12 }}>
+            <div style={{ marginTop: 6, display: "flex", justifyContent: "flex-end", gap: 10 }}>
               {!isLastLine && (
                 <button
+                  onClick={() => { if (onDismiss) onDismiss(); }}
                   onPointerDown={(e) => { e.preventDefault(); if (onDismiss) onDismiss(); }}
                   style={{
-                    fontFamily: "'Micro 5', monospace", fontSize: 14,
-                    background: t.btnBg, color: t.btnColor, border: "none",
-                    padding: "8px 14px", borderRadius: 2, cursor: "pointer",
-                    boxShadow: t.btnShadow, display: "flex", alignItems: "center", opacity: 0.8
+                    fontFamily: "'Micro 5', monospace",
+                    fontSize: 13,
+                    background: t.btnBg,
+                    color: t.btnColor,
+                    border: t.btnBorder,
+                    padding: "4px 10px",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    opacity: 0.9,
                   }}
                 >
-                  <span style={{
-                    fontSize: 10, color: t.hintColor, marginRight: 8,
-                    background: t.hintBg, padding: "2px 4px", borderRadius: 2,
-                  }}>ESC/B</span>
+                  <span style={{ fontSize: 9, color: t.hintColor, marginRight: 6, background: t.hintBg, padding: "1px 4px" }}>
+                    ESC/B
+                  </span>
                   SKIP
                 </button>
               )}
               <button
+                onClick={handleAction}
                 onPointerDown={(e) => { e.preventDefault(); handleAction(); }}
                 style={{
-                  fontFamily: "'Micro 5', monospace", fontSize: 14,
-                  background: t.btnBg, color: t.btnColor, border: "none",
-                  padding: "8px 14px", borderRadius: 2, cursor: "pointer",
-                  boxShadow: t.btnShadow, display: "flex", alignItems: "center",
+                  fontFamily: "'Micro 5', monospace",
+                  fontSize: 13,
+                  background: t.btnBg,
+                  color: t.btnColor,
+                  border: t.btnBorder,
+                  padding: "4px 10px",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
                 }}
               >
-                <span style={{
-                  fontSize: 10, color: t.hintColor, marginRight: 8,
-                  background: t.hintBg, padding: "2px 4px", borderRadius: 2,
-                }}>SPACE/A</span>
+                <span style={{ fontSize: 9, color: t.hintColor, marginRight: 6, background: t.hintBg, padding: "1px 4px" }}>
+                  SPACE/A
+                </span>
                 {done && isLastLine ? lastButtonLabel : done ? "NEXT" : "FAST"}
               </button>
             </div>

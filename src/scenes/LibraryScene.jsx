@@ -9,6 +9,10 @@ import ControlBar from "../components/ui/ControlBar";
 import PlayerSprite from "../components/sprites/PlayerSprite";
 import SaadSprite from "../components/sprites/SaadSprite";
 import ExitDoor from "../components/sprites/ExitDoor";
+import PixelSprite from "../components/sprites/PixelSprite";
+import InteriorTilemapCanvas from "../components/ui/InteriorTilemapCanvas";
+import { rpgFrameStyle } from "../components/ui/DialogueBox";
+import { SHEETS } from '../engine/spriteAtlas';
 import { TILE } from '../engine/constants';
 import { usePlayerMovement } from "../hooks/usePlayerMovement";
 import { useTapToMove, TapMarker } from "../hooks/useTapToMove.jsx";
@@ -45,122 +49,49 @@ function canWalk(col, row) {
 // ============================================================
 //  Pixel Shelf - high-quality retro pixel art bookshelf
 // ============================================================
+const SHELF_SPRITE_BY_TYPE = {
+  grass: "libShelf2",
+  fire: "libShelf3",
+  psychic: "libShelf2",
+  poison: "libShelf3",
+  normal: "libShelf2",
+};
+
+const SHELF_TOPPER_BY_TYPE = {
+  grass: "libPlant",
+  fire: "libCandle",
+  psychic: "libCrystal",
+  poison: "libPotion",
+  normal: "libOpenBook",
+};
+
 function PixelShelf({ shelf, isNear, onClick }) {
   const [hovered, setHovered] = useState(false);
   const active = isNear || hovered;
   const colors = TYPE_COLORS[shelf.type];
-  const spines = BOOK_SPINE_PALETTES[shelf.type];
-  
-  // Pack books linearly into the 3 rows
-  const rows = [[], [], []];
-  let curX = [2, 2, 2];
-  
-  shelf.books.slice(0, 18).forEach((b, i) => {
-    const r = Math.floor(i / 6);
-    if (curX[r] >= 13) return; // Full row
-    
-    // Pseudo-randomize based on title
-    const len = b.title.length;
-    const bh = 4 + (len % 3); // 4, 5, or 6 px high
-    const bw = (len % 2 === 0) ? 2 : 1;
-    if (curX[r] + bw > 14) return; // Doesn't fit
-    
-    const by = (r === 0 ? 7 : r === 1 ? 14 : 21) - bh;
-    const color = spines[i % spines.length];
-    
-    rows[r].push(
-      <g key={i}>
-        <rect x={curX[r]} y={by} width={bw} height={bh} fill={color} />
-        {bw > 1 && <rect x={curX[r]} y={by} width="1" height={bh} fill="rgba(255,255,255,0.2)" />}
-        {bw > 1 && <rect x={curX[r]+bw-1} y={by} width="1" height={bh} fill="rgba(0,0,0,0.25)" />}
-        <rect x={curX[r]} y={by} width={bw} height="1" fill="rgba(255,255,255,0.4)" />
-      </g>
-    );
-    curX[r] += bw + ((len % 3 === 0) ? 1 : 0); // Occasional 1px gap
-  });
-
-  const renderDecor = () => {
-    switch (shelf.type) {
-      case "grass": return (
-        <g>
-          <rect x="3" y="-3" width="4" height="3" fill="#a25b44" />
-          <rect x="2" y="-6" width="6" height="3" fill="#5a8a3a" />
-          <rect x="4" y="-8" width="2" height="2" fill="#6a9a4a" />
-          <rect x="7" y="-7" width="2" height="2" fill="#6a9a4a" />
-        </g>
-      );
-      case "fire": return (
-        <g>
-          <rect x="10" y="-3" width="2" height="3" fill="#e8e0c0" />
-          <rect x="10" y="-4" width="1" height="1" fill="#888" />
-          <rect x="11" y="-5" width="1" height="2" fill="#ff4500" />
-          <rect x="11" y="-6" width="1" height="1" fill="#ffda00" />
-        </g>
-      );
-      case "psychic": return (
-        <g>
-          <rect x="5" y="-1" width="6" height="1" fill="#743f39" />
-          <rect x="6" y="-5" width="4" height="4" rx="2" fill="#ba55d3" />
-          <rect x="7" y="-4" width="1" height="1" fill="#fff" opacity="0.6" />
-        </g>
-      );
-      case "poison": return (
-        <g>
-          <rect x="11" y="-3" width="3" height="3" rx="1" fill="#4b0082" />
-          <rect x="12" y="-5" width="1" height="2" fill="#8b3a8b" />
-          <rect x="12" y="-6" width="1" height="1" fill="#a25b44" />
-          <rect x="11" y="-2" width="1" height="1" fill="#fff" opacity="0.4" />
-        </g>
-      );
-      case "normal": default: return (
-        <g>
-          <rect x="6" y="-4" width="4" height="4" fill="#a25b44" />
-          <rect x="7" y="-3" width="2" height="2" fill="#e8e0c0" />
-          <rect x="8" y="-3" width="1" height="1" fill="#2c1b18" />
-        </g>
-      );
-    }
-  };
+  const shelfSprite = SHELF_SPRITE_BY_TYPE[shelf.type] || "libShelf2";
+  const topperSprite = SHELF_TOPPER_BY_TYPE[shelf.type] || "libOpenBook";
+  const topperScale = topperSprite === "libPlant" ? 1.1 : 1.25;
 
   return (
     <div onClick={onClick} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{
       position: "absolute",
       left: shelf.col * TILE,
-      top: shelf.row * TILE - 16,
-      width: TILE, height: TILE + 16,
-      display: "flex", alignItems: "flex-end", justifyContent: "center",
+      top: shelf.row * TILE - 22,
+      width: TILE, height: TILE + 22,
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end",
       cursor: "pointer",
-      filter: active ? `brightness(1.1) drop-shadow(0 0 6px ${colors.primary}88)` : "drop-shadow(0 4px 6px rgba(0,0,0,0.5))",
-      transition: "filter 0.15s",
+      filter: active ? `brightness(1.18) drop-shadow(0 0 6px ${colors.primary})` : "drop-shadow(0 3px 4px rgba(0,0,0,0.55))",
       zIndex: shelf.row * 10,
     }}>
-      <svg width="32" height="56" viewBox="0 -4 16 28" style={{ imageRendering: "pixelated", overflow: "visible" }}>
-        
-        {/* Decor on top */}
-        {renderDecor()}
-
-        {/* Bookshelf Frame */}
-        <rect x="2" y="2" width="12" height="20" fill="#2c1b18" />
-        <path d="M0,0 h16 v24 h-16 Z M2,2 v20 h12 v-20 Z" fill="#743f39" fillRule="evenodd" />
-        
-        {/* Frame Highlights */}
-        <rect x="0" y="0" width="15" height="1" fill="#a25b44" />
-        <rect x="0" y="0" width="1" height="23" fill="#a25b44" />
-        <rect x="2" y="7" width="12" height="1" fill="#a25b44" />
-        <rect x="2" y="14" width="12" height="1" fill="#a25b44" />
-        <rect x="2" y="21" width="12" height="1" fill="#a25b44" />
-        
-        {/* Frame Shadows */}
-        <rect x="15" y="1" width="1" height="23" fill="#502621" />
-        <rect x="1" y="23" width="15" height="1" fill="#502621" />
-        <rect x="2" y="8" width="12" height="1" fill="#502621" />
-        <rect x="2" y="15" width="12" height="1" fill="#502621" />
-        <rect x="2" y="22" width="12" height="1" fill="#502621" />
-
-        {/* Render Books */}
-        {rows.map((row, r) => <g key={r}>{row}</g>)}
-
-      </svg>
+      <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <PixelSprite
+          name={topperSprite}
+          scale={topperScale}
+          style={{ position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", zIndex: 2, pointerEvents: "none" }}
+        />
+        <PixelSprite name={shelfSprite} scale={1} />
+      </div>
     </div>
   );
 }
@@ -223,209 +154,93 @@ function PixelBookCover({ book, typeColors }) {
 // ============================================================
 //  Decorations
 // ============================================================
-function PixelLantern({ col, row }) {
-  return (
-    <div style={{ position: "absolute", left: col*TILE+8, top: row*TILE-4, imageRendering: "pixelated", zIndex: row * 10 }}>
-      <svg width="16" height="32" viewBox="0 0 8 16" style={{ imageRendering: "pixelated", overflow: "visible" }}>
-        <rect x="3" y="10" width="2" height="4" fill="#111" />
-        <rect x="2" y="9" width="4" height="1" fill="#222" />
-        <rect x="3" y="4" width="2" height="5" fill="#f4e8d0" />
-        <rect x="3" y="4" width="1" height="5" fill="#fff" />
-        <rect x="3" y="1" width="2" height="3" fill="#ff4500" />
-        <rect x="4" y="2" width="1" height="2" fill="#ffd700" />
-        <rect x="4" y="3" width="1" height="1" fill="#fff" />
-      </svg>
-      <div style={{ position: "absolute", top: -8, left: "50%", width: 64, height: 64, marginLeft: -32, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,160,0,0.25) 0%, transparent 60%)", pointerEvents: "none", animation: "lanternFlicker 0.2s ease-in-out infinite alternate" }} />
-    </div>
-  );
+const LIB_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src];
+
+function paintLibraryTile(ctx, [inner, floors, br], { r, c, tile, x, y, map }) {
+  if (tile === 0) return;
+  if (tile === 2) {
+    const below = map[r + 1]?.[c];
+    if (below === 1 || below === 3) {
+      const wc = c % 2 === 0 ? 5 : 6;
+      ctx.drawImage(br, wc * 16, 20 * 16, 16, 16, x, y, TILE, TILE);
+    } else {
+      ctx.drawImage(inner, 6 * 16, 0, 16, 16, x, y, TILE, TILE);
+    }
+    return;
+  }
+  const h = (r * 5 + c * 9) % 3;
+  ctx.drawImage(inner, h * 16, 3 * 16, 16, 16, x, y, TILE, TILE);
+
+  if (tile === 3) {
+    const up = map[r - 1]?.[c] === 3;
+    const dn = map[r + 1]?.[c] === 3;
+    const lf = map[r]?.[c - 1] === 3;
+    const rt = map[r]?.[c + 1] === 3;
+    const rc = !lf ? 7 : !rt ? 10 : 8 + (c % 2);
+    const rr = !up ? 9 : !dn ? 12 : 10 + (r % 2);
+    ctx.drawImage(floors, rc * 16, rr * 16, 16, 16, x, y, TILE, TILE);
+  }
 }
 
-function WallBookcase({ col, row, flip }) {
+function PixelLantern({ col, row }) {
   return (
-    <div style={{ position: "absolute", left: col*TILE, top: row*TILE-8, imageRendering: "pixelated", transform: flip ? "scaleX(-1)" : undefined, zIndex: row * 10 }}>
-      <svg width="32" height="40" viewBox="0 0 16 20" style={{ imageRendering: "pixelated", overflow: "visible" }}>
-        <rect x="0" y="20" width="16" height="2" fill="rgba(0,0,0,0.4)" />
-        <path d="M0,20 L0,2 C0,0.8 1,0 2,0 L14,0 C15,0 16,0.8 16,2 L16,20 Z" fill="#3a2210" />
-        <path d="M1,20 L1,2 C1,1.5 1.5,1 2,1 L14,1 C14.5,1 15,1.5 15,2 L15,20 Z" fill="#201008" />
-        <rect x="1" y="6" width="14" height="1" fill="#4a2a18" />
-        <rect x="1" y="13" width="14" height="1" fill="#4a2a18" />
-        
-        <rect x="2" y="3" width="2" height="3" fill="#8b2222" />
-        <rect x="4" y="2" width="1" height="4" fill="#d4af37" />
-        <rect x="6" y="3" width="2" height="3" fill="#225588" />
-        <rect x="9" y="4" width="3" height="2" fill="#228b22" />
-        <rect x="13" y="2" width="1" height="4" fill="#4b0082" />
-        
-        <rect x="2" y="9" width="3" height="4" fill="#a0522d" />
-        <rect x="6" y="10" width="2" height="3" fill="#cd5c5c" />
-        <rect x="8" y="9" width="1" height="4" fill="#d4af37" />
-        <rect x="11" y="11" width="3" height="2" fill="#556b2f" />
-        
-        <rect x="3" y="16" width="1" height="4" fill="#4682b4" />
-        <rect x="4" y="15" width="2" height="5" fill="#8b4513" />
-        <rect x="7" y="17" width="3" height="3" fill="#800000" />
-        <rect x="11" y="15" width="2" height="5" fill="#2f4f4f" />
-        
-        <rect x="2" y="3" width="1" height="3" fill="#fff" opacity="0.2"/>
-        <rect x="2" y="9" width="1" height="4" fill="#fff" opacity="0.2"/>
-        <rect x="4" y="15" width="1" height="5" fill="#fff" opacity="0.2"/>
-      </svg>
+    <div style={{ position: "absolute", left: col * TILE, top: row * TILE - 4, zIndex: row * 10 + 1, pointerEvents: "none" }}>
+      <PixelSprite name="torchWall" scale={1} />
     </div>
   );
 }
 
 function ReadingDesk({ col, row }) {
   return (
-    <div style={{ position: "absolute", left: col*TILE, top: row*TILE+8, imageRendering: "pixelated", zIndex: row * 10 }}>
-      <svg width="32" height="24" viewBox="0 0 16 12" style={{ imageRendering: "pixelated", overflow: "visible" }}>
-        <rect x="0" y="10" width="16" height="3" fill="rgba(0,0,0,0.3)" />
-        <rect x="1" y="6" width="2" height="5" fill="#201008" />
-        <rect x="13" y="6" width="2" height="5" fill="#201008" />
-        <rect x="2" y="6" width="1" height="5" fill="#3a2210" />
-        <rect x="14" y="6" width="1" height="5" fill="#3a2210" />
-        <rect x="0" y="4" width="16" height="3" fill="#4a2a18" />
-        <rect x="0" y="3" width="16" height="1" fill="#6a3a20" />
-        
-        <rect x="12" y="0" width="2" height="2" fill="#2e8b57" />
-        <rect x="13" y="1" width="1" height="1" fill="#3cb371" />
-        <rect x="12" y="2" width="2" height="1" fill="#d4a520" />
-        <rect x="13" y="3" width="1" height="1" fill="#d4a520" />
-        
-        <rect x="3" y="2" width="6" height="2" fill="#f4e8d0" />
-        <rect x="3" y="2" width="3" height="2" fill="#fff" />
-        <rect x="5" y="2" width="1" height="2" fill="#dcdcdc" />
-        <rect x="4" y="3" width="1" height="1" fill="#aaa" />
-        <rect x="7" y="3" width="1" height="1" fill="#aaa" />
-        
-        <rect x="1" y="2" width="1" height="1" fill="#111" />
-        <path d="M1.5,2 L0,-1" stroke="#fff" strokeWidth="0.5" fill="none" />
-      </svg>
+    <div style={{ position: "absolute", left: col * TILE, top: row * TILE - 8, zIndex: row * 10, pointerEvents: "none" }}>
+      <div style={{ position: "relative" }}>
+        <PixelSprite name="libDesk" scale={1} />
+        <PixelSprite name="libOpenBook" scale={1} style={{ position: "absolute", left: 8, top: 8 }} />
+      </div>
     </div>
   );
 }
 
 function PixelGlobe({ col, row }) {
   return (
-    <div style={{ position: "absolute", left: col*TILE+4, top: row*TILE+8, imageRendering: "pixelated", zIndex: row * 10 }}>
-      <svg width="24" height="24" viewBox="0 0 12 12" style={{ imageRendering: "pixelated", overflow: "visible" }}>
-        <ellipse cx="6" cy="12" rx="4" ry="1.5" fill="rgba(0,0,0,0.4)" />
-        <rect x="4" y="10" width="4" height="2" fill="#4a2a18" />
-        <rect x="5" y="8" width="2" height="2" fill="#d4a520" />
-        <path d="M1,5 Q1,9 6,9 Q11,9 11,5" fill="none" stroke="#d4a520" strokeWidth="1" />
-        <rect x="1" y="4" width="1" height="2" fill="#d4a520" />
-        <rect x="10" y="4" width="1" height="2" fill="#d4a520" />
-        <circle cx="6" cy="4" r="3.5" fill="#1e90ff" />
-        <circle cx="6" cy="4" r="3.5" fill="rgba(0,0,0,0.2)" />
-        <circle cx="5.5" cy="3.5" r="3" fill="#4169e1" />
-        <rect x="4" y="2" width="2" height="1" fill="#32cd32" />
-        <rect x="3" y="3" width="3" height="2" fill="#228b22" />
-        <rect x="4" y="5" width="1" height="1" fill="#32cd32" />
-        <rect x="7" y="3" width="1" height="3" fill="#228b22" />
-        <rect x="8" y="2" width="1" height="2" fill="#32cd32" />
-        <rect x="4" y="2" width="1" height="1" fill="#fff" opacity="0.6" />
-      </svg>
+    <div style={{ position: "absolute", left: col * TILE, top: row * TILE, zIndex: row * 10, pointerEvents: "none" }}>
+      <PixelSprite name="libGlobe" scale={2} />
     </div>
   );
 }
 
 function PixelChair({ col, row }) {
   return (
-    <div style={{ position: "absolute", left: col*TILE + 6, top: row*TILE + 2, imageRendering: "pixelated", zIndex: row * 10 }}>
-      <svg width="20" height="28" viewBox="0 0 10 14" style={{ imageRendering: "pixelated", overflow: "visible" }}>
-        <ellipse cx="5" cy="13" rx="3.5" ry="1" fill="rgba(0,0,0,0.3)" />
-        <rect x="1.5" y="9" width="1" height="4" fill="#3a2210" />
-        <rect x="7.5" y="9" width="1" height="4" fill="#3a2210" />
-        <rect x="3" y="9" width="1" height="3" fill="#201008" />
-        <rect x="6" y="9" width="1" height="3" fill="#201008" />
-        <rect x="1" y="6" width="8" height="3" fill="#4a2a18" />
-        <rect x="1" y="6" width="8" height="1" fill="#6a3a20" />
-        <rect x="2" y="7" width="6" height="1.5" fill="#803030" />
-        <rect x="1.5" y="1" width="1" height="5" fill="#3a2210" />
-        <rect x="7.5" y="1" width="1" height="5" fill="#3a2210" />
-        <rect x="2.5" y="1" width="5" height="2" fill="#4a2a18" />
-        <rect x="3" y="1.5" width="4" height="1" fill="#803030" />
-      </svg>
+    <div style={{ position: "absolute", left: col * TILE + 6, top: row * TILE - 6, zIndex: row * 10, pointerEvents: "none" }}>
+      <PixelSprite name="libChair" scale={1.25} />
     </div>
   );
 }
 
 const StaticWorld = memo(() => (
   <>
-    {/* Render tiles */}
-    {MAP.map((row, r) => row.map((tile, c) => {
-      if (tile === 0) return null;
-      
-      let bg = "none";
-      let boxS = "none";
-      
-      if (tile === 2) {
-        // Victorian striped wallpaper
-        bg = "repeating-linear-gradient(90deg, #3a1c22, #3a1c22 4px, #422026 4px, #422026 8px)";
-        // Wooden baseboard and shadow
-        boxS = "inset 0 -3px 0 #201008, inset 0 -4px 0 #3a1a10, inset 0 -8px 8px rgba(0,0,0,0.5)";
-      } else if (tile === 3) {
-        // Subtle dark carpet
-        bg = "#4c2828";
-        boxS = "inset 0 0 0 1px #3a1a1a, inset 2px 2px 4px rgba(0,0,0,0.3)";
-      } else if (tile === 1) {
-        // Hardwood floor planks
-        bg = (r + c) % 2 === 0 ? "#4a3320" : "#422a18";
-        boxS = "inset 0 0 0 1px rgba(0,0,0,0.2)";
-      }
+    <InteriorTilemapCanvas
+      map={MAP}
+      cols={MAP_COLS}
+      rows={MAP_ROWS}
+      sheets={LIB_SHEETS}
+      paintTile={paintLibraryTile}
+    />
 
-      return (
-        <div key={`${r}-${c}`} style={{
-          position: "absolute", left: c * TILE, top: r * TILE,
-          width: TILE + 1, height: TILE + 1, background: bg,
-          boxShadow: boxS,
-        }} />
-      );
-    }))}
-
-    {/* Wall trim on row=1 (wall tiles) */}
-    {MAP[1] && MAP[1].map((t, c) => t === 2 ? (
-      <div key={`wt${c}`} style={{ position: "absolute", left: c*TILE, top: 1*TILE+TILE-4, width: TILE, height: 4, background: "#6b4a2e" }}>
-        <div style={{ height: 2, background: "#8a6a42" }} />
-      </div>
-    ) : null)}
-    {MAP[8] && MAP[8].map((t, c) => t === 2 ? (
-      <div key={`wt2${c}`} style={{ position: "absolute", left: c*TILE, top: 8*TILE+TILE-4, width: TILE, height: 4, background: "#6b4a2e" }}>
-        <div style={{ height: 2, background: "#8a6a42" }} />
-      </div>
-    ) : null)}
-
-    {/* Window on back wall */}
-    <div style={{
-      position: "absolute", left: 5*TILE, top: 1*TILE,
-      width: TILE*2, height: TILE-4,
-      background: "linear-gradient(to bottom, #1a2a4a, #2a3a5a)", border: "2px solid #6b4a2e",
-      boxShadow: "inset 0 0 12px rgba(100,150,255,0.4), 0 0 40px rgba(100,150,255,0.25)",
-      zIndex: 15
-    }}>
-      {/* Sky Elements */}
-      <div style={{ position: "absolute", left: 6, top: 4, width: 2, height: 2, background: "#fff", opacity: 0.8 }} />
-      <div style={{ position: "absolute", right: 8, top: 6, width: 2, height: 2, background: "#fff", opacity: 0.6 }} />
-      <div style={{ position: "absolute", right: 4, top: 14, width: 6, height: 6, borderRadius: "50%", background: "#e8e0c0", boxShadow: "0 0 8px rgba(232,224,192,0.6)" }} />
-      
-      {/* Railing */}
-      <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, background: "#6b4a2e", transform: "translateX(-50%)" }} />
-      <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 2, background: "#6b4a2e", transform: "translateY(-50%)" }} />
+    {/* Moonlit arched window on back wall */}
+    <div style={{ position: "absolute", left: 5 * TILE, top: 2, zIndex: 15, pointerEvents: "none" }}>
+      <PixelSprite name="windowArched" scale={2} />
     </div>
 
-    {/* Moonlight Sunbeam */}
+    {/* Soft moonlight cast onto carpet */}
     <div style={{
-      position: "absolute", top: 2*TILE - 2, left: 5*TILE - 18, width: TILE*2 + 40, height: TILE*6,
-      background: "linear-gradient(to bottom, rgba(100,150,255,0.25), transparent)",
-      clipPath: "polygon(20px 0, calc(100% - 20px) 0, 100% 100%, 0 100%)",
-      mixBlendMode: "screen", pointerEvents: "none", zIndex: 400
-    }}>
-      <div style={{ position: "absolute", left: "30%", top: "40%", width: 2, height: 2, background: "#88ccff", animation: "dustParticle 4s infinite linear", opacity: 0 }} />
-      <div style={{ position: "absolute", left: "60%", top: "60%", width: 2, height: 2, background: "#88ccff", animation: "dustParticle 5s infinite linear 1.5s", opacity: 0 }} />
-      <div style={{ position: "absolute", left: "40%", top: "20%", width: 2, height: 2, background: "#88ccff", animation: "dustParticle 3.5s infinite linear 0.7s", opacity: 0 }} />
-      <div style={{ position: "absolute", left: "70%", top: "30%", width: 2, height: 2, background: "#88ccff", animation: "dustParticle 6s infinite linear 2.5s", opacity: 0 }} />
-    </div>
+      position: "absolute", top: 2 * TILE - 2, left: 5 * TILE - 12, width: TILE * 2 + 24, height: TILE * 5,
+      background: "linear-gradient(to bottom, rgba(130,175,240,0.16), transparent)",
+      clipPath: "polygon(16px 0, calc(100% - 16px) 0, 100% 100%, 0 100%)",
+      pointerEvents: "none", zIndex: 400
+    }} />
 
-    {/* Decorations */}
+    {/* Handcrafted Props */}
     <PixelLantern col={1} row={1} />
     <PixelLantern col={11} row={1} />
     <PixelLantern col={17} row={8} />
@@ -933,18 +748,18 @@ export default function LibraryScene() {
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
               position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)",
-              padding: "4px 8px",
-              background: "rgba(10,10,20,0.85)", border: "2px solid #f4e8d0", borderRadius: 4,
+              padding: "2px 8px",
+              ...rpgFrameStyle("/assets/ui/dialog_parchment.png", 6, 6),
               zIndex: 650, pointerEvents: "auto", cursor: "pointer", display: "flex", gap: 8, alignItems: "center",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.6)"
+              boxShadow: "0 3px 0 rgba(0,0,0,0.55)"
             }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, color: activeShelf ? TYPE_COLORS[activeShelf.type].light : "#f4e8d0" }}>
+              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, color: "#1f1810" }}>
                 {activeShelf ? getShelfIcon(activeShelf.id, 8) : null}
                 <span>{activeShelf ? activeShelf.label.toUpperCase() : "TALK TO SAAD"}</span>
               </div>
               <div style={{
-                fontSize: 10, color: "#ffbaba", background: "rgba(0,0,0,0.4)",
-                padding: "2px 4px", borderRadius: 2
+                fontSize: 10, color: "#f8d878", background: "#382414",
+                padding: "1px 4px"
               }}>SPACE/A</div>
             </div>
           )}
@@ -953,44 +768,43 @@ export default function LibraryScene() {
           {phase !== "free" && (
             <div style={{
               position: "absolute", top: 16, left: 8, right: 8,
-              padding: "18px 14px 10px",
-              background: "rgba(10,10,20,0.94)", border: "2px solid #f4e8d0", borderRadius: 2,
-              boxShadow: "inset 0 0 0 2px rgba(10,10,20,0.94), inset 0 0 0 4px #888",
+              padding: "8px 10px 6px",
+              ...rpgFrameStyle("/assets/ui/dialog_parchment.png", 6, 10),
+              boxShadow: "0 4px 0 rgba(0,0,0,0.55)",
               zIndex: 650,
-              animation: "dialogSlideIn 0.3s ease-out"
             }}>
-              <div style={{ position: "absolute", top: 3, right: 3, width: 4, height: 4, borderRight: "2px solid #f4e8d0", borderTop: "2px solid #f4e8d0", opacity: 0.35, pointerEvents: "none" }} />
-              <div style={{ position: "absolute", bottom: 3, left: 3, width: 4, height: 4, borderLeft: "2px solid #f4e8d0", borderBottom: "2px solid #f4e8d0", opacity: 0.35, pointerEvents: "none" }} />
-              <div style={{ position: "absolute", bottom: 3, right: 3, width: 4, height: 4, borderRight: "2px solid #f4e8d0", borderBottom: "2px solid #f4e8d0", opacity: 0.35, pointerEvents: "none" }} />
-              <div style={{ position: "absolute", top: -12, left: 54, background: "#1a1a28", border: "2px solid #f4e8d0", padding: "2px 8px", fontSize: 14, color: "#f8d878", borderRadius: 2 }}>SAAD IBRA</div>
+              <div style={{ position: "absolute", top: -18, left: 44, background: "#4a2c1c", border: "2px solid #f4e8d0", padding: "1px 7px", fontSize: 13, color: "#ffe49c" }}>SAAD IBRA</div>
               <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <img src="/favicon.svg" alt="" draggable={false} style={{
-                  width: 30, height: 30, minWidth: 30,
-                  imageRendering: "pixelated", borderRadius: 2, marginTop: 1,
-                }} />
+                <div style={{
+                  width: 32, height: 36, minWidth: 32,
+                  background: "rgba(0,0,0,0.18)", border: "2px solid #4a2c1c",
+                  display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
+                }}>
+                  <PixelSprite sheet="heroZelda" sx={0} sy={4} sw={16} sh={24} scale={1.5} />
+                </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 18, lineHeight: 2.2, minHeight: 32, color: "#f4e8d0" }}>
+                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 30, color: "#1f1810" }}>
                     {renderControlText(dialogueText, libKeycapStyle)}
                     <span style={{ opacity: dialogueText.length < currentLine.length ? 1 : 0, animation: "dialogBlink 0.5s step-end infinite" }}>▊</span>
                   </div>
                   {phase === "intro" && dialogueText.length >= currentLine.length && (
-                    <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-                      <button onClick={skipIntro} style={{ fontFamily: "'Micro 5', monospace", fontSize: 14, background: "#e04040", color: "#fff", border: "none", padding: "8px 14px", borderRadius: 2, cursor: "pointer", boxShadow: "0 3px 0 #a02020, inset 0 1px 0 rgba(255,255,255,0.2)", imageRendering: "pixelated", display: "flex", alignItems: "center" }}>
-                        <span style={{ fontSize: 10, color: "#ffbaba", marginRight: 8, background: "rgba(0,0,0,0.2)", padding: "2px 4px", borderRadius: 2 }}>SPACE</span>
+                    <div style={{ display: "flex", gap: 10, marginTop: 6 }}>
+                      <button onClick={skipIntro} style={{ fontFamily: "'Micro 5', monospace", fontSize: 13, background: "#583420", color: "#fff8e6", border: "2px solid #2a180c", padding: "4px 10px", cursor: "pointer", display: "flex", alignItems: "center" }}>
+                        <span style={{ fontSize: 9, color: "#f4d078", marginRight: 6, background: "#381c10", padding: "1px 4px" }}>SPACE</span>
                         GOT IT
                       </button>
                     </div>
                   )}
                   {phase === "touring" && (
-                    <button onClick={endTour} style={{ fontFamily: "'Micro 5', monospace", fontSize: 12, background: "transparent", color: "#888", border: "none", padding: "6px 0 0", cursor: "pointer", textDecoration: "underline", imageRendering: "pixelated", display: "flex", alignItems: "center" }}>
-                      <span style={{ fontSize: 8, color: "#666", marginRight: 4, border: "1px solid #666", padding: "1px 2px", borderRadius: 2 }}>ESC</span>
+                    <button onClick={endTour} style={{ fontFamily: "'Micro 5', monospace", fontSize: 12, background: "transparent", color: "#4a2c1c", border: "none", padding: "4px 0 0", cursor: "pointer", textDecoration: "underline", display: "flex", alignItems: "center" }}>
+                      <span style={{ fontSize: 8, color: "#4a2c1c", marginRight: 4, border: "1px solid #4a2c1c", padding: "1px 2px" }}>ESC</span>
                       skip tour &gt;
                     </button>
                   )}
                 </div>
               </div>
               {phase === "touring" && dialogueText.length >= currentLine.length && (
-                <div style={{ position: "absolute", right: 12, bottom: 8, fontSize: 20, animation: "dialogBlink 0.8s step-end infinite", color: "#f4e8d0" }}>v</div>
+                <div style={{ position: "absolute", right: 12, bottom: 8, fontSize: 18, animation: "dialogBlink 0.8s step-end infinite", color: "#4a2c1c" }}>v</div>
               )}
             </div>
           )}

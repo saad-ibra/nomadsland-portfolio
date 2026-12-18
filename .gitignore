@@ -1,13 +1,16 @@
 node_modules
 .DS_Store
-.env.local
+.env
+.env.*
+!.env.example
 dist
 .vite
 # Temp logs and outputs
 *.log
 *.txt
+!public/robots.txt
 *.png
-!public/*.png
+!public/**/*.png
 !src/**/*.png
 debug*.js
 test*.js

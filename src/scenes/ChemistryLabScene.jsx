@@ -16,6 +16,10 @@ import PlayerSprite from '../components/sprites/PlayerSprite';
 import ControlBar from '../components/ui/ControlBar';
 import ExitDoor from '../components/sprites/ExitDoor';
 import SaadSprite from '../components/sprites/SaadSprite';
+import PixelSprite from '../components/sprites/PixelSprite';
+import InteriorTilemapCanvas from '../components/ui/InteriorTilemapCanvas';
+import { rpgFrameStyle } from '../components/ui/DialogueBox';
+import { SHEETS } from '../engine/spriteAtlas';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -151,37 +155,31 @@ function Chalkboard({ stats, isNear, chalkCol }) {
     <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{
       position: "absolute",
       left, top: TILE - 12,
-      width: boardW, height: 58,
-      background: "#162820",
-      border: `4px solid ${active ? "#8a7060" : "#4a3018"}`,
-      boxShadow: active
-        ? "inset 0 0 6px rgba(0,0,0,0.8), 0 0 18px rgba(120,220,140,0.18), 0 4px 12px rgba(0,0,0,0.5)"
-        : "inset 0 0 8px rgba(0,0,0,0.8), 0 4px 12px rgba(0,0,0,0.4)",
-      transition: "box-shadow 0.4s, border-color 0.4s",
-      display: "flex", flexDirection: "column", justifyContent: "center",
-      padding: "4px 8px", boxSizing: "border-box",
-      fontFamily: "'Micro 5', monospace",
-      color: "#c4e8bc", zIndex: 15, cursor: "pointer",
+      width: boardW, height: 60,
+      display: "flex", alignItems: "center", justifyContent: "center",
+      zIndex: 15, cursor: "pointer",
+      filter: active ? "brightness(1.15) drop-shadow(0 0 8px rgba(96,255,192,0.45))" : "drop-shadow(0 4px 6px rgba(0,0,0,0.55))",
     }}>
-      {/* Chalk header */}
-      <div style={{ fontSize: 8.5, textAlign: "center", borderBottom: "1px dashed rgba(196,232,188,0.2)", paddingBottom: 2, marginBottom: 3, opacity: 0.8 }}>
-        EXPERIMENTS LOG
-      </div>
-      {/* Stats */}
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 8, marginBottom: 3 }}>
-        <span style={{ color: "#60ffc0" }}>PUB {stats.public}</span>
-        <span style={{ color: "#ff8888" }}>PRIV {stats.private}</span>
-      </div>
-      {/* Link line — changes with proximity/hover */}
-      <div style={{
-        fontSize: 8,
-        textAlign: "center",
-        color: active ? "#b0f0b8" : "#608068",
-        transition: "color 0.4s",
-        letterSpacing: "0.2px",
-      }}>
-        {active ? "▲ SPACE/A — open github" : "github / saad-ibra"}
-      </div>
+      <PixelSprite sheet="labStuff" sx={26 * 16} sy={11 * 16} sw={48} sh={32} width={116} height={60} style={{ position: "relative" }}>
+        <div style={{
+          position: "absolute", inset: "6px 8px",
+          background: "rgba(6, 20, 30, 0.78)",
+          border: `1px solid ${active ? "#60ffc0" : "#2b5268"}`,
+          display: "flex", flexDirection: "column", justifyContent: "center",
+          padding: "2px 6px", fontFamily: "'Micro 5', monospace", color: "#c4f0e8",
+        }}>
+          <div style={{ fontSize: 9, textAlign: "center", borderBottom: "1px solid rgba(96,255,192,0.25)", paddingBottom: 1, marginBottom: 2 }}>
+            EXPERIMENTS LOG
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 8.5, marginBottom: 2 }}>
+            <span style={{ color: "#60ffc0" }}>PUB {stats.public}</span>
+            <span style={{ color: "#ff8888" }}>PRIV {stats.private}</span>
+          </div>
+          <div style={{ fontSize: 8, textAlign: "center", color: active ? "#60ffc0" : "#7aa0b0" }}>
+            {active ? "SPACE/A OPEN GITHUB" : "github / saad-ibra"}
+          </div>
+        </div>
+      </PixelSprite>
     </div>
     </ErrorBoundary>
   );
@@ -321,70 +319,36 @@ function RepoTerminal({ station, isNear }) {
   const isPriv  = station.isPrivate;
   const glow    = isPriv ? "#ff5252" : "#00ffcc";
   const zIdx    = station.row * 10;
-  const truncated = station.label.length > 6 ? station.label.slice(0, 5) + "…" : station.label;
+  const truncated = station.label.length > 7 ? station.label.slice(0, 6) + ".." : station.label;
 
   return (
     <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{
       position: "absolute",
-      left: station.col * TILE + 3,
-      top: station.row * TILE,
-      width: TILE - 6, height: TILE + 2,
+      left: station.col * TILE - 1,
+      top: station.row * TILE - 12,
+      width: TILE + 2, height: TILE + 14,
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end",
       zIndex: zIdx, cursor: "pointer",
+      filter: active ? `brightness(1.18) drop-shadow(0 0 6px ${glow})` : "drop-shadow(0 3px 4px rgba(0,0,0,0.55))",
     }}>
-      {/* Proximity/hover ring — subtle, not distracting */}
-      {active && (
-        <div style={{
-          position: "absolute", inset: -3,
-          border: `2px solid ${glow}`,
-          borderRadius: 2,
-          boxShadow: `0 0 8px ${glow}55`,
-          pointerEvents: "none",
-          zIndex: zIdx + 2,
-        }} />
-      )}
-      {/* Terminal body */}
       <div style={{
-        width: "100%", height: "100%",
-        background: "#18242e",
-        border: `2px solid ${active ? glow : "#2a3e50"}`,
-        borderRadius: 2,
-        position: "relative",
-        transition: "border-color 0.25s",
-        overflow: "hidden",
+        fontSize: 7,
+        fontFamily: "'Micro 5', monospace",
+        color: glow,
+        background: "rgba(8, 16, 26, 0.9)",
+        border: `1px solid ${active ? glow : "#2b4258"}`,
+        padding: "0 3px",
+        marginBottom: 1,
+        whiteSpace: "nowrap",
+        letterSpacing: "0.3px",
       }}>
-        {/* Pixel screen */}
-        <div style={{
-          position: "absolute", top: 2, left: 2, right: 2, height: 15,
-          background: isPriv ? "#160808" : "#051512",
-          display: "flex", alignItems: "center", justifyContent: "center",
-        }}>
-          {isPriv ? (
-            <svg width="9" height="9" viewBox="0 0 8 8" fill={glow}>
-              <rect x="1" y="4" width="6" height="4" />
-              <path d="M2 4V2.5a2 2 0 0 1 4 0V4" fill="none" stroke={glow} strokeWidth="1.2" />
-            </svg>
-          ) : (
-            <div style={{
-              fontSize: 6, color: glow, fontFamily: "'Micro 5', monospace",
-              padding: "0 1px", textAlign: "center",
-              overflow: "hidden", whiteSpace: "nowrap",
-            }}>{truncated}</div>
-          )}
-        </div>
-        {/* Status LED */}
-        <div style={{
-          position: "absolute", top: 2, right: 2, width: 3, height: 3,
-          borderRadius: "50%",
-          background: isNear ? glow : "#253545",
-          transition: "background 0.25s, box-shadow 0.25s",
-          boxShadow: isNear ? `0 0 4px ${glow}` : "none",
-        }} />
-        {/* Shelf base */}
-        <div style={{
-          position: "absolute", bottom: 1, left: 4, right: 4, height: 3,
-          background: "#253545", borderRadius: 1,
-        }} />
+        {isPriv ? "PRIV" : truncated.toUpperCase()}
       </div>
+      {isPriv ? (
+        <PixelSprite sheet="labStuff" sx={17 * 16} sy={13 * 16} sw={48} sh={48} width={34} height={34} />
+      ) : (
+        <PixelSprite sheet="labStuff" sx={33 * 16} sy={9 * 16} sw={32} sh={48} width={30} height={42} />
+      )}
     </div>
   );
 }
@@ -679,37 +643,46 @@ export default function ChemistryLabScene() {
             <TapMarker tapTarget={tapTarget} TILE={TILE} />
 
 
-            {/* Tile layer */}
-            {useMemo(() => layout.map.map((row, r) => row.map((tile, c) => {
-              if (tile === 0) return null;
-              let bg, bx = "none";
-              if (tile === 2) {
-                bg = "repeating-linear-gradient(90deg,#0c2038,#0c2038 4px,#162e4c 4px,#162e4c 8px)";
-                bx = "inset 0 -3px 0 #081428, inset 0 -8px 8px rgba(0,0,0,0.5)";
-              } else if (tile === 3) {
-                bg = "#1e2e3e";
-                bx = "inset 0 0 0 1px #162030";
-              } else {
-                bg = (r + c) % 2 === 0 ? "#2e4460" : "#38506e";
-                bx = "inset 0 0 0 1px rgba(0,0,0,0.12)";
-              }
-              return (
-                <div key={`${r}-${c}`} style={{
-                  position: "absolute", left: c * TILE, top: r * TILE,
-                  width: TILE + 1, height: TILE + 1, background: bg, boxShadow: bx,
-                }} />
-              );
-            })), [layout])}
+            {/* Pixel-art tilemap layer */}
+            <InteriorTilemapCanvas
+              map={layout.map}
+              cols={layout.totalCols}
+              rows={layout.totalRows}
+              sheets={useMemo(() => [SHEETS.labFloor.src, SHEETS.labWalls.src], [])}
+              paintTile={useCallback((ctx, [labF, labW], { r, c, tile, x, y, map }) => {
+                if (tile === 0) return;
+                if (tile === 2) {
+                  const below = map[r + 1]?.[c];
+                  if (below === 1 || below === 3) {
+                    const isVaultWall = r > 5;
+                    if (c % 5 === 0) {
+                      ctx.drawImage(labW, 6 * 16, 2 * 16, 16, 16, x, y, TILE, TILE);
+                    } else {
+                      ctx.drawImage(labW, (isVaultWall ? 1 : 2) * 16, (isVaultWall ? 11 : 1) * 16, 16, 16, x, y, TILE, TILE);
+                    }
+                  } else {
+                    ctx.drawImage(labW, 0, 10 * 16, 16, 16, x, y, TILE, TILE);
+                  }
+                  return;
+                }
+                if (tile === 3) {
+                  // Seamless perforated dark metallic grating
+                  ctx.drawImage(labF, 9 * 16, 17 * 16, 16, 16, x, y, TILE, TILE);
+                  return;
+                }
+                // Seamless brushed steel floor panel crop inside (5..7, 16..17) avoiding border/dots
+                const sx = 5 * 16 + 4 + ((r + c) % 2) * 8;
+                ctx.drawImage(labF, sx, 16 * 16 + 4, 16, 16, x, y, TILE, TILE);
+              }, [])}
+            />
 
-            {/* Wall baseboard strip */}
-            {useMemo(() => layout.map[1]?.map((t, c) => t === 2 ? (
-              <div key={`wb${c}`} style={{
-                position: "absolute", left: c*TILE, top: TILE*2-4,
-                width: TILE, height: 4, background: "#0a1828",
-              }}>
-                <div style={{ height:2, background:"#162e4c" }} />
-              </div>
-            ) : null), [layout])}
+            {/* Lab wall chemistry flasks & server accent props */}
+            <div style={{ position: "absolute", left: 2 * TILE, top: TILE + 4, zIndex: 14, pointerEvents: "none" }}>
+              <PixelSprite name="labFlasks" scale={1.5} />
+            </div>
+            <div style={{ position: "absolute", left: (layout.startPos.col - 2) * TILE, top: TILE + 4, zIndex: 14, pointerEvents: "none" }}>
+              <PixelSprite name="labFlasks" scale={1.5} />
+            </div>
 
             {/* Chalkboard */}
             <Chalkboard
@@ -739,7 +712,7 @@ export default function ChemistryLabScene() {
             )}
 
             {/* Exit Door */}
-            <ExitDoor col={layout.startPos.col} row={1} />
+            <ExitDoor col={layout.startPos.col} row={1} variant="lab" />
 
             {/* NPC Saad */}
             <div style={{
@@ -752,7 +725,7 @@ export default function ChemistryLabScene() {
               filter: (Math.abs((layout.startPos.col + 2) - pos.col) <= 1 && Math.abs(3 - pos.row) <= 1 && phase === "free") ? "drop-shadow(0 0 6px rgba(128,200,160,0.5))" : "none",
               transition: "filter 0.2s",
             }}>
-              <SaadSprite direction="left" />
+              <SaadSprite direction="left" variant="lab" />
             </div>
 
             {/* Player — Y-depth sorted */}
@@ -807,19 +780,19 @@ export default function ChemistryLabScene() {
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); triggerAction(); }}
               style={{
               position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)",
-              padding: "4px 10px",
-              background: "rgba(6,10,14,0.97)", border: "2px solid #eef7f2", borderRadius: 2,
+              padding: "2px 8px",
+              ...rpgFrameStyle("/assets/ui/dialog_teal.png", 8, 6),
               zIndex: 500, pointerEvents: "auto", cursor: "pointer",
               display: "flex", gap: 8, alignItems: "center",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.9)", whiteSpace: "nowrap",
+              boxShadow: "0 3px 0 rgba(0,0,0,0.6)", whiteSpace: "nowrap",
             }}>
-              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 10, color: activeStation ? (activeStation.id === "chalkboard" ? "#b0f0b8" : activeStation.isPrivate ? "#ff5252" : "#00ffcc") : "#eef7f2" }}>
+              <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 10, color: activeStation ? (activeStation.id === "chalkboard" ? "#b0f0b8" : activeStation.isPrivate ? "#ff8888" : "#60ffc0") : "#e6fff8" }}>
                 {activeStation ? (activeStation.id === "chalkboard" ? <ScrollText size={7} /> : <Terminal size={7} />) : null}
                 <span>{activeStation ? activeStation.label.slice(0, 22).toUpperCase() : "TALK TO SAAD"}</span>
               </div>
               <div style={{
-                fontSize: 10, color: "#a8e8a8", background: "rgba(0,0,0,0.4)",
-                padding: "2px 4px", borderRadius: 2
+                fontSize: 10, color: "#60ffc0", background: "#06181c",
+                padding: "1px 4px"
               }}>SPACE/A</div>
             </div>
           )}
@@ -828,40 +801,38 @@ export default function ChemistryLabScene() {
           {phase !== "free" && (
             <div style={{
               position: "absolute", top: 16, left: 8, right: 8,
-              padding: "18px 14px 10px",
-              background: "rgba(6,10,14,0.97)", border: "2px solid #eef7f2", borderRadius: 2,
-              boxShadow: "inset 0 0 0 4px #162e4c", zIndex: 500,
-              animation: "dialogSlideIn 0.3s ease-out"
+              padding: "8px 10px 6px",
+              ...rpgFrameStyle("/assets/ui/dialog_teal.png", 8, 10),
+              boxShadow: "0 4px 0 rgba(0,0,0,0.6)", zIndex: 500,
             }}>
-              <div style={{ position: "absolute", top: 3, right: 3, width: 4, height: 4, borderRight: "2px solid #eef7f2", borderTop: "2px solid #eef7f2", opacity: 0.35, pointerEvents: "none" }} />
-              <div style={{ position: "absolute", bottom: 3, left: 3, width: 4, height: 4, borderLeft: "2px solid #eef7f2", borderBottom: "2px solid #eef7f2", opacity: 0.35, pointerEvents: "none" }} />
-              <div style={{ position: "absolute", bottom: 3, right: 3, width: 4, height: 4, borderRight: "2px solid #eef7f2", borderBottom: "2px solid #eef7f2", opacity: 0.35, pointerEvents: "none" }} />
               <div style={{
-                position: "absolute", top: -12, left: 54,
-                background: "#0c1e2e", border: "2px solid #eef7f2",
-                padding: "2px 8px", fontSize: 14, color: "#80c8a0", borderRadius: 2,
+                position: "absolute", top: -18, left: 44,
+                background: "#0d3840", border: "2px solid #60ffc0",
+                padding: "1px 7px", fontSize: 13, color: "#60ffc0",
               }}>SAAD IBRA</div>
               <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <img src="/favicon.svg" alt="" draggable={false} style={{
-                  width: 30, height: 30, minWidth: 30,
-                  imageRendering: "pixelated", borderRadius: 2, marginTop: 1,
-                }} />
+                <div style={{
+                  width: 32, height: 36, minWidth: 32,
+                  background: "rgba(0,0,0,0.25)", border: "2px solid #2a7078",
+                  display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
+                }}>
+                  <PixelSprite sheet="labNpcs" sx={112} sy={16} sw={16} sh={24} scale={1.5} />
+                </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, lineHeight: 2.4, minHeight: 28, color: "#eef7f2" }}>
+                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 28, color: "#e6fff8" }}>
                     {renderControlText(introLine, labKeycapStyle)}
                     <span style={{ animation: "dialogBlink 0.5s step-end infinite" }}>▊</span>
                   </div>
-                  <div style={{ marginTop: 8 }}>
+                  <div style={{ marginTop: 6, display: "flex", justifyContent: "flex-end" }}>
                     <button
                       onClick={() => setPhase("free")}
                       style={{
-                        fontFamily: "'Micro 5', monospace", fontSize: 14,
-                        background: "#1a5a3a", color: "#fff", border: "none",
-                        padding: "8px 14px", borderRadius: 2, cursor: "pointer",
-                        boxShadow: "0 3px 0 #0a3020", display: "flex", alignItems: "center"
+                        fontFamily: "'Micro 5', monospace", fontSize: 13,
+                        background: "#0a2a30", color: "#60ffc0", border: "2px solid #60ffc0",
+                        padding: "4px 10px", cursor: "pointer", display: "flex", alignItems: "center"
                       }}
                     >
-                      <span style={{ fontSize: 10, color: "#a8e8a8", marginRight: 8, background: "rgba(0,0,0,0.2)", padding: "2px 4px", borderRadius: 2 }}>SPACE/A</span>
+                      <span style={{ fontSize: 9, color: "#b0ffdf", marginRight: 6, background: "#06181c", padding: "1px 4px" }}>SPACE/A</span>
                       ENTER LAB
                     </button>
                   </div>
