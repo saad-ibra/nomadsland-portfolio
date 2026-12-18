@@ -43,15 +43,15 @@ const layout = [
   "~~~T....p.....TT~~~~~~~O....p....O~~~~",
   "~~~~TTTTpTTTTT~~~~~~~~~O....p....O~~~~",
   "~~~CCCCCSCCCCCC~~~~~~~~O....p....O~~~~",
-  "~~~C....pp....C~~~~~~~~O....p....O~~~~",
-  "~~~C.f..p.....C~~~~~~~~~OO..p..OO~~~~~",
-  "~~~C..HHHHH...C~~~~~~~~~~~~~p~~~~~~~~~",
+  "~~~C...pppp...C~~~~~~~~O....p....O~~~~",
+  "~~~C.f..p.....C~~~~~~~~~OOOOpOOOO~~~~~",
+  "~~~C....p.....C~~~~~~~~~~~~~p~~~~~~~~~",
   "~~~C..HHHHH...C~~~~~~~~~~~~~p~~~~~~~~~",
   "~~~C..HHHHH...C~~~~~~~~~~~~DDDD~~~~~~~",
+  "~~~C..HHHHH...C~~~~~~~~~~~~DDDD~~~~~~~",
   "~~~C..........C~~~~~~~~~~~~DDDD~~~~~~~",
-  "~~~C..........C~~~~~~~~~~~~DDDD~~~~~~~",
+  "~~~C..........C~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~CCCCCCCCCCCC~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
 ];
@@ -84,7 +84,7 @@ export const SHOPS = [
   { id: "library",    col: 13, row: 16, label: "LIBRARY",    scene: "library" },
   { id: "musicroom",  col: 27, row: 7,  label: "MUSIC ROOM", scene: "musicroom" },
   { id: "lab",        col: 28, row: 18, label: "THE LAB",    scene: "lab" },
-  { id: "nomadshome", col: 8,  row: 27, label: "NOMADSHOME", scene: "nomadshome" },
+  { id: "nomadshome", col: 8,  row: 28, label: "NOMADSHOME", scene: "nomadshome" },
   { id: "dock",       col: 29, row: 28, label: "THE DOCK",   scene: null },
 ];
 
@@ -110,12 +110,12 @@ export const VILLAGE_PROPS = [
   { col: 32, row: 17, sprite: "crystalCyan",   solid: true },
   { col: 26, row: 21, sprite: "boulderBig",    solid: true, w: 64, h: 64 },
   { col: 31, row: 21, sprite: "treeStump",     solid: true },
-  // Nomadshome Plateau
-  { col: 5,  row: 27, sprite: "flowerPotYel",  solid: true },
-  { col: 5,  row: 29, sprite: "treeStump",     solid: true },
+  // Nomadshome Plateau (building occupies cols 6..10, rows 26..28)
+  { col: 5,  row: 28, sprite: "flowerPotYel",  solid: true },
+  { col: 5,  row: 30, sprite: "treeStump",     solid: true },
 ];
 
 export const PROP_TILES = new Set(VILLAGE_PROPS.filter(p => p.solid).map(p => `${p.col},${p.row}`));
 
 // Player spawns just below Nomadshome door
-export const START_POS = { col: 8, row: 28 };
+export const START_POS = { col: 8, row: 29 };

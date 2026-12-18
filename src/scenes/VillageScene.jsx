@@ -476,19 +476,19 @@ export default function VillageScene() {
   // Virtualization — driven by tileWindow state (updates ~every 32px of movement, not every frame)
   const { sc: startCol, ec: endCol, sr: startRow, er: endRow } = tileWindow;
 
-  // Pre-compute minimap tile rects once (MAP never changes)
+  // Pre-compute cartographic parchment-scroll minimap tile rects once (MAP never changes)
   const minimapTiles = useMemo(() => {
     return MAP.map((row, ry) => row.map((t, cx) => {
       let fill;
-      if (t === 0 || t === 6) fill = "#5a9a44";
-      else if (t === 1) fill = "#d0b870";
-      else if (t === 2 || t === 5 || t === 7) fill = "#1a4a22";
-      else if (t === 3) fill = "#6a6a6a";
-      else if (t === 4) fill = "#2060a0";
-      else if (t === 8) fill = "#5a4030";
-      else if (t === 9) fill = "#8a8a8a";
-      else if (t === 10 || t === 11) fill = "#8a5a2a";
-      else fill = "#2060a0";
+      if (t === 0 || t === 6) fill = "rgba(126, 162, 82, 0.88)";
+      else if (t === 1) fill = "rgba(218, 194, 134, 0.92)";
+      else if (t === 2 || t === 5 || t === 7) fill = "rgba(62, 104, 54, 0.9)";
+      else if (t === 3) fill = "rgba(116, 98, 82, 0.88)";
+      else if (t === 4) fill = "rgba(96, 146, 168, 0.72)";
+      else if (t === 8) fill = "rgba(110, 78, 48, 0.92)";
+      else if (t === 9) fill = "rgba(148, 138, 120, 0.9)";
+      else if (t === 10 || t === 11) fill = "rgba(144, 92, 48, 0.95)";
+      else fill = "rgba(96, 146, 168, 0.72)";
       return <rect key={`${ry}-${cx}`} x={cx} y={ry} width={1} height={1} fill={fill} />;
     }));
   }, []); // MAP is static, compute once
@@ -674,7 +674,7 @@ export default function VillageScene() {
         @keyframes keycapGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.4); } }
         @keyframes beaconFlash { 0%,49%{opacity:1;box-shadow:0 0 8px 4px rgba(255,204,0,0.9)} 50%,100%{opacity:0.15;box-shadow:none} }
         @keyframes glowPulse { from { opacity: 0.5; transform: translateX(-50%) scale(1); } to { opacity: 1; transform: translateX(-50%) scale(1.1); } }
-        @keyframes floatBoat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-2px); } }
+        @keyframes floatBoat { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
       `}</style>
 
       <div style={{
@@ -713,25 +713,21 @@ export default function VillageScene() {
               <Building key={shop.id} shop={shop} isNear={nearShop === shop.id} />
             ))}
 
-            {/* Player (GPU transform transition synced to smooth boat glide) */}
-            <div style={{
-              position: "absolute", left: 0, top: 0,
-              transform: `translate3d(${pos.col * TILE}px, ${pos.row * TILE - (isSailing ? 4 : 0)}px, 0)`,
-              transition: isTransitioning ? "none" : `transform ${moveDurSec}s linear`,
-              willChange: "transform",
-              width: TILE, height: TILE,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              zIndex: playerZ,
-              pointerEvents: "none",
-            }}>
+            {/* Player on foot (when sailing, player sits inside Sailboat rocking unit below) */}
+            {!isSailing && (
               <div style={{
-                width: "100%", height: "100%",
+                position: "absolute", left: 0, top: 0,
+                transform: `translate3d(${pos.col * TILE}px, ${pos.row * TILE}px, 0)`,
+                transition: isTransitioning ? "none" : `transform ${moveDurSec}s linear`,
+                willChange: "transform",
+                width: TILE, height: TILE,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                animation: isSailing ? "floatBoat 2.4s ease-in-out infinite" : "none",
+                zIndex: playerZ,
+                pointerEvents: "none",
               }}>
-                <PlayerSprite direction={facing} stepping={isSailing ? false : stepping} costume="casual" />
+                <PlayerSprite direction={facing} stepping={stepping} costume="casual" />
               </div>
-            </div>
+            )}
             
             {/* Pixel-art V-wake ripples */}
             {wakes.map((w, i) => {
@@ -753,14 +749,14 @@ export default function VillageScene() {
               );
             })}
 
-            {/* ── HANDCRAFTED SAILBOAT (smooth GPU glide + gentle sine wave bobbing) ── */}
+            {/* ── HANDCRAFTED SAILBOAT (boat + seated player rock together as one wave-synced unit) ── */}
             <div style={{
               position: "absolute", left: 0, top: 0,
               transform: `translate3d(${(isSailing ? pos.col - 0.25 : boatPos.col) * TILE}px, ${(isSailing ? pos.row - 0.22 : boatPos.row - 0.15) * TILE}px, 0)`,
               transition: isTransitioning ? "none" : `transform ${moveDurSec}s linear`,
               willChange: "transform",
               width: 48, height: 48,
-              zIndex: boatHullZ,
+              zIndex: isSailing ? Math.max(boatHullZ, playerZ) : boatHullZ,
               pointerEvents: "auto", cursor: "pointer",
             }} onClick={(e) => { 
               e.stopPropagation();
@@ -783,9 +779,11 @@ export default function VillageScene() {
               }
             }}>
               <div style={{
+                position: "relative",
                 width: 48, height: 48,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                animation: "floatBoat 2.4s ease-in-out infinite",
+                transformOrigin: "center bottom",
+                animation: "floatBoat 2.2s ease-in-out infinite",
               }}>
                 <PixelSprite
                   sheet="vehicles"
@@ -796,23 +794,49 @@ export default function VillageScene() {
                   scale={3}
                   flipX={boatSprite.flipX}
                 />
+                {isSailing && (
+                  <div style={{
+                    position: "absolute",
+                    left: 8,
+                    top: -2,
+                    width: TILE,
+                    height: TILE,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    zIndex: 2,
+                    pointerEvents: "none",
+                  }}>
+                    <PlayerSprite direction={facing} stepping={false} costume="casual" disableIdle />
+                  </div>
+                )}
               </div>
             </div>
 
           </div>
 
-          {/* ── MINIMAP ── */}
+          {/* ── PAPER SCROLL MINIMAP ── */}
           {phase === "free" && (
             <div style={{
               position: "absolute", top: 6, right: 6, zIndex: 5000,
-              background: "#1c1208", border: "2px solid #d4b068",
-              boxShadow: "inset 0 0 0 2px #4a2e14, 3px 3px 0 rgba(0,0,0,0.65)",
-              padding: 3, pointerEvents: "auto",
+              width: 92, height: 92,
+              backgroundImage: "url(/assets/ui/minimap_scroll.png)",
+              backgroundSize: "100% 100%",
+              imageRendering: "pixelated",
+              filter: "drop-shadow(2px 3px 0 rgba(0,0,0,0.45))",
+              pointerEvents: "auto",
             }}>
               <svg
                 width={MAP_COLS * 2} height={MAP_ROWS * 2}
                 viewBox={`0 0 ${MAP_COLS} ${MAP_ROWS}`}
-                style={{ display: "block", imageRendering: "pixelated" }}
+                style={{
+                  position: "absolute",
+                  left: 8,
+                  top: 12,
+                  display: "block",
+                  imageRendering: "pixelated",
+                  outline: "1px solid rgba(72, 48, 28, 0.45)",
+                }}
               >
                 {/* Map tiles — pre-computed once, never changes */}
                 {minimapTiles}

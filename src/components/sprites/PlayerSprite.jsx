@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { playWhistle } from "../../engine/sfx";
 import PixelSprite from "./PixelSprite";
 
@@ -17,14 +17,54 @@ const COSTUME_SHEET = {
   labcoat: "heroLab",
 };
 
+// Original ~13.5s bored idle loop (500ms/frame) triggered after 3s standing still:
+// settle -> glance left -> recenter -> look around -> tap foot 3x -> whistle rising ♪ -> repeat.
+const IDLE_SEQ = [
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: -1, foot: false, wh: -1 },
+  { eye: -1, foot: false, wh: -1 },
+  { eye: -1, foot: false, wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 2,  foot: false, wh: -1 },
+  { eye: 2,  foot: false, wh: -1 },
+  { eye: 2,  foot: false, wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 0,  foot: true,  wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 0,  foot: true,  wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 0,  foot: true,  wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 0,  foot: false, wh: 0 },
+  { eye: 0,  foot: false, wh: 1 },
+  { eye: 0,  foot: false, wh: 2 },
+  { eye: 0,  foot: false, wh: 3 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+  { eye: 0,  foot: false, wh: -1 },
+];
+
+const IDLE_DELAY_MS = 3000;
+const IDLE_TICK_MS = 500;
+const WHISTLE_RISE = [0, 3, 6, 9];
+const WHISTLE_ALPHA = [0.9, 1, 0.8, 0.35];
+
 /**
- * Handcrafted 16x28 player sprite rendered at integer 2x scale (32x56px) matching
- * SaadSprite proportions 1:1, with visible boots and baked stepped pixel shadow.
+ * Handcrafted 16x28 Zelda-proportioned player sprite at 2x scale (32x56px)
+ * matching SaadSprite 1:1, with the full looped bored/tap/whistle idle sequence.
  */
-export default function PlayerSprite({ direction = "down", stepping = false, costume = "casual" }) {
-  const [whistling, setWhistling] = useState(false);
-  const [whistleBlink, setWhistleBlink] = useState(false);
+export default function PlayerSprite({ direction = "down", stepping = false, costume = "casual", disableIdle = false }) {
   const [stepFrame, setStepFrame] = useState(0);
+  const [isIdle, setIsIdle] = useState(false);
+  const [idleFrame, setIdleFrame] = useState(0);
+  const idleTimerRef = useRef(null);
+  const idleTickRef = useRef(null);
+  const prevWhistleRef = useRef(-1);
 
   useEffect(() => {
     if (stepping) {
@@ -33,32 +73,53 @@ export default function PlayerSprite({ direction = "down", stepping = false, cos
   }, [stepping]);
 
   useEffect(() => {
-    if (stepping) {
-      setWhistling(false);
-      setWhistleBlink(false);
+    if (stepping || disableIdle) {
+      setIsIdle(false);
+      setIdleFrame(0);
+      if (idleTimerRef.current) { clearTimeout(idleTimerRef.current); idleTimerRef.current = null; }
+      if (idleTickRef.current) { clearInterval(idleTickRef.current); idleTickRef.current = null; }
       return;
     }
-    const timer = setTimeout(() => {
-      setWhistling(true);
-      playWhistle();
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [stepping, direction]);
+    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = setTimeout(() => {
+      setIsIdle(true);
+      setIdleFrame(0);
+    }, IDLE_DELAY_MS);
+    return () => { if (idleTimerRef.current) clearTimeout(idleTimerRef.current); };
+  }, [stepping, direction, disableIdle]);
 
   useEffect(() => {
-    if (!whistling) {
-      setWhistleBlink(false);
+    if (!isIdle) {
+      if (idleTickRef.current) { clearInterval(idleTickRef.current); idleTickRef.current = null; }
       return;
     }
-    setWhistleBlink(true);
-    const id = setInterval(() => setWhistleBlink((b) => !b), 420);
-    return () => clearInterval(id);
-  }, [whistling]);
+    idleTickRef.current = setInterval(() => setIdleFrame((f) => f + 1), IDLE_TICK_MS);
+    return () => { if (idleTickRef.current) clearInterval(idleTickRef.current); };
+  }, [isIdle]);
+
+  const seq = isIdle ? IDLE_SEQ[idleFrame % IDLE_SEQ.length] : null;
+  const eyeShift = seq ? seq.eye : 0;
+  const footUp = seq ? seq.foot : false;
+  const whistleP = seq ? seq.wh : -1;
+
+  useEffect(() => {
+    if (whistleP === 0 && prevWhistleRef.current !== 0) {
+      playWhistle();
+    }
+    prevWhistleRef.current = whistleP;
+  }, [whistleP]);
+
+  // Glance left / look around when bored
+  let displayDir = direction;
+  if (!stepping && eyeShift === -1) {
+    displayDir = direction === "left" ? "down" : "left";
+  } else if (!stepping && eyeShift === 2) {
+    displayDir = direction === "up" ? "right" : (direction === "down" ? "right" : "up");
+  }
 
   const sheet = COSTUME_SHEET[costume] || "heroPlayer";
-  const row = DIR_ROW[direction] ?? 0;
-  // Use serene closed-eye frame (col 6) while whistling softly instead of arms-overhead cheering (col 7)
-  const col = stepping ? (stepFrame === 1 ? 1 : 3) : (whistling && whistleBlink ? 6 : 0);
+  const row = DIR_ROW[displayDir] ?? 0;
+  const col = stepping ? (stepFrame === 1 ? 1 : 3) : (whistleP >= 0 ? 6 : (footUp ? 1 : 0));
 
   return (
     <div
@@ -73,29 +134,33 @@ export default function PlayerSprite({ direction = "down", stepping = false, cos
         overflow: "visible",
       }}
     >
-      <PixelSprite
-        sheet={sheet}
-        sx={col * 16}
-        sy={row * 32 + 2}
-        sw={16}
-        sh={28}
-        scale={2}
+      <div
         style={{
           marginBottom: -4,
           position: "relative",
           zIndex: 1,
         }}
-      />
-      {whistling && (
+      >
+        <PixelSprite
+          sheet={sheet}
+          sx={col * 16}
+          sy={row * 32 + 2}
+          sw={16}
+          sh={28}
+          scale={2}
+        />
+      </div>
+      {whistleP >= 0 && (
         <span
           style={{
             position: "absolute",
-            top: -10,
+            top: -8 - WHISTLE_RISE[whistleP],
             right: -5,
-            fontSize: 10,
+            fontSize: 11,
+            fontWeight: "bold",
+            opacity: WHISTLE_ALPHA[whistleP],
             color: costume === "labcoat" ? "#60ffc0" : "#ffd866",
-            textShadow: "1px 1px 0 #000",
-            animation: "bounceNote 0.6s ease-in-out infinite alternate",
+            textShadow: "1px 1px 0 #181818",
             pointerEvents: "none",
             zIndex: 2,
           }}

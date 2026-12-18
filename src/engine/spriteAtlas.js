@@ -50,6 +50,7 @@ export const UI_SKINS = [
   '/assets/ui/dialog_teal.png',
   '/assets/ui/dialog_wood.png',
   '/assets/ui/nine_path_panel.png',
+  '/assets/ui/minimap_scroll.png',
 ];
 
 /** Helper to convert 16px tile grid coords into pixel rect */
