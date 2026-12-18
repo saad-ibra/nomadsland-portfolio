@@ -4,148 +4,63 @@ import { loadImages, getCachedImagesSync } from "../../engine/assetLoader";
 import { SHEETS } from "../../engine/spriteAtlas";
 import PixelSprite from "../sprites/PixelSprite";
 
-const BUILDING_SHEETS = [
-  SHEETS.overworldZelda.src,
-  SHEETS.buildingsRpg.src,
-  SHEETS.indoorsRpg.src,
-  SHEETS.crystalsProps.src,
-  SHEETS.brigadaIcons.src,
-];
+const HOME_SHEETS = [SHEETS.overworldZelda.src, SHEETS.indoorsRpg.src];
 
-const buildingCanvasCache = new Map();
+const EXT_BUILDING_SHEETS = {
+  library: "extLibrary",
+  newsroom: "extNewsroom",
+  musicroom: "extMusicroom",
+  lab: "extLab",
+};
 
-function paintBuildingSprite(id, [ow, br, ir, cp, bi]) {
+let homeCanvasCache = null;
+
+function paintHomeSprite([ow, ir]) {
   const off = document.createElement("canvas");
   off.width = 80;
   off.height = 80;
   const ctx = off.getContext("2d");
   ctx.imageSmoothingEnabled = false;
-
-  if (id === "nomadshome") {
-    draw16(ctx, ow, 6, 0, 0, 0, 5, 5);
-    ctx.drawImage(ir, 16 * 16, 2 * 16, 32, 32, 2, 62, 16, 16);
-    ctx.drawImage(ir, 18 * 16, 2 * 16, 32, 32, 62, 62, 16, 16);
-  } else if (id === "library") {
-    for (let xi = 0; xi < 5; xi++) {
-      const col = xi % 2 === 0 ? 0 : 6;
-      draw16(ctx, br, col, 14, xi, 2);
-      draw16(ctx, br, col, 16, xi, 3);
-      draw16(ctx, br, col, 17, xi, 4);
-    }
-    draw16(ctx, br, 0, 10, 0.5, 2.5, 4, 1);
-    draw16(ctx, br, 16, 2, 1.5, 3, 2, 2);
-    ctx.drawImage(ir, 2 * 16, 20 * 16, 32, 32, 4, 52, 16, 16);
-    ctx.drawImage(ir, 2 * 16, 20 * 16, 32, 32, 60, 52, 16, 16);
-    draw16(ctx, ow, 24, 13, 0, 0, 5, 3);
-    ctx.drawImage(ow, 13 * 16, 0, 16, 16, 56, 2, 16, 16);
-    ctx.drawImage(bi, 8 * 16, 7 * 16, 16, 16, 58, 64, 14, 14);
-  } else if (id === "newsroom") {
-    for (let xi = 0; xi < 5; xi++) {
-      const col = xi % 2 === 0 ? 14 : 15;
-      draw16(ctx, br, col, 14, xi, 2);
-      draw16(ctx, br, col, 16, xi, 3);
-      draw16(ctx, br, col, 17, xi, 4);
-    }
-    draw16(ctx, br, 16, 2, 1.5, 3, 2, 2);
-    ctx.drawImage(ir, 2 * 16, 20 * 16, 32, 32, 4, 52, 16, 16);
-    ctx.drawImage(ir, 2 * 16, 20 * 16, 32, 32, 60, 52, 16, 16);
-    draw16(ctx, ow, 24, 13, 0, 0, 5, 3);
-    ctx.drawImage(ir, 10 * 16, 2 * 16, 32, 32, 6, 65, 14, 14);
-    ctx.drawImage(bi, 9 * 16, 6 * 16, 16, 16, 60, 65, 14, 14);
-  } else if (id === "musicroom") {
-    for (let xi = 0; xi < 5; xi++) {
-      const col = xi % 2 === 0 ? 5 : 6;
-      draw16(ctx, br, col, 20, xi, 2);
-      draw16(ctx, br, col, 21, xi, 3);
-      draw16(ctx, br, col, 23, xi, 4);
-    }
-    draw16(ctx, br, 16, 2, 1.5, 3, 2, 2);
-    ctx.drawImage(ir, 0, 20 * 16, 32, 32, 4, 52, 16, 16);
-    ctx.drawImage(ir, 0, 20 * 16, 32, 32, 60, 52, 16, 16);
-    draw16(ctx, ow, 15, 22, 0, 0, 5, 3);
-    ctx.drawImage(ir, 8 * 16, 4 * 16, 32, 32, 58, 44, 16, 16);
-    ctx.drawImage(bi, 2 * 16, 11 * 16, 16, 16, 6, 64, 14, 14);
-  } else if (id === "lab") {
-    for (let xi = 0; xi < 5; xi++) {
-      const col = xi % 2 === 0 ? 14 : 15;
-      draw16(ctx, br, col, 20, xi, 2);
-      draw16(ctx, br, col, 21, xi, 3);
-      draw16(ctx, br, col, 23, xi, 4);
-    }
-    draw16(ctx, br, 18, 2, 1.5, 3, 2, 2);
-    draw16(ctx, ow, 22, 0, 0, 0, 1, 3);
-    draw16(ctx, ow, 23, 0, 1, 0, 1, 3);
-    draw16(ctx, ow, 23, 0, 2, 0, 1, 3);
-    draw16(ctx, ow, 23, 0, 3, 0, 1, 3);
-    draw16(ctx, ow, 24, 0, 4, 0, 1, 3);
-    ctx.drawImage(cp, 22 * 16, 18 * 16, 32, 32, 4, 62, 16, 16);
-    ctx.drawImage(cp, 18 * 16, 18 * 16, 32, 32, 60, 62, 16, 16);
-  }
-
+  ctx.drawImage(ow, 6 * 16, 0, 5 * 16, 5 * 16, 0, 0, 80, 80);
+  ctx.drawImage(ir, 16 * 16, 2 * 16, 32, 32, 2, 62, 16, 16);
+  ctx.drawImage(ir, 18 * 16, 2 * 16, 32, 32, 62, 62, 16, 16);
   return off;
 }
 
-function draw16(ctx, img, col, row, dx, dy, cw = 1, rh = 1) {
-  ctx.drawImage(
-    img,
-    col * 16,
-    row * 16,
-    cw * 16,
-    rh * 16,
-    dx * 16,
-    dy * 16,
-    cw * 16,
-    rh * 16
-  );
-}
-
-/**
- * Renders a 5x5-tile (80x80 native -> 160x160 at 2x) handcrafted building sprite
- * composed strictly from authentic 16x16 Zelda/RPG tilesets onto a crisp pixel canvas.
- */
-const BuildingCanvas = memo(function BuildingCanvas({ id }) {
+const HomeCanvas = memo(function HomeCanvas() {
   const canvasRef = useRef(null);
 
   useLayoutEffect(() => {
     let cancelled = false;
     const canvas = canvasRef.current;
     if (!canvas) return;
-
     canvas.width = 80;
     canvas.height = 80;
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
-    const cachedSprite = buildingCanvasCache.get(id);
-    if (cachedSprite) {
+    const draw = (imgs) => {
+      if (!homeCanvasCache) homeCanvasCache = paintHomeSprite(imgs);
       ctx.clearRect(0, 0, 80, 80);
-      ctx.drawImage(cachedSprite, 0, 0);
-      return;
-    }
-
-    const drawFromImgs = (imgs) => {
-      const baked = buildingCanvasCache.get(id) || paintBuildingSprite(id, imgs);
-      buildingCanvasCache.set(id, baked);
-      ctx.clearRect(0, 0, 80, 80);
-      ctx.drawImage(baked, 0, 0);
+      ctx.drawImage(homeCanvasCache, 0, 0);
     };
 
-    const syncImgs = getCachedImagesSync(BUILDING_SHEETS);
-    if (syncImgs) {
-      drawFromImgs(syncImgs);
+    const sync = getCachedImagesSync(HOME_SHEETS);
+    if (sync) {
+      draw(sync);
       return;
     }
 
-    loadImages(BUILDING_SHEETS).then((imgs) => {
-      if (!cancelled) drawFromImgs(imgs);
+    loadImages(HOME_SHEETS).then((imgs) => {
+      if (!cancelled) draw(imgs);
     }).catch((err) => {
-      console.error("Building sprite load error:", err);
+      console.error("Home building sprite load error:", err);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, []);
 
   return (
     <canvas
@@ -160,17 +75,14 @@ const BuildingCanvas = memo(function BuildingCanvas({ id }) {
   );
 });
 
-/**
- * Handcrafted Village Building wrapper — 5-tile (160px) wide building anchored at bottom of 5x3 H block.
- */
 export function Building({ shop, isNear }) {
   const [hovered, setHovered] = useState(false);
   if (shop.id === "dock") return null;
 
   const active = isNear || hovered;
   const left = (shop.col - 2) * TILE;
-  // Anchor 160x160 sprite so bottom edge sits at (shop.row + 1) * TILE
   const top = (shop.row + 1) * TILE - 160;
+  const extSheet = EXT_BUILDING_SHEETS[shop.id];
 
   return (
     <div
@@ -187,7 +99,11 @@ export function Building({ shop, isNear }) {
         filter: active ? "drop-shadow(0 0 6px rgba(255, 232, 140, 0.85))" : "drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35))",
       }}
     >
-      <BuildingCanvas id={shop.id} />
+      {extSheet ? (
+        <PixelSprite sheet={extSheet} sx={0} sy={0} sw={160} sh={160} width={160} height={160} />
+      ) : (
+        <HomeCanvas />
+      )}
       {active && (
         <div
           style={{

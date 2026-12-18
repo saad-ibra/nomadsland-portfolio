@@ -50,7 +50,7 @@ export default function VillageScene() {
         
   const [isSailing, setIsSailing] = useState(false);
   const [showComingSoon, setShowComingSoon] = useState(false);
-  const [boatPos, setBoatPos] = useState({ col: 29.5, row: 29 });
+  const [boatPos, setBoatPos] = useState({ col: 28, row: 30 });
   const [boatFrame, setBoatFrame] = useState(0);
   const [wakes, setWakes] = useState([]);
   
@@ -216,11 +216,11 @@ export default function VillageScene() {
     onCancel: () => setNearShop(null)
   });
 
-  // Rescue player if they reload the page while sailing (which leaves them stranded in water with isSailing=false)
+  // Rescue player if they reload the page while stranded on water with isSailing=false
   useEffect(() => {
     const tile = MAP[pos.row]?.[pos.col];
-    if (tile === 4 || tile === 10 || tile === 11) { // Water, Bridge, Dock
-      setPos({ col: 30, row: 27 }); // Place them right outside the dock
+    if (tile === 4) {
+      setPos({ col: 28, row: 26 });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -512,7 +512,25 @@ export default function VillageScene() {
   };
   const boatSprite = getBoatSpriteProps();
 
-  // Memoize viewport-culled static trees & environmental props so movement/boat ticks skip heavy DOM rebuilds
+  // Precompute contiguous horizontal bridge spans so bridge caps stay intact regardless of scroll window
+  const bridgeSpans = useMemo(() => {
+    const spans = [];
+    for (let r = 0; r < MAP_ROWS; r++) {
+      let c = 0;
+      while (c < MAP_COLS) {
+        if (MAP[r][c] === 10) {
+          const startCol = c;
+          while (c < MAP_COLS && MAP[r][c] === 10) c++;
+          spans.push({ r, startCol, count: c - startCol });
+        } else {
+          c++;
+        }
+      }
+    }
+    return spans;
+  }, []);
+
+  // Memoize viewport-culled cohesive pixel-art trees & environmental props
   const staticEnvNodes = useMemo(() => {
     const nodes = [];
     for (let r = startRow; r < endRow; r++) {
@@ -520,80 +538,34 @@ export default function VillageScene() {
         const tile = MAP[r][c];
         const h = hash(r, c);
 
-        if (tile === 2) {
-          const treeVariants = [
-            { sheet: "punyOverworld", sx: 3 * 16, sy: 26 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
-            { sheet: "punyOverworld", sx: 2 * 16, sy: 26 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
-            { sheet: "punyOverworld", sx: 0, sy: 29 * 16, sw: 16, sh: 32, scale: 2, dx: 0, dy: -26 },
-            { sheet: "natureProps",   sx: 80,     sy: 32,      sw: 32, sh: 32, scale: 1.25, dx: -4, dy: -12 },
-          ];
-          const v = treeVariants[h % treeVariants.length];
-          nodes.push(
-            <div key={`tree-${r}-${c}`} style={{
-              position: "absolute", left: c * TILE + v.dx, top: r * TILE + v.dy,
-              zIndex: r * 10 + 2, pointerEvents: "none",
-            }}>
-              <PixelSprite sheet={v.sheet} sx={v.sx} sy={v.sy} sw={v.sw} sh={v.sh} scale={v.scale} flipX={h % 2 === 0} />
-            </div>
-          );
-        } else if (tile === 5) {
-          const isTall = h % 3 === 0;
-          nodes.push(
-            <div key={`pine-${r}-${c}`} style={{
-              position: "absolute", left: c * TILE, top: r * TILE - (isTall ? 40 : 26),
-              zIndex: r * 10 + 2, pointerEvents: "none",
-            }}>
-              <PixelSprite
-                sheet="punyOverworld"
-                sx={(isTall ? 8 : 0) * 16}
-                sy={(isTall ? 7 : 29) * 16}
-                sw={16}
-                sh={isTall ? 48 : 32}
-                scale={2}
-                flipX={h % 2 === 0}
-              />
-            </div>
-          );
-        } else if (tile === 7) {
-          const isCoastalSouth = r >= 23 && (c <= 25 || c >= 32);
-          const distToLab = Math.hypot(r - 17, c - 29);
-          const isAutumn = distToLab <= 6.5;
-
-          if (isCoastalSouth && h % 2 === 0) {
-            nodes.push(
-              <div key={`palm-${r}-${c}`} style={{
-                position: "absolute", left: c * TILE, top: r * TILE - 28,
-                zIndex: r * 10 + 2, pointerEvents: "none",
-              }}>
-                <PixelSprite sheet="punyOverworld" sx={3 * 16} sy={28 * 16} sw={16} sh={32} scale={2} flipX={h % 4 === 0} />
-              </div>
-            );
-          } else if (isAutumn) {
-            const autumnGroves = [
-              { sx: 16 * 16, sy: 0 },
-              { sx: 5 * 16,  sy: 4 * 16 },
-              { sx: 10 * 16, sy: 4 * 16 },
-              { sx: 0,       sy: 14 * 16 },
-            ];
-            const ag = autumnGroves[h % autumnGroves.length];
-            nodes.push(
-              <div key={`oak-${r}-${c}`} style={{
-                position: "absolute", left: c * TILE - 8, top: r * TILE - 18,
-                zIndex: r * 10 + 2, pointerEvents: "none",
-              }}>
-                <PixelSprite sheet="punyAutumn" sx={ag.sx} sy={ag.sy} sw={32} sh={32} scale={1.5} flipX={h % 2 === 0} />
-              </div>
-            );
+        if (tile === 2 || tile === 5 || tile === 7) {
+          let sheet = "treeOak";
+          let w = 56;
+          if (tile === 5) {
+            sheet = h % 5 === 0 ? "treeOak" : "treePine";
+            w = sheet === "treePine" ? 48 : 56;
+          } else if (tile === 7) {
+            sheet = h % 4 === 0 ? "treeOak" : "treeAutumn";
           } else {
-            nodes.push(
-              <div key={`oak-${r}-${c}`} style={{
-                position: "absolute", left: c * TILE, top: r * TILE - 26,
-                zIndex: r * 10 + 2, pointerEvents: "none",
-              }}>
-                <PixelSprite sheet="punyOverworld" sx={3 * 16} sy={26 * 16} sw={16} sh={32} scale={2} flipX={h % 2 === 0} />
-              </div>
-            );
+            sheet = h % 7 === 0 ? "treePine" : "treeOak";
+            w = sheet === "treePine" ? 48 : 56;
           }
+          nodes.push(
+            <div
+              key={`tree-${r}-${c}`}
+              style={{
+                position: "absolute",
+                left: c * TILE + Math.round((TILE - w) / 2),
+                top: r * TILE - 32,
+                width: w,
+                height: 64,
+                zIndex: r * 10 + 2,
+                pointerEvents: "none",
+              }}
+            >
+              <PixelSprite sheet={sheet} sx={0} sy={0} sw={w} sh={64} scale={1} flipX={h % 2 === 0} />
+            </div>
+          );
         }
       }
     }
@@ -624,28 +596,41 @@ export default function VillageScene() {
     return nodes;
   }, [startCol, endCol, startRow, endRow]);
 
-  const bridgeNodes = useMemo(() => {
-    const nodes = [];
-    for (let r = startRow; r < endRow; r++) {
-      for (let c = startCol; c < endCol; c++) {
-        if (MAP[r][c] !== 10) continue;
-        const isLeftEnd = MAP[r]?.[c - 1] !== 10;
-        const isRightEnd = MAP[r]?.[c + 1] !== 10;
-        const bridgeCol = isLeftEnd ? 10 : isRightEnd ? 13 : (11 + (c % 2));
-        nodes.push(
-          <div key={`br-${r}-${c}`} style={{
-            position: "absolute", left: c * TILE, top: r * TILE,
-            width: TILE, height: TILE,
-            zIndex: isSailing ? r * 10 + 9 : r * 10 + 3,
+  const bridgeNodes = bridgeSpans
+    .filter(({ r, startCol: sc, count }) => r >= startRow && r < endRow && sc + count >= startCol && sc < endCol)
+    .map(({ r, startCol: sc, count }) => {
+      const underBridge = isSailing && Math.abs(pos.row - r) <= 1 && pos.col >= sc - 1 && pos.col <= sc + count;
+      return (
+        <div
+          key={`br-${r}-${sc}`}
+          style={{
+            position: "absolute",
+            left: sc * TILE,
+            top: r * TILE - 4,
+            width: count * TILE,
+            height: 40,
+            display: "flex",
+            zIndex: underBridge ? 260 : r * 10 + 3,
             pointerEvents: "none",
-          }}>
-            <PixelSprite sheet="punyOverworld" sx={bridgeCol * 16} sy={32 * 16} sw={16} sh={16} scale={2} />
-          </div>
-        );
-      }
-    }
-    return nodes;
-  }, [startCol, endCol, startRow, endRow, isSailing]);
+          }}
+        >
+          {Array.from({ length: count }, (_, i) => {
+            const sliceX = i === 0 ? 0 : i === count - 1 ? 64 : 32;
+            return (
+              <PixelSprite
+                key={i}
+                sheet="bridgeWood"
+                sx={sliceX}
+                sy={0}
+                sw={32}
+                sh={40}
+                scale={1}
+              />
+            );
+          })}
+        </div>
+      );
+    });
 
   const isNearNpc = Math.abs(9 - pos.col) <= 1 && Math.abs(22 - pos.row) <= 1;
   const saadNpcNode = (9 >= startCol && 9 < endCol && 22 >= startRow && 22 < endRow) ? (
@@ -662,20 +647,11 @@ export default function VillageScene() {
     </div>
   ) : null;
 
-  // Determine if boat is near a bridge or dock — if so, drop it behind land tiles but above dock
+  // Keep player seated clearly inside the boat deck; bridges lift to zIndex=260 above both while passing underneath.
   const bRow = isSailing ? pos.row : boatPos.row;
-  const bCol = isSailing ? pos.col : boatPos.col;
-  let nearStructure = false;
-  for (let dr = -2; dr <= 2 && !nearStructure; dr++) {
-    for (let dc = -2; dc <= 2 && !nearStructure; dc++) {
-      const tr = Math.floor(bRow) + dr;
-      const tc = Math.floor(bCol) + dc;
-      if (MAP[tr]?.[tc] === 10 || MAP[tr]?.[tc] === 11) nearStructure = true;
-    }
-  }
-  const boatSailZ = nearStructure ? -3 : Math.floor(bRow) * 10 + 4;
-  const playerZ   = (isSailing && nearStructure) ? -2 : pos.row * 10 + 5;
-  const boatHullZ = nearStructure ? -1 : Math.floor(bRow) * 10 + 8;
+  const boatHullZ = Math.floor(bRow) * 10 + 4;
+  const playerZ   = pos.row * 10 + 6;
+  const moveDurSec = (MOVE_COOLDOWN / 1000 / speedMultiplier).toFixed(3);
 
   return (
     <div ref={containerRef} style={{
@@ -694,7 +670,7 @@ export default function VillageScene() {
         @keyframes keycapGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.4); } }
         @keyframes beaconFlash { 0%,49%{opacity:1;box-shadow:0 0 8px 4px rgba(255,204,0,0.9)} 50%,100%{opacity:0.15;box-shadow:none} }
         @keyframes glowPulse { from { opacity: 0.5; transform: translateX(-50%) scale(1); } to { opacity: 1; transform: translateX(-50%) scale(1.1); } }
-        @keyframes floatBoat { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
+        @keyframes floatBoat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-2px); } }
       `}</style>
 
       <div style={{
@@ -733,48 +709,54 @@ export default function VillageScene() {
               <Building key={shop.id} shop={shop} isNear={nearShop === shop.id} />
             ))}
 
-            {/* Player */}
+            {/* Player (GPU transform transition synced to smooth boat glide) */}
             <div style={{
-              position: "absolute", left: pos.col * TILE, top: pos.row * TILE, 
-              transition: isTransitioning ? "none" : isSailing ? "left 0.09s linear, top 0.09s linear" : "left 0.14s linear, top 0.14s linear",
+              position: "absolute", left: 0, top: 0,
+              transform: `translate3d(${pos.col * TILE}px, ${pos.row * TILE - (isSailing ? 4 : 0)}px, 0)`,
+              transition: isTransitioning ? "none" : `transform ${moveDurSec}s linear`,
+              willChange: "transform",
               width: TILE, height: TILE,
               display: "flex", alignItems: "center", justifyContent: "center",
               zIndex: playerZ,
-              animation: isSailing ? "floatBoat 4s ease-in-out infinite" : "none",
-              animationDelay: isSailing ? `-${(sailStartTime - mountTime) % 4000}ms` : "0ms",
+              pointerEvents: "none",
             }}>
-              {/* Pixel drop shadow */}
-              <div style={{ position: "absolute", bottom: 2, left: "50%", marginLeft: -7, width: 14, height: 4, background: "rgba(0,0,0,0.25)", zIndex: -1 }} />
-              <PlayerSprite direction={facing} stepping={stepping} costume="casual" />
+              <div style={{
+                width: "100%", height: "100%",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                animation: isSailing ? "floatBoat 2.4s ease-in-out infinite" : "none",
+              }}>
+                <PlayerSprite direction={facing} stepping={isSailing ? false : stepping} costume="casual" />
+              </div>
             </div>
             
-            {/* Wakes */}
+            {/* Pixel-art V-wake ripples */}
             {wakes.map((w, i) => {
               const age = wakes.length - i;
               const tileType = MAP[w.r]?.[w.c];
-              if (tileType !== 4) return null; // Only show on water tiles
-              
+              if (tileType !== 4) return null;
+              const alpha = Math.max(0, 0.72 - (age / 8) * 0.72);
               return (
                 <div key={w.id} style={{
-                  position: "absolute", left: w.c * TILE + 6, top: w.r * TILE + 12,
-                  opacity: Math.max(0, 0.7 - (age / 8) * 0.65),
-                  zIndex: 1, pointerEvents: "none"
+                  position: "absolute", left: w.c * TILE + 6, top: w.r * TILE + 18,
+                  width: 20, height: 8,
+                  opacity: alpha,
+                  zIndex: -2, pointerEvents: "none",
                 }}>
-                  <PixelSprite sheet="extra1Rpg" sx={7 * 16} sy={2 * 16} sw={16} sh={16} scale={1.25} />
+                  <div style={{ position: "absolute", left: 2, top: 2, width: 16, height: 2, background: "#dcf8ff" }} />
+                  <div style={{ position: "absolute", left: 0, top: 4, width: 4, height: 2, background: "#8be0f8" }} />
+                  <div style={{ position: "absolute", left: 16, top: 4, width: 4, height: 2, background: "#8be0f8" }} />
                 </div>
               );
             })}
 
-            {/* ── HANDCRAFTED SAILBOAT (from vehicles.png) ── */}
+            {/* ── HANDCRAFTED SAILBOAT (smooth GPU glide + gentle sine wave bobbing) ── */}
             <div style={{
-              position: "absolute",
-              left: (isSailing ? pos.col - 0.15 : boatPos.col + 0.35) * TILE,
-              top: (isSailing ? pos.row - 0.2 : boatPos.row - 0.1) * TILE,
-              transition: isTransitioning ? "none" : isSailing ? "left 0.09s linear, top 0.09s linear" : "left 0.14s linear, top 0.14s linear",
-              width: 40, height: 40,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              animation: "floatBoat 4s ease-in-out infinite",
-              zIndex: isSailing ? boatSailZ : boatHullZ,
+              position: "absolute", left: 0, top: 0,
+              transform: `translate3d(${(isSailing ? pos.col - 0.25 : boatPos.col) * TILE}px, ${(isSailing ? pos.row - 0.22 : boatPos.row - 0.15) * TILE}px, 0)`,
+              transition: isTransitioning ? "none" : `transform ${moveDurSec}s linear`,
+              willChange: "transform",
+              width: 48, height: 48,
+              zIndex: boatHullZ,
               pointerEvents: "auto", cursor: "pointer",
             }} onClick={(e) => { 
               e.stopPropagation();
@@ -796,15 +778,21 @@ export default function VillageScene() {
                 }
               }
             }}>
-              <PixelSprite
-                sheet="vehicles"
-                sx={boatSprite.sx}
-                sy={boatSprite.sy}
-                sw={16}
-                sh={16}
-                scale={2.5}
-                flipX={boatSprite.flipX}
-              />
+              <div style={{
+                width: 48, height: 48,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                animation: "floatBoat 2.4s ease-in-out infinite",
+              }}>
+                <PixelSprite
+                  sheet="vehicles"
+                  sx={boatSprite.sx}
+                  sy={boatSprite.sy}
+                  sw={16}
+                  sh={16}
+                  scale={3}
+                  flipX={boatSprite.flipX}
+                />
+              </div>
             </div>
 
           </div>
@@ -847,10 +835,10 @@ export default function VillageScene() {
                         const teleport = () => {
                           if (isSailing) {
                             setIsSailing(false);
-                            setBoatPos({ col: 28.5, row: 28 });
+                            setBoatPos({ col: 28, row: 30 });
                           }
                           if (shop.id === "dock") {
-                            setPos({ col: 30, row: 27 });
+                            setPos({ col: 29, row: 29 });
                           } else {
                             setPos({ col: shop.col, row: shop.row + 1 });
                           }
@@ -887,7 +875,7 @@ export default function VillageScene() {
                 {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && activeShop && <><DoorOpen size={8} /><span>ENTER {activeShop.label}</span></>}
                 {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isOnBoat && <span>SAIL BOAT</span>}
                 {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isNearDockWhileSailing && <span>DROP ANCHOR</span>}
-                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isStandingOnDock && !isOnBoat && <span>SUMMON & SAIL</span>}
+                {(! (Math.abs(pos.col - 9) <= 1 && Math.abs(pos.row - 22) <= 1)) && isStandingOnDock && !isOnBoat && <span>BOARD BOAT</span>}
               </div>
               <div style={{ fontSize: 10, color: "#f8d878", background: "#3c2210", padding: "1px 5px" }}>SPACE/A</div>
             </div>

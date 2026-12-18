@@ -9,7 +9,7 @@ import { TILE } from '../engine/constants';
 import PlayerSprite from "../components/sprites/PlayerSprite";
 import SaadSprite from "../components/sprites/SaadSprite";
 import PixelSprite from "../components/sprites/PixelSprite";
-import InteriorTilemapCanvas from "../components/ui/InteriorTilemapCanvas";
+import InteriorTilemapCanvas, { paintZeldaWall } from "../components/ui/InteriorTilemapCanvas";
 import ControlBar from "../components/ui/ControlBar";
 import DialogueBox, { rpgFrameStyle } from "../components/ui/DialogueBox";
 import { usePlayerMovement } from "../hooks/usePlayerMovement";
@@ -290,16 +290,9 @@ function TipLineForm({ onClose }) {
 
 const HOME_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src];
 
-function paintHomeTile(ctx, [inner, floors, br], { r, c, tile, x, y }) {
+function paintHomeTile(ctx, [inner, floors, br], { r, c, tile, x, y, map, cols, rows }) {
   if (tile === 1) {
-    if (r === 0) {
-      // Handcrafted wood-paneled cottage top wall
-      const wc = c % 2 === 0 ? 5 : 6;
-      ctx.drawImage(br, wc * 16, 20 * 16, 16, 16, x, y, TILE, TILE);
-    } else {
-      // Dark timber border beams
-      ctx.drawImage(inner, 6 * 16, 0, 16, 16, x, y, TILE, TILE);
-    }
+    paintZeldaWall(ctx, inner, br, { r, c, map, cols, rows, wallCode: 1 });
     return;
   }
   // Oak floorboards with deterministic plank grain variation
@@ -324,9 +317,15 @@ const StaticWorld = memo(() => (
       paintTile={paintHomeTile}
     />
     <ExitDoor col={7} row={11} />
-    {/* Handcrafted Cottage Window */}
+    {/* Handcrafted Cottage Back-Wall Windows & Framed Painting */}
+    <div style={{ position: "absolute", left: 3 * TILE, top: 4, zIndex: 15, pointerEvents: "none" }}>
+      <PixelSprite name="innWindowNight" scale={1.5} />
+    </div>
     <div style={{ position: "absolute", left: 6 * TILE + 24, top: 0, zIndex: 15, pointerEvents: "none" }}>
       <PixelSprite name="windowWood" scale={1.1} style={{ height: TILE, overflow: "hidden" }} />
+    </div>
+    <div style={{ position: "absolute", left: 10 * TILE + 8, top: 2, zIndex: 15, pointerEvents: "none" }}>
+      <PixelSprite name="innPainting" scale={1.5} />
     </div>
     {/* Sunbeam shaft */}
     <div style={{

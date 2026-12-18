@@ -15,7 +15,7 @@ import ControlBar from '../components/ui/ControlBar';
 import ExitDoor from '../components/sprites/ExitDoor';
 import SaadSprite from '../components/sprites/SaadSprite';
 import PixelSprite from '../components/sprites/PixelSprite';
-import InteriorTilemapCanvas from '../components/ui/InteriorTilemapCanvas';
+import InteriorTilemapCanvas, { paintZeldaWall } from '../components/ui/InteriorTilemapCanvas';
 import { rpgFrameStyle } from '../components/ui/DialogueBox';
 import { SHEETS } from '../engine/spriteAtlas';
 import { BLOG_POSTS } from '../data/posts';
@@ -170,16 +170,10 @@ export default function NewsroomScene() {
   useEffect(() => { layoutRef.current = layout; }, [layout]);
 
   const newsSheets = useMemo(() => [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src], []);
-  const paintNewsTile = useCallback((ctx, [inner, floors, br], { r, c, tile, x, y, map }) => {
+  const paintNewsTile = useCallback((ctx, [inner, floors, br], { r, c, tile, x, y, map, cols, rows }) => {
     if (tile === 0) return;
     if (tile === 2) {
-      const below = map[r + 1]?.[c];
-      if (below === 1 || below === 3) {
-        const wc = c % 2 === 0 ? 5 : 6;
-        ctx.drawImage(br, wc * 16, 20 * 16, 16, 16, x, y, TILE, TILE);
-      } else {
-        ctx.drawImage(inner, 6 * 16, 0, 16, 16, x, y, TILE, TILE);
-      }
+      paintZeldaWall(ctx, inner, br, { r, c, map, cols, rows, wallCode: 2 });
       return;
     }
     if (tile === 4) {
@@ -497,9 +491,21 @@ export default function NewsroomScene() {
               paintTile={paintNewsTile}
             />
 
-            {/* Vintage wall lamp */}
-            <div style={{ position: "absolute", left: 11 * TILE, top: TILE - 8, zIndex: 16, pointerEvents: "none" }}>
-              <PixelSprite name="newsLamp" scale={0.9} />
+            {/* Journalist Workstations, Filing Cabinets, Press Sofa, Framed Clippings & Vintage Lamp */}
+            <div style={{ position: "absolute", left: 6.1 * TILE, top: 4, zIndex: 15, pointerEvents: "none" }}>
+              <PixelSprite name="innPainting" scale={1.2} />
+            </div>
+            <div style={{ position: "absolute", left: 2.2 * TILE, top: TILE + 16, zIndex: 18, pointerEvents: "none" }}>
+              <PixelSprite name="newsPapersDesk" scale={1.75} />
+            </div>
+            <div style={{ position: "absolute", left: 11.2 * TILE, top: TILE - 6, zIndex: 16, pointerEvents: "none" }}>
+              <PixelSprite name="newsLamp" scale={0.85} />
+            </div>
+            <div style={{ position: "absolute", left: 11.7 * TILE, top: 3 * TILE, zIndex: 32, pointerEvents: "none" }}>
+              <PixelSprite name="newsFileCab" scale={1.4} />
+            </div>
+            <div style={{ position: "absolute", left: 11.2 * TILE, top: 5 * TILE, zIndex: 52, pointerEvents: "none" }}>
+              <PixelSprite name="newsSofa" scale={1.35} />
             </div>
 
             {/* Printing Press */}

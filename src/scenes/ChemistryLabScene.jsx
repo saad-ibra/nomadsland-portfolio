@@ -671,22 +671,27 @@ export default function ChemistryLabScene() {
                   return;
                 }
                 if (tile === 3) {
-                  // Seamless perforated dark metallic grating
-                  ctx.drawImage(labF, 9 * 16, 17 * 16, 16, 16, x, y, TILE, TILE);
+                  // Seamless perforated dark metallic grating (trimmed to exclude border dots)
+                  ctx.drawImage(labF, 9 * 16 + 2, 17 * 16 + 2, 12, 12, x, y, TILE, TILE);
                   return;
                 }
-                // Seamless brushed steel floor panel crop inside (5..7, 16..17) avoiding border/dots
-                const sx = 5 * 16 + 4 + ((r + c) % 2) * 8;
-                ctx.drawImage(labF, sx, 16 * 16 + 4, 16, 16, x, y, TILE, TILE);
+                // Seamless brushed steel floor panel crop inside (6, 17) avoiding grid seams
+                ctx.drawImage(labF, 6 * 16 + 2, 16 * 16 + 6, 12, 12, x, y, TILE, TILE);
               }, [])}
             />
 
-            {/* Lab wall chemistry flasks & server accent props */}
-            <div style={{ position: "absolute", left: 2 * TILE, top: TILE + 4, zIndex: 14, pointerEvents: "none" }}>
-              <PixelSprite name="labFlasks" scale={1.5} />
+            {/* Lab Bio-Pods, Monitoring Consoles, & Chemistry Flask Workbench along back wall */}
+            <div style={{ position: "absolute", left: 1 * TILE + 8, top: 10, zIndex: 14, pointerEvents: "none" }}>
+              <PixelSprite name="labBioPod" scale={1.15} />
             </div>
-            <div style={{ position: "absolute", left: (layout.startPos.col - 2) * TILE, top: TILE + 4, zIndex: 14, pointerEvents: "none" }}>
-              <PixelSprite name="labFlasks" scale={1.5} />
+            <div style={{ position: "absolute", left: (layout.startPos.col - 3) * TILE, top: TILE - 4, zIndex: 14, pointerEvents: "none" }}>
+              <PixelSprite name="labConsole" width={88} height={36} />
+            </div>
+            <div style={{ position: "absolute", left: (layout.startPos.col + 2) * TILE - 8, top: TILE + 14, width: 64, height: 32, zIndex: 14, pointerEvents: "none" }}>
+              <PixelSprite name="labBench" width={64} height={32} />
+              <div style={{ position: "absolute", left: 8, top: -4 }}>
+                <PixelSprite name="labFlasks" scale={1.1} />
+              </div>
             </div>
 
             {/* Chalkboard */}

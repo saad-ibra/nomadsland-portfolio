@@ -41,7 +41,7 @@ export const SHELF_LAYOUT = [
 ];
 
 export const SHELF_TILES = new Set(SHELF_LAYOUT.map((s) => `${s.col},${s.row}`));
-export const DECOR_TILES = new Set(["10,3", "5,7", "3,8"]); // ReadingDesk, Globe, Chair
+export const DECOR_TILES = new Set(["10,3", "5,7", "3,8", "10,11", "10,12", "13,11"]); // Reading desks, chairs & globes
 
 // Tour timing
 export const TOUR_MOVE_MS = 220;

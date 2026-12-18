@@ -10,7 +10,7 @@ import PlayerSprite from "../components/sprites/PlayerSprite";
 import SaadSprite from "../components/sprites/SaadSprite";
 import ExitDoor from "../components/sprites/ExitDoor";
 import PixelSprite from "../components/sprites/PixelSprite";
-import InteriorTilemapCanvas from "../components/ui/InteriorTilemapCanvas";
+import InteriorTilemapCanvas, { paintZeldaWall } from "../components/ui/InteriorTilemapCanvas";
 import { rpgFrameStyle } from "../components/ui/DialogueBox";
 import { SHEETS } from '../engine/spriteAtlas';
 import { getPrefetchedGoodreads } from '../engine/assetLoader';
@@ -157,16 +157,10 @@ function PixelBookCover({ book, typeColors }) {
 // ============================================================
 const LIB_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src];
 
-function paintLibraryTile(ctx, [inner, floors, br], { r, c, tile, x, y, map }) {
+function paintLibraryTile(ctx, [inner, floors, br], { r, c, tile, x, y, map, cols, rows }) {
   if (tile === 0) return;
   if (tile === 2) {
-    const below = map[r + 1]?.[c];
-    if (below === 1 || below === 3) {
-      const wc = c % 2 === 0 ? 5 : 6;
-      ctx.drawImage(br, wc * 16, 20 * 16, 16, 16, x, y, TILE, TILE);
-    } else {
-      ctx.drawImage(inner, 6 * 16, 0, 16, 16, x, y, TILE, TILE);
-    }
+    paintZeldaWall(ctx, inner, br, { r, c, map, cols, rows, wallCode: 2 });
     return;
   }
   const h = (r * 5 + c * 9) % 3;
@@ -241,13 +235,38 @@ const StaticWorld = memo(() => (
       pointerEvents: "none", zIndex: 400
     }} />
 
-    {/* Handcrafted Props */}
+    {/* Handcrafted Props & Book-Lined Wall Alcoves */}
     <PixelLantern col={1} row={1} />
     <PixelLantern col={11} row={1} />
     <PixelLantern col={17} row={8} />
+    {/* Decorative wall bookcases along upper wall (row 1) and alcove wall (row 8) */}
+    <div style={{ position: "absolute", left: 2.5 * TILE, top: 8, zIndex: 14, pointerEvents: "none" }}>
+      <PixelSprite name="libShelf1" scale={1} />
+    </div>
+    <div style={{ position: "absolute", left: 8.5 * TILE, top: 8, zIndex: 14, pointerEvents: "none" }}>
+      <PixelSprite name="libShelf1" scale={1} />
+    </div>
+    <div style={{ position: "absolute", left: 13 * TILE, top: 8 * TILE - 8, zIndex: 82, pointerEvents: "none" }}>
+      <PixelSprite name="libShelf1" scale={1} />
+    </div>
+    <div style={{ position: "absolute", left: 15 * TILE, top: 7 * TILE + 6, zIndex: 82, pointerEvents: "none" }}>
+      <PixelSprite name="innFireplace" scale={1.15} />
+    </div>
+    <div style={{ position: "absolute", left: 1 * TILE, top: 2 * TILE, zIndex: 20, pointerEvents: "none" }}>
+      <PixelSprite name="libPlant" scale={1.15} />
+    </div>
+    <div style={{ position: "absolute", left: 18 * TILE, top: 8 * TILE + 4, zIndex: 90, pointerEvents: "none" }}>
+      <PixelSprite name="libPlant" scale={1.15} />
+    </div>
     <ReadingDesk col={10} row={3} />
     <PixelGlobe col={5} row={7} />
     <PixelChair col={3} row={8} />
+    {/* Foyer Study Table, Globe & Warm Reading Lamps so entry hall clearly reads as a Library */}
+    <ReadingDesk col={10} row={11} />
+    <PixelChair col={10} row={12} />
+    <PixelGlobe col={13} row={11} />
+    <PixelLantern col={10} row={8} />
+    <PixelLantern col={18} row={13} />
   </>
 ));
 

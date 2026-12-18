@@ -8,6 +8,7 @@ const TERRAIN_SHEETS = [
   SHEETS.punyOverworld.src,
   SHEETS.overworldZelda.src,
   SHEETS.natureProps.src,
+  SHEETS.dockPier.src,
 ];
 
 let terrainCache = null;
@@ -26,14 +27,32 @@ function isLand(r, c) {
   return t !== 4 && t !== 10 && t !== 11;
 }
 
+function isSolidShoreNeighbor(r, c) {
+  const t = tileAt(r, c);
+  return t !== 4 && t !== 10;
+}
+
 function isPathConnected(r, c) {
   const t = tileAt(r, c);
   return t === 1 || t === 9 || t === 10 || t === 11;
 }
 
 function isDryZone(r, c) {
-  const distToLab = Math.hypot(r - 17, c - 29);
+  const distToLab = Math.hypot(r - 17, c - 28);
   return distToLab <= 4.6;
+}
+
+function distToAnyLand(r, c) {
+  for (let d = 1; d <= 3; d++) {
+    for (let dr = -d; dr <= d; dr++) {
+      for (let dc = -d; dc <= d; dc++) {
+        if (Math.abs(dr) + Math.abs(dc) <= d && isSolidShoreNeighbor(r + dr, c + dc)) {
+          return d;
+        }
+      }
+    }
+  }
+  return 4;
 }
 
 function blit8(ctx, img, sx16, sy16, qx, qy, dx, dy) {
@@ -54,15 +73,15 @@ function drawTile16(ctx, img, sx16, sy16, dx, dy) {
   ctx.drawImage(img, sx16 * 16, sy16 * 16, 16, 16, dx, dy, TILE, TILE);
 }
 
-function buildTerrainCanvases([po, ow, np]) {
+function buildTerrainCanvases([po, ow, np, dockImg]) {
+  // Coastal water frames render everywhere except grass/land interiors (including under bridges & dock
+  // so water connects seamlessly beneath bridge railings and harbor pier pilings with zero flat cutouts).
   const waterFrames = [0, 1].map((frameIdx) => {
     const off = document.createElement("canvas");
     off.width = MAP_COLS * TILE;
     off.height = MAP_ROWS * TILE;
     const ctx = off.getContext("2d");
     ctx.imageSmoothingEnabled = false;
-
-    const baseRow = frameIdx === 0 ? 10 : 13;
 
     for (let r = 0; r < MAP_ROWS; r++) {
       for (let c = 0; c < MAP_COLS; c++) {
@@ -71,9 +90,9 @@ function buildTerrainCanvases([po, ow, np]) {
         const x = c * TILE;
         const y = r * TILE;
 
-        if (tile === 10) continue;
+        if (tile === 4 || tile === 10 || tile === 11) {
+          const depth = distToAnyLand(r, c);
 
-        if (tile === 4 || tile === 11) {
           for (let qy = 0; qy < 2; qy++) {
             for (let qx = 0; qx < 2; qx++) {
               const dr = qy === 0 ? -1 : 1;
@@ -83,38 +102,46 @@ function buildTerrainCanvases([po, ow, np]) {
               const dg = isLand(r + dr, c + dc);
 
               let sx = 8;
-              let sy = baseRow + 1;
+              let sy = 11;
 
               if (!v && !hz && !dg) {
-                sx = 8;
-                sy = baseRow + 1;
+                if (depth >= 4) {
+                  sx = 18;
+                  sy = frameIdx === 0 ? 11 : 14;
+                } else if (depth === 3) {
+                  sx = 18;
+                  sy = 11;
+                } else {
+                  sx = 8;
+                  sy = frameIdx === 0 ? 11 : 14;
+                }
               } else if (v && hz) {
                 sx = qx === 0 ? 7 : 9;
-                sy = qy === 0 ? baseRow : baseRow + 2;
+                sy = qy === 0 ? 10 : 12;
               } else if (v && !hz) {
                 sx = 8;
-                sy = qy === 0 ? baseRow : baseRow + 2;
+                sy = qy === 0 ? 10 : 12;
               } else if (!v && hz) {
                 sx = qx === 0 ? 7 : 9;
-                sy = baseRow + 1;
+                sy = 11;
               } else {
                 sx = qx === 0 ? 10 : 11;
-                sy = qy === 0 ? baseRow : baseRow + 1;
+                sy = qy === 0 ? 10 : 11;
               }
               blit8(ctx, po, sx, sy, qx, qy, x + qx * 16, y + qy * 16);
             }
           }
 
-          if (tile === 4 && h % 29 === 0 && !isLand(r - 1, c) && !isLand(r + 1, c) && !isLand(r, c - 1) && !isLand(r, c + 1)) {
-            const lilyCol = 2 + (h % 3);
-            drawTile16(ctx, ow, lilyCol, 0, x, y);
+          if (tile === 4 && depth >= 2 && (h % 11 === (frameIdx === 0 ? 0 : 3))) {
+            ctx.fillStyle = depth >= 3 ? "rgba(160, 232, 255, 0.36)" : "rgba(210, 248, 255, 0.42)";
+            const wx = x + 6 + (h % 12);
+            const wy = y + 10 + ((h >> 4) % 10);
+            ctx.fillRect(wx, wy, 8, 2);
+            ctx.fillRect(wx + 2, wy + 2, 4, 2);
           }
 
-          if (tile === 11) {
-            const isBot = tileAt(r + 1, c) === 4;
-            const dc = 22 + (c % 2);
-            const dr = isBot ? 29 : 27;
-            drawTile16(ctx, po, dc, dr, x, y);
+          if (tile === 4 && depth >= 3 && h % 43 === 0) {
+            drawTile16(ctx, ow, 4, 0, x, y);
           }
         }
       }
@@ -122,6 +149,7 @@ function buildTerrainCanvases([po, ow, np]) {
     return off;
   });
 
+  // Land canvas holds grass, paths, cliffs, stairs, and the unified harbor pier structure.
   const landCanvas = document.createElement("canvas");
   landCanvas.width = MAP_COLS * TILE;
   landCanvas.height = MAP_ROWS * TILE;
@@ -133,17 +161,19 @@ function buildTerrainCanvases([po, ow, np]) {
     [0, 1], [1, 1], [2, 1],
     [0, 2], [1, 2], [2, 2],
   ];
-  const flowerRects = [
-    [96, 0],
-    [112, 16],
-    [128, 32],
-    [144, 16],
-  ];
+
+  let dockMinC = Infinity;
+  let dockMinR = Infinity;
 
   for (let r = 0; r < MAP_ROWS; r++) {
     for (let c = 0; c < MAP_COLS; c++) {
       const tile = MAP[r][c];
-      if (tile === 4 || tile === 10 || tile === 11) continue;
+      if (tile === 11) {
+        if (c < dockMinC) dockMinC = c;
+        if (r < dockMinR) dockMinR = r;
+        continue;
+      }
+      if (tile === 4 || tile === 10) continue;
 
       const h = hash(r, c);
       const x = c * TILE;
@@ -205,8 +235,17 @@ function buildTerrainCanvases([po, ow, np]) {
           }
         }
       } else if (tile === 6) {
-        const [fx, fy] = flowerRects[h % flowerRects.length];
-        lCtx.drawImage(np, fx, fy, 16, 16, x, y, TILE, TILE);
+        const patch = h % 3;
+        if (patch === 0) {
+          lCtx.drawImage(np, 128, 32, 16, 16, x + 2, y + 4, 16, 16);
+          lCtx.drawImage(np, 112, 16, 16, 16, x + 14, y + 12, 16, 16);
+        } else if (patch === 1) {
+          lCtx.drawImage(np, 112, 16, 16, 16, x + 4, y + 6, 16, 16);
+          lCtx.drawImage(np, 144, 16, 16, 16, x + 14, y + 4, 16, 16);
+        } else {
+          lCtx.drawImage(np, 128, 32, 16, 16, x + 10, y + 10, 16, 16);
+          lCtx.drawImage(np, 144, 16, 16, 16, x + 2, y + 12, 16, 16);
+        }
       } else if (tile === 8) {
         const cUp = tileAt(r - 1, c) === 8 || tileAt(r - 1, c) === 9;
         const cDn = tileAt(r + 1, c) === 8 || tileAt(r + 1, c) === 9;
@@ -232,12 +271,18 @@ function buildTerrainCanvases([po, ow, np]) {
     }
   }
 
+  // Draw unified handcrafted wooden harbor pier slightly overlapping causeway lip (-4px) so planks join seamlessly
+  if (dockMinC < Infinity && dockMinR < Infinity) {
+    lCtx.fillStyle = "#4d3018";
+    lCtx.fillRect((dockMinC + 1) * TILE - 6, dockMinR * TILE - 4, TILE + 12, 8);
+    lCtx.fillStyle = "#8a5a32";
+    lCtx.fillRect((dockMinC + 1) * TILE - 4, dockMinR * TILE - 3, TILE + 8, 6);
+    lCtx.drawImage(dockImg, dockMinC * TILE, dockMinR * TILE - 3);
+  }
+
   return { waterFrames, landCanvas };
 }
 
-/**
- * Pre-bakes the village water & land terrain offscreen canvases once during startup loading.
- */
 export async function prebakeVillageTerrain() {
   if (terrainCache) return terrainCache;
   const syncImgs = getCachedImagesSync(TERRAIN_SHEETS);
@@ -246,9 +291,6 @@ export async function prebakeVillageTerrain() {
   return terrainCache;
 }
 
-/**
- * Attaches pre-baked village water & land canvases synchronously via useLayoutEffect.
- */
 export function useTerrainCanvas() {
   const waterCanvasRef = useRef(null);
   const landCanvasRef = useRef(null);
@@ -281,7 +323,7 @@ export function useTerrainCanvas() {
         curFrame = 1 - curFrame;
         wCtx.clearRect(0, 0, wCanvas.width, wCanvas.height);
         wCtx.drawImage(terrain.waterFrames[curFrame], 0, 0);
-      }, 650);
+      }, 700);
     };
 
     if (terrainCache) {

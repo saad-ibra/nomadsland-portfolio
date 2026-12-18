@@ -8,7 +8,7 @@ import { TILE } from '../engine/constants';
 import PlayerSprite from "../components/sprites/PlayerSprite";
 import SaadSprite from "../components/sprites/SaadSprite";
 import PixelSprite from "../components/sprites/PixelSprite";
-import InteriorTilemapCanvas from "../components/ui/InteriorTilemapCanvas";
+import InteriorTilemapCanvas, { paintZeldaWall } from "../components/ui/InteriorTilemapCanvas";
 import ControlBar from "../components/ui/ControlBar";
 import ExitDoor from "../components/sprites/ExitDoor";
 import DialogueBox, { rpgFrameStyle } from "../components/ui/DialogueBox";
@@ -142,8 +142,10 @@ function MusicRoomScene() {
   const isWalkable = (c, r) => {
     if (c === NPC_POS.col && r === NPC_POS.row) return false;
     if (c < 1 || c >= MAP_COLS - 1 || r < 1 || r >= MAP_ROWS - 1) return false;
-    if (c >= 9 && c <= 15 && r >= 4 && r <= 5) return false;
-    if ((c === 8 || c === 16) && r === 4) return false;
+    if (c >= 8 && c <= 13 && r >= 4 && r <= 5) return false;
+    if ((c === 7 || c === 14) && r === 4) return false;
+    if (c === 2 && r === 5) return false; // entry acoustic guitar stand
+    if (c >= 5 && c <= 8 && r === 1) return false; // back wall lounge sofa + boombox
     if (c >= 18 && c <= 21 && r >= 12 && r <= 15) return false;
     if (c >= 3 && c <= 5 && r >= 13 && r <= 15) return false;
     if (c >= 20 && c <= 22 && r >= 2 && r <= 4) return false;
@@ -178,8 +180,10 @@ function MusicRoomScene() {
     let checkR = pos.row; let checkC = pos.col;
     if (facing === "up") checkR--; else if (facing === "down") checkR++; else if (facing === "left") checkC--; else if (facing === "right") checkC++;
     if (checkC === NPC_POS.col && checkR === NPC_POS.row) return "TALK TO SAAD";
-    // Mixing desk: cols 9-15, rows 4-5  +  Speakers: col 8 row 4, col 16 row 4
-    if (checkR >= 4 && checkR <= 5 && checkC >= 8 && checkC <= 16) return "MIXING DESK";
+    // Mixing desk: cols 8-13, rows 4-5  +  Speakers: col 7 row 4, col 14 row 4
+    if (checkR >= 4 && checkR <= 5 && checkC >= 7 && checkC <= 14) return "MIXING DESK";
+    // Entry acoustic stand: col 2, row 5
+    if (checkC === 2 && checkR === 5) return "ACOUSTIC GUITAR";
     // Guitars: cols 3-5, rows 13-15
     if (checkC >= 3 && checkC <= 5 && checkR >= 13 && checkR <= 15) return "GUITARS";
     // Drum kit: cols 18-21, rows 12-15
@@ -253,14 +257,9 @@ function MusicRoomScene() {
 
 const MUSIC_SHEETS = [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src];
 
-function paintMusicTile(ctx, [inner, floors, br], { r, c, tile, x, y }) {
+function paintMusicTile(ctx, [inner, floors, br], { r, c, tile, x, y, map, cols, rows }) {
   if (tile === 2) {
-    if (r === 0) {
-      const wc = c % 2 === 0 ? 5 : 6;
-      ctx.drawImage(br, wc * 16, 20 * 16, 16, 16, x, y, TILE, TILE);
-    } else {
-      ctx.drawImage(inner, 6 * 16, 0, 16, 16, x, y, TILE, TILE);
-    }
+    paintZeldaWall(ctx, inner, br, { r, c, map, cols, rows, wallCode: 2 });
     return;
   }
   // Studio wood plank floor
@@ -285,46 +284,78 @@ const StaticWorld = memo(({ musicPlaying }) => (
       paintTile={paintMusicTile}
     />
 
-    {/* Acoustic wall torches */}
-    <div style={{ position: "absolute", left: 6 * TILE, top: 0, zIndex: 12, pointerEvents: "none" }}>
+    {/* Studio Acoustic Wall Sconces, Night Window & Artist Gallery */}
+    <div style={{ position: "absolute", left: 1 * TILE, top: 0, zIndex: 12, pointerEvents: "none" }}>
       <PixelSprite name="torchWall" scale={1} />
     </div>
-    <div style={{ position: "absolute", left: 17 * TILE, top: 0, zIndex: 12, pointerEvents: "none" }}>
+    <div style={{ position: "absolute", left: 5 * TILE, top: 4, zIndex: 12, pointerEvents: "none" }}>
+      <PixelSprite name="innWindowNight" scale={1.5} />
+    </div>
+    <div style={{ position: "absolute", left: 8 * TILE, top: 0, zIndex: 12, pointerEvents: "none" }}>
+      <PixelSprite name="torchWall" scale={1} />
+    </div>
+    <div style={{ position: "absolute", left: 10.5 * TILE, top: 6, zIndex: 12, pointerEvents: "none" }}>
+      <PixelSprite name="musicPortraits" scale={1.5} />
+    </div>
+    <div style={{ position: "absolute", left: 16.5 * TILE, top: 0, zIndex: 12, pointerEvents: "none" }}>
       <PixelSprite name="torchWall" scale={1} />
     </div>
 
-    {/* Mixing Desk & Synthesizer Console (cols 9..15, rows 4..5) */}
+    {/* Studio Lounge Sofa & Vintage Boombox visible near entry (non-blocking back wall cols 1..2? Put safely along wall row 1!) */}
+    <div style={{ position: "absolute", left: 5.5 * TILE, top: 1 * TILE, zIndex: 15, pointerEvents: "none" }}>
+      <PixelSprite name="newsSofa" scale={2} />
+    </div>
+    <div style={{ position: "absolute", left: 8 * TILE, top: 1 * TILE + 6, zIndex: 15, pointerEvents: "none" }}>
+      <PixelSprite name="musicBoombox" scale={1.5} />
+    </div>
+
+    {/* Acoustic entry guitar & amp stand visible immediately upon entry (col 2, row 5) */}
+    <div style={{ position: "absolute", left: 2 * TILE, top: 5 * TILE - 4, width: TILE, height: TILE, zIndex: 52, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+      <PixelSprite name="musicLute" scale={1.8} />
+    </div>
+
+    {/* Handcrafted Wooden Mixing Desk & Synthesizer Console (cols 8..13, rows 4..5) */}
     <div style={{
-      position: "absolute", left: 9 * TILE, top: 4 * TILE, width: 7 * TILE, height: 2 * TILE,
+      position: "absolute", left: 8 * TILE, top: 4 * TILE, width: 6 * TILE, height: 2 * TILE,
       zIndex: 45, pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "space-around",
-      ...rpgFrameStyle("/assets/ui/dialog_wood.png", 8, 6),
-      boxShadow: "0 4px 0 rgba(0,0,0,0.45)", padding: "0 6px",
+      border: "2px solid #3a2010",
+      boxShadow: "0 4px 0 rgba(0,0,0,0.45)",
+      padding: "0 8px",
+      overflow: "hidden",
     }}>
-      <PixelSprite name="musicConsole" scale={1.75} />
-      {/* Beat-reactive studio monitor screen */}
-      <div style={{ width: 64, height: 32, background: "#0e1518", border: "2px solid #4a3020", display: "flex", gap: 2, padding: 3, alignItems: "flex-end" }}>
-        {Array.from({ length: 12 }).map((_, i) => (
-          <div key={i} style={{
-            flex: 1,
-            background: i % 4 === 0 ? "#e05050" : (i % 2 === 0 ? "#eab308" : "#22c55e"),
-            height: "20%",
-            animation: musicPlaying ? `eqBounce ${0.18 + (i % 6) * 0.05}s infinite alternate steps(4)` : "none",
-          }} />
+      {/* Tiled wooden tabletop surface without neighboring sheet bleed */}
+      <div style={{ position: "absolute", inset: 0, display: "flex", zIndex: 0 }}>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <PixelSprite key={i} sheet="innerZelda" sx={10 * 16} sy={16} sw={32} sh={32} width={TILE} height={2 * TILE} />
         ))}
       </div>
-      <PixelSprite name="musicPiano" scale={2} />
+      <div style={{ position: "relative", zIndex: 1, display: "flex", width: "100%", alignItems: "center", justifyContent: "space-around" }}>
+        <PixelSprite name="musicConsole" scale={1.65} />
+        {/* Beat-reactive studio spectrum screen */}
+        <div style={{ width: 58, height: 32, background: "#0e1518", border: "2px solid #4a3020", display: "flex", gap: 2, padding: 3, alignItems: "flex-end" }}>
+          {Array.from({ length: 10 }).map((_, i) => (
+            <div key={i} style={{
+              flex: 1,
+              background: i % 4 === 0 ? "#e05050" : (i % 2 === 0 ? "#eab308" : "#22c55e"),
+              height: "20%",
+              animation: musicPlaying ? `eqBounce ${0.18 + (i % 6) * 0.05}s infinite alternate steps(4)` : "none",
+            }} />
+          ))}
+        </div>
+        <PixelSprite name="musicPiano" scale={1.9} />
+      </div>
       {/* Studio producer stool */}
-      <div style={{ position: "absolute", top: 2.1 * TILE, left: "50%", transform: "translateX(-50%)" }}>
+      <div style={{ position: "absolute", top: 2.1 * TILE, left: "50%", transform: "translateX(-50%)", zIndex: 2 }}>
         <PixelSprite sheet="indoorsRpg" sx={18 * 16} sy={16 * 16} sw={32} sh={32} scale={0.9} />
       </div>
     </div>
 
-    {/* Left & Right Studio Monitors / Speakers (col 8 row 4, col 16 row 4) */}
-    <div style={{ position: "absolute", left: 8 * TILE, top: 4 * TILE, width: TILE, height: TILE, zIndex: 42, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-      <PixelSprite name="musicSpeaker" scale={1} />
+    {/* Crisp Front-Facing Studio Monitors / Speakers (col 7 row 4, col 14 row 4) */}
+    <div style={{ position: "absolute", left: 7 * TILE, top: 4 * TILE, width: TILE, height: TILE, zIndex: 42, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+      <PixelSprite name="musicSpeaker" scale={2} />
     </div>
-    <div style={{ position: "absolute", left: 16 * TILE, top: 4 * TILE, width: TILE, height: TILE, zIndex: 42, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-      <PixelSprite name="musicSpeaker" scale={1} />
+    <div style={{ position: "absolute", left: 14 * TILE, top: 4 * TILE, width: TILE, height: TILE, zIndex: 42, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+      <PixelSprite name="musicSpeaker" scale={2} />
     </div>
 
     {/* Drum & Percussion Stage (cols 18..21, rows 12..15) */}
@@ -332,10 +363,10 @@ const StaticWorld = memo(({ musicPlaying }) => (
       position: "absolute", left: 18 * TILE, top: 12 * TILE, width: 4 * TILE, height: 4 * TILE,
       zIndex: 125, pointerEvents: "none", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 8, padding: 8,
     }}>
-      <PixelSprite name="musicDrum" scale={2.5} />
+      <PixelSprite name="musicDrum" scale={2} />
       <PixelSprite name="musicHarp" scale={2} />
-      <PixelSprite name="crateWood" scale={1.1} />
-      <PixelSprite name="musicBoombox" scale={1} />
+      <PixelSprite name="crateWood" scale={1} />
+      <PixelSprite name="musicBoombox" scale={2} />
     </div>
 
     {/* Guitars & Lutes Corner (cols 3..5, rows 13..15) */}
@@ -343,21 +374,19 @@ const StaticWorld = memo(({ musicPlaying }) => (
       position: "absolute", left: 3 * TILE, top: 13 * TILE, width: 3 * TILE, height: 3 * TILE,
       zIndex: 135, pointerEvents: "none", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 6,
     }}>
-      <PixelSprite name="musicLute" scale={2.2} />
-      <PixelSprite name="musicViolin" scale={2.2} />
-      <PixelSprite name="musicAmpCases" scale={1.75} />
+      <PixelSprite name="musicLute" scale={2} />
+      <PixelSprite name="musicViolin" scale={2} />
+      <PixelSprite name="musicAmpCases" scale={2} />
     </div>
 
-    {/* Vinyl Crates & Turntable Shelf (cols 20..22, rows 2..4) */}
+    {/* Vinyl Crates & Gramophone Corner (cols 20..22, rows 2..4) */}
     <div style={{
       position: "absolute", left: 20 * TILE, top: 2 * TILE, width: 3 * TILE, height: 3 * TILE,
       zIndex: 25, pointerEvents: "none", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 4, padding: 4,
     }}>
       <PixelSprite name="crateWood" scale={1} />
       <PixelSprite name="musicTurntable" scale={2} />
-      <PixelSprite name="musicVinyl" scale={1} />
-      <PixelSprite name="crateWood" scale={1} />
-      <PixelSprite name="musicBoombox" scale={1} />
+      <PixelSprite name="musicVinyl" scale={2} />
       <PixelSprite name="crateWood" scale={1} />
     </div>
   </>

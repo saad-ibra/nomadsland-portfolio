@@ -25,12 +25,22 @@ export const SHEETS = {
   retroItems:     { src: '/assets/tilesets/retro_items.png',     w: 166, h: 166 },
   // Character & vehicle sprite sheets
   heroZelda:      { src: '/assets/sprites/hero_zelda.png',       w: 272, h: 256 },
-  archerGreen:    { src: '/assets/sprites/archer_green.png',     w: 768, h: 256 },
-  mageCyan:       { src: '/assets/sprites/mage_cyan.png',        w: 768, h: 256 },
-  warriorRed:     { src: '/assets/sprites/warrior_red.png',      w: 768, h: 256 },
+  heroPlayer:     { src: '/assets/sprites/hero_player.png',      w: 272, h: 256 },
+  heroNews:       { src: '/assets/sprites/hero_news.png',        w: 272, h: 256 },
+  heroLab:        { src: '/assets/sprites/hero_lab.png',         w: 272, h: 256 },
   labNpcs:        { src: '/assets/sprites/lab_npcs.png',         w: 304, h: 192 },
   vehicles:       { src: '/assets/sprites/vehicles.png',         w: 288, h: 64 },
   fishes:         { src: '/assets/sprites/fishes.png',           w: 128, h: 32 },
+  // Handcrafted building exteriors & village environment pieces
+  extLibrary:     { src: '/assets/buildings/library.png',        w: 160, h: 160 },
+  extNewsroom:    { src: '/assets/buildings/newsroom.png',       w: 160, h: 160 },
+  extMusicroom:   { src: '/assets/buildings/musicroom.png',      w: 160, h: 160 },
+  extLab:         { src: '/assets/buildings/lab.png',            w: 160, h: 160 },
+  treeOak:        { src: '/assets/village/tree_oak.png',         w: 56,  h: 64 },
+  treePine:       { src: '/assets/village/tree_pine.png',        w: 48,  h: 64 },
+  treeAutumn:     { src: '/assets/village/tree_autumn.png',      w: 56,  h: 64 },
+  dockPier:       { src: '/assets/village/dock_pier.png',        w: 128, h: 96 },
+  bridgeWood:     { src: '/assets/village/bridge_wood.png',      w: 96,  h: 40 },
 };
 
 export const UI_SKINS = [
@@ -57,15 +67,14 @@ export const pxRect = (sheet, sx, sy, sw, sh) => ({ sheet, sx, sy, sw, sh });
 /** Named prop/structure sprites verified on coordinate grids */
 export const SPRITES = {
   // Overworld vegetation & village props
-  treeBroadleaf1: pxRect('natureProps', 0, 0, 48, 64),     // 3x4 lush oak
+  treeBroadleaf1: pxRect('natureProps', 0, 0, 64, 64),     // 4x4 full lush oak
   treeBroadleaf2: pxRect('natureProps', 192, 0, 64, 64),   // 4x4 wide grand oak
   treeCypress:    pxRect('natureProps', 160, 0, 32, 64),   // 2x4 tall slender tree
-  treeSapling:    pxRect('natureProps', 80, 32, 32, 32),   // 2x2 small tree
+  treeSapling:    pxRect('natureProps', 64, 32, 32, 32),   // 2x2 small tree
   treePineSingle: t16('punyOverworld', 0, 29, 1, 2),       // 1x2 pine
   treePineAlt:    t16('punyOverworld', 8, 7, 1, 3),        // 1x3 tall pine
   treeOakFruit:   t16('punyOverworld', 2, 26, 1, 2),       // 1x2 apple tree
   treeOakPlain:   t16('punyOverworld', 3, 26, 1, 2),       // 1x2 green oak
-  treePalm:       t16('punyOverworld', 3, 28, 1, 2),       // 1x2 coastal palm
   treeAutumnRed:  t16('punyAutumn', 20, 0, 1, 2),          // autumn tree (actually check cluster/single)
   treeStump:      pxRect('natureProps', 256, 32, 32, 32),
   fallenLog:      pxRect('natureProps', 384, 32, 32, 32),
@@ -108,44 +117,54 @@ export const SPRITES = {
   homePhone:      pxRect('retroItems', 0, 0, 32, 32),
 
   // Library props
-  libShelf1:      t16('innerZelda', 2, 12, 2, 2),
+  libShelf1:      t16('innerZelda', 3, 12, 3, 2),
   libShelf2:      t16('indoorsRpg', 6, 7, 2, 4),
   libShelf3:      t16('indoorsRpg', 2, 8, 2, 3),
   libDesk:        t16('innerZelda', 10, 1, 2, 3),
   libChair:       t16('innerZelda', 12, 4, 1, 2),
   libGlobe:       t16('brigadaIcons', 1, 10, 1, 1),
-  libPlant:       t16('innerZelda', 10, 12, 1, 2),
+  libPlant:       t16('innerZelda', 8, 12, 1, 2),
   libLantern:     t16('brigadaIcons', 9, 9, 1, 1),
-  libOpenBook:    t16('innerZelda', 15, 9, 1, 1),
+  libOpenBook:    t16('innerZelda', 13, 9, 1, 1),
   libCandle:      t16('brigadaIcons', 8, 9, 1, 1),
   libCrystal:     t16('brigadaIcons', 5, 10, 1, 1),
   libPotion:      t16('brigadaIcons', 9, 7, 1, 1),
+  innFireplace:   t16('innerZelda', 11, 10, 2, 3),
+  innCabinet:     t16('innerZelda', 6, 10, 3, 2),
+  innDresser:     t16('innerZelda', 0, 12, 2, 2),
+  innWindowNight: t16('innerZelda', 14, 0, 2, 1),
+  innWindowDay:   t16('innerZelda', 16, 0, 2, 1),
+  innPainting:    t16('innerZelda', 11, 4, 1, 2),
 
   // Lab props
   labChartScreen: t16('labStuff', 26, 11, 3, 2),
-  labTerminalPub: t16('labStuff', 33, 12, 3, 2),
-  labTerminalPriv:t16('labStuff', 33, 9, 2, 3),
+  labTerminalPub: t16('labStuff', 33, 9, 2, 3),
+  labTerminalPriv:t16('labStuff', 17, 13, 3, 3),
   labBioPod:      t16('labStuff', 31, 7, 2, 3),
   labConsole:     t16('labStuff', 17, 4, 5, 2),
   labFlasks:      t16('labStuff', 31, 2, 3, 1),
-  labBench:       t16('labStuff', 27, 8, 3, 2),
-
+  labBench:       pxRect('labStuff', 27 * 16, 9 * 16, 48, 24),
   // Newsroom props
   newsPress:      t16('labStuff', 18, 2, 5, 2),
   newsArticle:    t16('brigadaIcons', 7, 7, 1, 1),
-  newsDesk:       pxRect('modernProps', 112, 112, 48, 16), // row 7 cols 7..9 = desk + papers + printer
+  newsDesk:       pxRect('modernProps', 112, 112, 32, 16), // row 7 cols 7..8 = monitor desk
+  newsPapersDesk: pxRect('modernProps', 128, 112, 32, 16), // row 7 cols 8..9 = wooden desk with stacked papers
+  newsFileCab:    pxRect('modernProps', 208, 160, 32, 16), // row 10 cols 13..14 = archival filing cabinets
+  newsSofa:       pxRect('modernProps', 144, 96, 16, 16),  // row 6 col 9 = green lounge sofa
   newsLamp:       t16('indoorsRpg', 18, 11, 2, 5),
 
   // Music Room props
-  musicConsole:   pxRect('modernProps', 0, 128, 32, 16),  // row 8 (orig 11) cols 0..1 audio mixer console
-  musicPiano:     pxRect('modernProps', 176, 128, 16, 16), // row 8 (orig 11) col 11 keyboard/piano
-  musicSpeaker:   pxRect('retroItems', 100, 134, 32, 32),// speaker box
-  musicBoombox:   pxRect('retroItems', 66, 0, 32, 32),
-  musicTurntable: pxRect('modernProps', 176, 0, 16, 16), // row 0 (orig 3) col 11 open record player
-  musicVinyl:     pxRect('retroItems', 132, 0, 32, 32),  // vinyl disc
+  musicConsole:   pxRect('labStuff', 18 * 16, 4 * 16, 64, 24), // row 4 cols 18..21 audio mixer / synth console
+  musicPiano:     pxRect('modernProps', 176, 128, 16, 16), // row 8 col 11 upright piano
+  musicSpeaker:   pxRect('modernProps', 0, 0, 16, 16),     // row 0 col 0 studio radio monitor
+  musicBoombox:   pxRect('modernProps', 96, 0, 16, 16),    // row 0 col 6 classic pixel boombox
+  musicTurntable: pxRect('modernProps', 208, 0, 16, 16),   // row 0 col 13 gramophone / turntable
+  musicVinyl:     pxRect('modernProps', 192, 0, 16, 16),   // row 0 col 12 vinyl record
   musicLute:      t16('brigadaIcons', 2, 11, 1, 1),
   musicViolin:    t16('brigadaIcons', 0, 11, 1, 1),
   musicHarp:      t16('brigadaIcons', 1, 11, 1, 1),
   musicDrum:      t16('brigadaIcons', 6, 11, 1, 1),
-  musicAmpCases:  pxRect('modernProps', 128, 128, 32, 16), // row 8 cols 8..9 guitar/amp cases
+  musicAmpCases:  pxRect('modernProps', 128, 128, 32, 16), // row 8 cols 8..9 guitar/instrument cases
+  musicBarStools: pxRect('modernProps', 96, 128, 32, 16),  // row 8 cols 6..7 studio stools
+  musicPortraits: pxRect('modernProps', 192, 128, 64, 16), // row 8 cols 12..15 framed musician portraits
 };
