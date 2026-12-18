@@ -39,8 +39,8 @@ export const SHEETS = {
   treePine:       { src: '/assets/village/tree_pine.png',        w: 48,  h: 64 },
   treeAutumn:     { src: '/assets/village/tree_autumn.png',      w: 56,  h: 64 },
   dockPier:       { src: '/assets/village/dock_pier.png',        w: 128, h: 96 },
-  miniDockL:      { src: '/assets/village/mini_dock_l.png',      w: 32,  h: 32 },
-  miniDockR:      { src: '/assets/village/mini_dock_r.png',      w: 32,  h: 32 },
+  miniDockL:      { src: '/assets/village/mini_dock_l.png',      w: 44,  h: 40 },
+  miniDockR:      { src: '/assets/village/mini_dock_r.png',      w: 44,  h: 40 },
   bridgeWood:     { src: '/assets/village/bridge_wood.png',      w: 96,  h: 40 },
 };
 

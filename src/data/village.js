@@ -40,16 +40,16 @@ const layout = [
   "~~~T....pppppp...D~~~~O...HHHHH...O~~~",
   "~~~T....p........~~~~~O...HHHHH...O~~~",
   "~~~T....pppppppppBBBBBBpppppp..f..O~~~",
-  "~~~T....p.....TT~~~~~~~O....p....O~~~~",
-  "~~~~TT..p....TT~~~~~~~~O....p....O~~~~",
-  "~~~T....p.....T~~~~~~~~O....p....O~~~~",
+  "~~~TT...p..TTTTT~~~~~~~O....p....O~~~~",
+  "~~~TTTT.p.TTTT~~~~~~~~~O....p....O~~~~",
+  "~~~TTT..p..TTTT~~~~~~~~O....p....O~~~~",
   "~~~C....ppppp.C~~~~~~~~O....p....O~~~~",
   "~~~C.f......p.C~~~~~~~~~OOOOpOOOO~~~~~",
   "~~~C........p.C~~~~~~~~~~~~~p~~~~~~~~~",
   "~~~C..HHHHH.p.C~~~~~~~~~~~~~p~~~~~~~~~",
   "~~~C..HHHHH.p.C~~~~~~~~~~~~DDDD~~~~~~~",
   "~~~C..HHHHH.p.C~~~~~~~~~~~~DDDD~~~~~~~",
-  "~~D.....ppppp.C~~~~~~~~~~~~DDDD~~~~~~~",
+  "~~Dpppppppppp.C~~~~~~~~~~~~DDDD~~~~~~~",
   "~~~C..........C~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~CCCCCCCCCCCC~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
@@ -111,7 +111,6 @@ export const VILLAGE_PROPS = [
   { col: 26, row: 21, sprite: "boulderBig",    solid: true, w: 64, h: 64 },
   { col: 31, row: 21, sprite: "treeStump",     solid: true },
   // Nomadshome Plateau (building occupies cols 6..10, rows 26..28)
-  { col: 5,  row: 28, sprite: "flowerPotYel",  solid: true },
   { col: 5,  row: 30, sprite: "treeStump",     solid: true },
 ];
 

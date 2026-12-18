@@ -480,15 +480,15 @@ export default function VillageScene() {
   const minimapTiles = useMemo(() => {
     return MAP.map((row, ry) => row.map((t, cx) => {
       let fill;
-      if (t === 0 || t === 6) fill = "rgba(126, 162, 82, 0.88)";
-      else if (t === 1) fill = "rgba(218, 194, 134, 0.92)";
-      else if (t === 2 || t === 5 || t === 7) fill = "rgba(62, 104, 54, 0.9)";
-      else if (t === 3) fill = "rgba(116, 98, 82, 0.88)";
-      else if (t === 4) fill = "rgba(96, 146, 168, 0.72)";
-      else if (t === 8) fill = "rgba(110, 78, 48, 0.92)";
+      if (t === 0 || t === 6) fill = "rgba(104, 168, 76, 0.9)";
+      else if (t === 1) fill = "rgba(226, 198, 132, 0.95)";
+      else if (t === 2 || t === 5 || t === 7) fill = "rgba(48, 104, 52, 0.92)";
+      else if (t === 3) fill = "rgba(118, 94, 78, 0.9)";
+      else if (t === 4) fill = "rgba(64, 146, 178, 0.78)";
+      else if (t === 8) fill = "rgba(116, 82, 52, 0.92)";
       else if (t === 9) fill = "rgba(148, 138, 120, 0.9)";
-      else if (t === 10 || t === 11) fill = "rgba(144, 92, 48, 0.95)";
-      else fill = "rgba(96, 146, 168, 0.72)";
+      else if (t === 10 || t === 11) fill = "rgba(154, 96, 48, 0.95)";
+      else fill = "rgba(64, 146, 178, 0.78)";
       return <rect key={`${ry}-${cx}`} x={cx} y={ry} width={1} height={1} fill={fill} />;
     }));
   }, []); // MAP is static, compute once
@@ -795,20 +795,44 @@ export default function VillageScene() {
                   flipX={boatSprite.flipX}
                 />
                 {isSailing && (
-                  <div style={{
-                    position: "absolute",
-                    left: 8,
-                    top: -2,
-                    width: TILE,
-                    height: TILE,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: 2,
-                    pointerEvents: "none",
-                  }}>
-                    <PlayerSprite direction={facing} stepping={false} costume="casual" disableIdle />
-                  </div>
+                  <>
+                    {/* Seated player tucked inside hull (full head & cap unclipped; lower legs hidden behind gunwale) */}
+                    <div style={{
+                      position: "absolute",
+                      left: 8,
+                      top: boatFrame ? -12 : -14,
+                      width: TILE,
+                      height: 44,
+                      overflow: "hidden",
+                      display: "flex",
+                      alignItems: "flex-end",
+                      justifyContent: "center",
+                      zIndex: 2,
+                      pointerEvents: "none",
+                    }}>
+                      <PlayerSprite direction={facing} stepping={false} costume="casual" disableIdle />
+                    </div>
+                    {/* Front wooden boat gunwale overlapping player's waist so hero sits inside hull */}
+                    <div style={{
+                      position: "absolute",
+                      left: 0,
+                      bottom: 0,
+                      width: 48,
+                      height: 18,
+                      zIndex: 3,
+                      pointerEvents: "none",
+                    }}>
+                      <PixelSprite
+                        sheet="vehicles"
+                        sx={boatSprite.sx}
+                        sy={boatSprite.sy + 10}
+                        sw={16}
+                        sh={6}
+                        scale={3}
+                        flipX={boatSprite.flipX}
+                      />
+                    </div>
+                  </>
                 )}
               </div>
             </div>

@@ -75,13 +75,77 @@ function drawTile16(ctx, img, sx16, sy16, dx, dy) {
   ctx.drawImage(img, sx16 * 16, sy16 * 16, 16, 16, dx, dy, TILE, TILE);
 }
 
+/**
+ * Draw an integer-grid 2x pixel oval (2px blocks) on offscreen shadow canvases
+ * so merged forest and water shadows stay razor-sharp in the 16-bit pixel style.
+ */
+function fillPixelEllipse(ctx, cx, cy, rx, ry) {
+  for (let dy = -ry; dy <= ry; dy += 2) {
+    const ny = (dy + 1) / ry;
+    const span = Math.floor(rx * Math.sqrt(Math.max(0, 1 - ny * ny)) / 2) * 2;
+    if (span > 0) {
+      ctx.fillRect(cx - span, cy + dy, span * 2, 2);
+    }
+  }
+}
+
+/**
+ * Grades flat raw tileset hues into a cohesive, vibrant 16-bit storybook palette:
+ * - Water: crystalline tropical azure shallows -> deep cerulean ocean
+ * - Meadow Grass: lush sunlit spring emerald greens (removes olive dullness)
+ * - Trails & Dry Earth: warm sunlit golden sandstone
+ */
+function gradeWaterPalette(ctx, w, h) {
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    if (b > r + 25 && g > r + 15) {
+      // Crystalline teal -> cerulean-sapphire ocean shift
+      d[i] = Math.min(255, Math.round(r * 0.9 + 14));
+      d[i + 1] = Math.min(255, Math.round(g * 0.92 + 12));
+      d[i + 2] = Math.min(255, Math.round(b * 1.06 + 18));
+    } else if (g > r && g >= b) {
+      // Shore grass lip matching lush emerald land
+      d[i] = Math.max(0, Math.round(r * 0.88));
+      d[i + 1] = Math.min(255, Math.round(g * 1.04 + 6));
+      d[i + 2] = Math.min(255, Math.round(b * 0.95 + 10));
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function gradeLandPalette(ctx, w, h) {
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    if (g > r + 18 && g > b + 20) {
+      // Lush vibrant meadow emerald-green
+      d[i] = Math.max(0, Math.round(r * 0.86));
+      d[i + 1] = Math.min(255, Math.round(g * 1.05 + 6));
+      d[i + 2] = Math.min(255, Math.round(b * 0.92 + 10));
+    } else if (r > b + 28 && r >= g - 10) {
+      // Warm sunlit golden sandstone trail
+      d[i] = Math.min(255, Math.round(r * 1.06 + 4));
+      d[i + 1] = Math.min(255, Math.round(g * 1.01 + 2));
+      d[i + 2] = Math.max(0, Math.round(b * 0.92));
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
 function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
-  // Coastal water frames render everywhere except grass/land interiors (including under bridges & dock
-  // so water connects seamlessly beneath bridge railings and harbor pier pilings with zero flat cutouts).
+  const W = MAP_COLS * TILE;
+  const H = MAP_ROWS * TILE;
+
+  // Coastal water frames render everywhere except grass interiors
   const waterFrames = [0, 1].map((frameIdx) => {
     const off = document.createElement("canvas");
-    off.width = MAP_COLS * TILE;
-    off.height = MAP_ROWS * TILE;
+    off.width = W;
+    off.height = H;
     const ctx = off.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
@@ -135,7 +199,7 @@ function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
           }
 
           if (tile === 4 && depth >= 2 && (h % 11 === (frameIdx === 0 ? 0 : 3))) {
-            ctx.fillStyle = depth >= 3 ? "rgba(160, 232, 255, 0.36)" : "rgba(210, 248, 255, 0.42)";
+            ctx.fillStyle = depth >= 3 ? "rgba(186, 240, 255, 0.36)" : "rgba(232, 252, 255, 0.44)";
             const wx = x + 6 + (h % 12);
             const wy = y + 10 + ((h >> 4) % 10);
             ctx.fillRect(wx, wy, 8, 2);
@@ -148,13 +212,14 @@ function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
         }
       }
     }
+    gradeWaterPalette(ctx, W, H);
     return off;
   });
 
-  // Land canvas holds grass, paths, cliffs, stairs, and the unified harbor pier structure.
+  // Land canvas holds grass, paths, cliffs, stairs, merged forest shadows, water shadows, and docks.
   const landCanvas = document.createElement("canvas");
-  landCanvas.width = MAP_COLS * TILE;
-  landCanvas.height = MAP_ROWS * TILE;
+  landCanvas.width = W;
+  landCanvas.height = H;
   const lCtx = landCanvas.getContext("2d");
   lCtx.imageSmoothingEnabled = false;
 
@@ -164,8 +229,11 @@ function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
     [0, 2], [1, 2], [2, 2],
   ];
 
+  // Collect docks & trees for single-pass merged shadows (prevents alpha overlap seams)
   let dockMinC = Infinity;
   let dockMinR = Infinity;
+  const miniDocks = [];
+  const treeCoords = [];
 
   for (let r = 0; r < MAP_ROWS; r++) {
     for (let c = 0; c < MAP_COLS; c++) {
@@ -174,15 +242,17 @@ function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
       const x = c * TILE;
       const y = r * TILE;
 
+      if (tile === 2 || tile === 5 || tile === 7) {
+        treeCoords.push({ r, c, tile });
+      }
+
       if (tile === 11) {
         const isMainDock = tileAt(r, c - 1) === 11 || tileAt(r, c + 1) === 11 || tileAt(r - 1, c) === 11 || tileAt(r + 1, c) === 11;
         if (isMainDock) {
           if (c < dockMinC) dockMinC = c;
           if (r < dockMinR) dockMinR = r;
         } else {
-          // Single-tile coastal mini dock jetty oriented cleanly from adjacent island shore
-          const shoreOnRight = isLand(r, c + 1);
-          lCtx.drawImage(shoreOnRight ? miniDockL : miniDockR, x, y);
+          miniDocks.push({ r, c, x, y, shoreOnRight: isLand(r, c + 1) });
         }
         continue;
       }
@@ -275,19 +345,75 @@ function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
         }
         drawTile16(lCtx, po, cc, cr, x, y);
       } else if (tile === 9) {
-        // Paint underlying dirt path before drawing stone stairs so path connects seamlessly top-to-bottom
         drawTile16(lCtx, po, 8, 1, x, y);
         drawTile16(lCtx, po, 4, 6, x, y);
       }
     }
   }
 
-  // Draw unified handcrafted wooden harbor pier cleanly overlapping the narrow single-tile causeway
+  // Enrich terrain grass & dirt palette before compositing soft ground shadows
+  gradeLandPalette(lCtx, W, H);
+
+  // 1) Merged tree canopy shadows (drawn opaque offscreen -> composited once with source-atop
+  // so neighboring trees merge smoothly into one forest shadow without overlap seams)
+  const treeShadowCanvas = document.createElement("canvas");
+  treeShadowCanvas.width = W;
+  treeShadowCanvas.height = H;
+  const tsCtx = treeShadowCanvas.getContext("2d");
+  tsCtx.fillStyle = "#081e0e";
+  for (const { r, c, tile } of treeCoords) {
+    const cx = c * TILE + 16;
+    const cy = r * TILE + 26;
+    const rx = tile === 5 ? 18 : 22;
+    const ry = tile === 5 ? 8 : 10;
+    fillPixelEllipse(tsCtx, cx, cy, rx, ry);
+  }
+  lCtx.save();
+  lCtx.globalCompositeOperation = "source-atop";
+  lCtx.globalAlpha = 0.24;
+  lCtx.drawImage(treeShadowCanvas, 0, 0);
+  lCtx.restore();
+
+  // 2) Merged water cast shadows beneath bridges, main dock, and all mini docks
+  const waterShadowCanvas = document.createElement("canvas");
+  waterShadowCanvas.width = W;
+  waterShadowCanvas.height = H;
+  const wsCtx = waterShadowCanvas.getContext("2d");
+  wsCtx.fillStyle = "#041c2e";
+
+  // Bridge shadows hugging water directly beneath bridge underside (y + 30..38)
+  for (let r = 0; r < MAP_ROWS; r++) {
+    for (let c = 0; c < MAP_COLS; c++) {
+      if (MAP[r][c] === 10) {
+        wsCtx.fillRect(c * TILE, r * TILE + 30, TILE, 8);
+      }
+    }
+  }
+
+  // Main dock water shadow shaped snugly under deck & pilings
   if (dockMinC < Infinity && dockMinR < Infinity) {
-    lCtx.fillStyle = "#4d3018";
-    lCtx.fillRect((dockMinC + 1) * TILE, dockMinR * TILE - 4, TILE, 8);
-    lCtx.fillStyle = "#8a5a32";
-    lCtx.fillRect((dockMinC + 1) * TILE + 2, dockMinR * TILE - 3, TILE - 4, 6);
+    wsCtx.fillRect(dockMinC * TILE + 6, dockMinR * TILE + 12, 114, 78);
+  }
+
+  // Mini dock shadows (seated overlapping shore bank so pier extends solidly off land)
+  for (const md of miniDocks) {
+    const dx = md.shoreOnRight ? md.x - 2 : md.x - 10;
+    const dy = md.y - 4;
+    wsCtx.fillRect(dx + 4, dy + 14, 36, 26);
+  }
+
+  lCtx.save();
+  lCtx.globalAlpha = 0.32;
+  lCtx.drawImage(waterShadowCanvas, 0, 0);
+  lCtx.restore();
+
+  // 3) Draw crisp mini docks and main harbor pier on top of water shadows
+  for (const md of miniDocks) {
+    const dx = md.shoreOnRight ? md.x - 2 : md.x - 10;
+    const dy = md.y - 4;
+    lCtx.drawImage(md.shoreOnRight ? miniDockL : miniDockR, dx, dy);
+  }
+  if (dockMinC < Infinity && dockMinR < Infinity) {
     lCtx.drawImage(dockImg, dockMinC * TILE, dockMinR * TILE - 3);
   }
 
