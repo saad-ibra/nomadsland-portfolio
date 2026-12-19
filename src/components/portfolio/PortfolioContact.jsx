@@ -21,7 +21,6 @@ export default function PortfolioContact() {
     <section id="contact" className="pf-section" aria-labelledby={formHeadingId}>
       <div className="pf-form-grid">
         <div>
-          <p className="pf-eyebrow">Correspondence</p>
           <h2 id={formHeadingId} className="pf-h2">
             Get in touch
           </h2>

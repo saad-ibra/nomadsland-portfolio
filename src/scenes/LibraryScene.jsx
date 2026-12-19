@@ -788,7 +788,7 @@ export default function LibraryScene() {
           </div>
 
           <button onClick={() => changeScene('village')} style={{
-            position: "absolute", top: 8, left: 8,
+            position: "absolute", top: 32, left: 8,
             fontFamily: "'Micro 5', monospace", fontSize: 12,
             background: "#1a2b1a", color: "#eef7f2", border: "2px solid #eef7f2",
             padding: "4px 8px", cursor: "pointer", borderRadius: 2, zIndex: 500,

@@ -234,7 +234,7 @@ function MusicRoomScene() {
             </div>
           )}
             <button onClick={() => changeScene('village')} style={{
-              position: "absolute", top: 8, left: 8, fontFamily: "'Micro 5', monospace", fontSize: 12,
+              position: "absolute", top: 32, left: 8, fontFamily: "'Micro 5', monospace", fontSize: 12,
               background: "#222", color: "#fff", border: "2px solid #fff", padding: "4px 8px", cursor: "pointer", pointerEvents: "auto", zIndex: 500
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: 4 }}><ArrowLeft size={6} /> VILLAGE</div>

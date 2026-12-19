@@ -111,7 +111,6 @@ export default function RelatrixShowcase() {
 
         {/* Relatrix Narrative & Actions */}
         <div>
-          <p className="pf-eyebrow">Featured Software · Android &amp; 3D Spatial PKM</p>
           <h2 id="relatrix-heading" className="pf-h2">
             Relatrix
           </h2>

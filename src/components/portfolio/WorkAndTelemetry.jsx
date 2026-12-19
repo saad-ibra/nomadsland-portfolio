@@ -67,7 +67,6 @@ export default function WorkAndTelemetry() {
           }}
         >
           <div>
-            <p className="pf-eyebrow">Dispatches · Automatic Archive</p>
             <h2 id="blogs-heading" className="pf-h2">
               The Nomad’s Land Gazette
             </h2>
@@ -106,7 +105,7 @@ export default function WorkAndTelemetry() {
                   )}
                   {excerpt && (
                     <p style={{ margin: '0.45rem 0 0', fontSize: '0.9rem', color: 'var(--ink-muted)', maxWidth: '64ch', lineHeight: 1.55 }}>
-                      {excerpt.length > 190 ? `${excerpt.slice(0, 190).replace(/\s+\S*$/, '')}…` : excerpt}
+                      {excerpt.length > 190 ? `${excerpt.slice(0, 190).replace(/\s+\S*$/, '').replace(/[.,;:!?]+$/, '')}…` : excerpt}
                     </p>
                   )}
                 </div>
@@ -125,12 +124,9 @@ export default function WorkAndTelemetry() {
           {/* Redesigned Editorial GitHub Contributions Card */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
-              <div>
-                <p className="pf-eyebrow">Contribution Telemetry</p>
-                <h2 id="activity-heading" className="pf-h2">
-                  GitHub Activity
-                </h2>
-              </div>
+              <h2 id="activity-heading" className="pf-h2">
+                GitHub Activity
+              </h2>
               <a
                 href="https://github.com/saad-ibra"
                 target="_blank"
@@ -354,10 +350,7 @@ export default function WorkAndTelemetry() {
           {/* Goodreads Reading Shelf */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
-              <div>
-                <p className="pf-eyebrow" style={{ color: 'var(--brass)' }}>Reading Log</p>
-                <h2 className="pf-h2">Goodreads</h2>
-              </div>
+              <h2 className="pf-h2">Goodreads</h2>
               <a
                 href="https://www.goodreads.com/user/show/198640001"
                 target="_blank"
