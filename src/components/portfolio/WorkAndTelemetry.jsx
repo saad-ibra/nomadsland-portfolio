@@ -6,7 +6,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 const LANG_COLORS = {
   Kotlin: '#d14d4a',
-  Python: '#c4a84e',
+  Python: '#ebe2d2',
   Dart: '#8f6aa8',
   JavaScript: '#c47a5a',
 };
@@ -349,7 +349,7 @@ export function GithubActivitySection({ githubData }) {
 
               {activeWeek && (
                 <g pointerEvents="none">
-                  <line x1={activeWeek.x} y1="6" x2={activeWeek.x} y2="64" stroke="rgba(196,168,78,0.45)" strokeDasharray="2 2" strokeWidth="1" />
+                  <line x1={activeWeek.x} y1="6" x2={activeWeek.x} y2="64" stroke="rgba(235,226,210,0.45)" strokeDasharray="2 2" strokeWidth="1" />
                   <circle cx={activeWeek.x} cy={activeWeek.y} r="3.2" fill="#f2f0ec" stroke="#d14d4a" strokeWidth="2" />
                 </g>
               )}
@@ -609,7 +609,7 @@ export function GoodreadsSection({ goodreadsData }) {
           target="_blank"
           rel="noopener noreferrer"
           className="pf-text-link"
-          style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', borderBottomColor: 'rgba(196, 168, 78, 0.5)' }}
+          style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', borderBottomColor: 'rgba(235, 226, 210, 0.5)' }}
         >
           <BookOpen size={14} /> Goodreads Profile <ArrowUpRight size={14} />
         </a>

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 /**
  * Integrated topographic elevation hero stage:
  * Built directly from the main site's dark drafting obsidian (#090909), crimson (#d14d4a),
- * and brass (#c4a84e) palette. Elevation contour filaments bend organically toward the pointer,
+ * and warm ivory (#ebe2d2) palette. Elevation contour filaments bend organically toward the pointer,
  * expand seamlessly on scroll, and dissolve cleanly into CartographicBackdrop below.
  */
 export default function HeroBackdrop() {
@@ -69,7 +69,7 @@ export default function HeroBackdrop() {
       const focalY = smoothY > -500 ? smoothY : h * 0.44;
       const aura = ctx.createRadialGradient(focalX, focalY, 12, focalX, focalY, Math.max(w, h) * 0.52);
       aura.addColorStop(0, `rgba(209, 77, 74, ${(0.075 * (1 - scrollNorm * 0.7)).toFixed(3)})`);
-      aura.addColorStop(0.45, `rgba(196, 168, 78, ${(0.032 * (1 - scrollNorm * 0.7)).toFixed(3)})`);
+      aura.addColorStop(0.45, `rgba(235, 226, 210, ${(0.032 * (1 - scrollNorm * 0.7)).toFixed(3)})`);
       aura.addColorStop(1, 'rgba(9, 9, 9, 0)');
       ctx.fillStyle = aura;
       ctx.fillRect(0, 0, w, h);
@@ -101,7 +101,7 @@ export default function HeroBackdrop() {
             : 0.072 * edgeFade;
 
         ctx.strokeStyle = isBrass
-          ? `rgba(196, 168, 78, ${baseAlpha.toFixed(3)})`
+          ? `rgba(235, 226, 210, ${baseAlpha.toFixed(3)})`
           : isCrimson
             ? `rgba(209, 77, 74, ${baseAlpha.toFixed(3)})`
             : `rgba(242, 240, 236, ${baseAlpha.toFixed(3)})`;
@@ -144,7 +144,7 @@ export default function HeroBackdrop() {
           const near = Math.max(0, 1 - d / 190);
           const alpha = (0.045 + near * 0.24) * (1 - scrollNorm * 0.7);
           ctx.strokeStyle = near > 0.25
-            ? `rgba(196, 168, 78, ${alpha.toFixed(3)})`
+            ? `rgba(235, 226, 210, ${alpha.toFixed(3)})`
             : `rgba(242, 240, 236, ${alpha.toFixed(3)})`;
           ctx.lineWidth = 1;
           const arm = 3 + near * 3;
