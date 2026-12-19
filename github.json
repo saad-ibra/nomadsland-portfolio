@@ -133,7 +133,7 @@
     0,
     0,
     11,
-    48,
+    50,
     0,
     0,
     0,
@@ -151,7 +151,7 @@
     "years": [
       {
         "year": 2026,
-        "total": 931,
+        "total": 933,
         "months": [
           0,
           0,
@@ -164,7 +164,7 @@
           302,
           1,
           1,
-          59
+          61
         ]
       },
       {
@@ -1804,7 +1804,7 @@
       },
       {
         "date": "2026-12-19",
-        "count": 48
+        "count": 50
       }
     ]
   ],
@@ -1827,6 +1827,14 @@
     }
   ],
   "latestCommits": [
+    {
+      "sha": "ff6c18d2a16d2ebeb258d268cf8583ea675f1da9",
+      "shortSha": "ff6c18d",
+      "message": "Add animated retro horizon hero backdrop, remove sa.global & figure captions from About",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-19T10:04:57Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/ff6c18d2a16d2ebeb258d268cf8583ea675f1da9"
+    },
     {
       "sha": "5fe7e903b664a96d7426f2eea23bf60ae90e7813",
       "shortSha": "5fe7e90",
@@ -1898,14 +1906,6 @@
       "repo": "nomadsland-portfolio",
       "date": "2026-12-19T06:13:59Z",
       "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/a7d926e09129788f4fb9d36a866ff9d8850b8ef8"
-    },
-    {
-      "sha": "a95a87cc50e86913b40b96f07f1dba1ce95644ce",
-      "shortSha": "a95a87c",
-      "message": "Redesign saadibra.mooo.com portfolio with shared Host Grotesk typography, interactive Nomad's Land preview, /nomadsland/ route, and updated identity favicon",
-      "repo": "nomadsland-portfolio",
-      "date": "2026-12-19T05:59:18Z",
-      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/a95a87cc50e86913b40b96f07f1dba1ce95644ce"
     }
   ]
 }
