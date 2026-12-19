@@ -133,7 +133,7 @@
     0,
     0,
     11,
-    55,
+    57,
     0,
     0,
     0,
@@ -151,7 +151,7 @@
     "years": [
       {
         "year": 2026,
-        "total": 938,
+        "total": 940,
         "months": [
           0,
           0,
@@ -164,7 +164,7 @@
           302,
           1,
           1,
-          66
+          68
         ]
       },
       {
@@ -1804,7 +1804,7 @@
       },
       {
         "date": "2026-12-19",
-        "count": 55
+        "count": 57
       }
     ]
   ],
@@ -1827,6 +1827,14 @@
     }
   ],
   "latestCommits": [
+    {
+      "sha": "396a105b8d6039b3521bd25249cd6b6d8dfcc239",
+      "shortSha": "396a105",
+      "message": "Remove Commits and GitHub from header, move Résumé below Projects, and spell Résumé with accents",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-19T11:00:52Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/396a105b8d6039b3521bd25249cd6b6d8dfcc239"
+    },
     {
       "sha": "716008098cac2e96e94a611fccd5a667f48dd1d5",
       "shortSha": "7160080",
@@ -1898,14 +1906,6 @@
       "repo": "nomadsland-portfolio",
       "date": "2026-12-19T07:10:13Z",
       "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/9b90f47785456e12d537151af80912f5b855e982"
-    },
-    {
-      "sha": "03b2741a1392dd938b6b51c00bfb76488b0516cf",
-      "shortSha": "03b2741",
-      "message": "Add pixel-art Menu button in Nomad's Land and remove portfolio eyebrow tags",
-      "repo": "nomadsland-portfolio",
-      "date": "2026-12-19T06:59:24Z",
-      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/03b2741a1392dd938b6b51c00bfb76488b0516cf"
     }
   ]
 }
