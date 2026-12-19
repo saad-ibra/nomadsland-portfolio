@@ -1,15 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { ArrowUpRight, Briefcase, Gamepad2, GitBranch, Mail } from 'lucide-react';
 import CartographicBackdrop from './components/portfolio/CartographicBackdrop';
-import ProjectsSection from './components/portfolio/ProjectsSection';
 import NomadsLandPreview from './components/portfolio/NomadsLandPreview';
 import RelatrixShowcase from './components/portfolio/RelatrixShowcase';
-import WorkAndTelemetry from './components/portfolio/WorkAndTelemetry';
+import {
+  GazetteSection,
+  GithubActivitySection,
+  GoodreadsSection,
+  LatestCommitsSection,
+  usePortfolioTelemetry,
+} from './components/portfolio/WorkAndTelemetry';
 import ResumeSection from './components/portfolio/ResumeSection';
 import PortfolioContact from './components/portfolio/PortfolioContact';
 
 export default function PortfolioApp() {
   const meterRef = useRef(null);
+  const { githubData, goodreadsData } = usePortfolioTelemetry();
 
   useEffect(() => {
     const updateMeter = () => {
@@ -48,8 +54,10 @@ export default function PortfolioApp() {
           </a>
 
           <nav className="pf-nav" aria-label="Primary navigation">
-            <a href="#projects" className="pf-nav-link">Projects</a>
             <a href="#commits" className="pf-nav-link pf-nav-hide-sm">Commits</a>
+            <a href="#activity" className="pf-nav-link pf-nav-hide-sm">GitHub</a>
+            <a href="#projects" className="pf-nav-link">Projects</a>
+            <a href="#blogs" className="pf-nav-link pf-nav-hide-sm">Gazette</a>
             <a href="#resume" className="pf-nav-link pf-nav-hide-sm">Resume</a>
             <a href="#contact" className="pf-nav-link">Contact</a>
             <a href="/nomadsland/" className="pf-nav-play">
@@ -74,22 +82,36 @@ export default function PortfolioApp() {
           </p>
         </section>
 
-        {/* Dedicated Projects Section featuring Nomad's Land & Relatrix */}
-        <ProjectsSection />
+        {/* 1. Auto-Synced 10 Latest GitHub Commits */}
+        <LatestCommitsSection githubData={githubData} />
 
-        {/* Nomad's Land Interactive World Centrepiece */}
-        <NomadsLandPreview />
+        {/* 2. GitHub Contribution Activity */}
+        <GithubActivitySection githubData={githubData} />
 
-        {/* Relatrix Feature Showcase */}
-        <RelatrixShowcase />
+        {/* 3. Projects Section wrapping existing Nomad's Land & Relatrix showcases */}
+        <section id="projects" className="pf-section" aria-labelledby="projects-heading">
+          <h2
+            id="projects-heading"
+            className="pf-h2"
+            style={{ marginBottom: 'clamp(1.75rem, 3.5vw, 2.75rem)' }}
+          >
+            Projects
+          </h2>
 
-        {/* The Nomad's Land Gazette, GitHub Activity, Goodreads & Latest Commits */}
-        <WorkAndTelemetry />
+          <NomadsLandPreview nested />
+          <RelatrixShowcase nested />
+        </section>
 
-        {/* Downloadable Resume Section */}
+        {/* 4. The Nomad's Land Gazette */}
+        <GazetteSection />
+
+        {/* 5. The Rest — Reading Shelf */}
+        <GoodreadsSection goodreadsData={goodreadsData} />
+
+        {/* 6. Resume Section with PDF Download */}
         <ResumeSection />
 
-        {/* Simple Accessible Contact Form */}
+        {/* 7. Simple Accessible Contact Form */}
         <PortfolioContact />
 
         {/* Bottom Primary Navigation / External Buttons (Play Nomad's Land, GitHub, LinkedIn, Contact — excluding Goodreads) */}

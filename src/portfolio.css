@@ -566,8 +566,29 @@ a.pf-work-row:hover {
 
 .pf-book-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 1.15rem;
+}
+
+.pf-commit-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding-block: 0.72rem;
+  border-top: 1px solid rgba(242, 240, 236, 0.07);
+  text-decoration: none;
+}
+
+.pf-commit-row:first-child {
+  border-top: none;
+}
+
+@media (max-width: 640px) {
+  .pf-commit-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.4rem 0.65rem;
+  }
 }
 
 .pf-book-card {

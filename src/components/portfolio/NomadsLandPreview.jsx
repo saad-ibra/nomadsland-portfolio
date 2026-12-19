@@ -76,7 +76,7 @@ function buildBridgeSpans() {
 
 const BRIDGE_SPANS = buildBridgeSpans();
 
-export default function NomadsLandPreview() {
+export default function NomadsLandPreview({ nested = false }) {
   const canvasRef = useRef(null);
   const [activeId, setActiveId] = useState('village');
   const [paused, setPaused] = useState(false);
@@ -426,8 +426,16 @@ export default function NomadsLandPreview() {
     }
   };
 
+  const Container = nested ? 'article' : 'section';
+  const Heading = nested ? 'h3' : 'h2';
+
   return (
-    <section id="nomadsland" className="pf-section" aria-labelledby="nomadsland-heading">
+    <Container
+      id="nomadsland"
+      className={nested ? undefined : 'pf-section'}
+      style={nested ? { scrollMarginTop: '4.5rem' } : undefined}
+      aria-labelledby="nomadsland-heading"
+    >
       {/* Header row with title & single distinct primary Play CTA */}
       <div
         style={{
@@ -439,9 +447,9 @@ export default function NomadsLandPreview() {
           marginBottom: '1.25rem',
         }}
       >
-        <h2 id="nomadsland-heading" className="pf-h2">
+        <Heading id="nomadsland-heading" className="pf-h2">
           Nomad’s Land
-        </h2>
+        </Heading>
 
         <a href="/nomadsland/" className="pf-btn-primary">
           Play Nomad’s Land <ArrowUpRight size={17} />
@@ -569,6 +577,6 @@ export default function NomadsLandPreview() {
           </a>
         </div>
       </div>
-    </section>
+    </Container>
   );
 }

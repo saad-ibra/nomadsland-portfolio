@@ -9,9 +9,26 @@ const ENTRY_NODES = [
   { name: 'Vision', icon: Camera, color: '#5A9E8C' },
 ];
 
-export default function RelatrixShowcase() {
+export default function RelatrixShowcase({ nested = false }) {
+  const Container = nested ? 'article' : 'section';
+  const Heading = nested ? 'h3' : 'h2';
+
   return (
-    <section id="relatrix" className="pf-section" aria-labelledby="relatrix-heading">
+    <Container
+      id="relatrix"
+      className={nested ? undefined : 'pf-section'}
+      style={
+        nested
+          ? {
+              marginTop: 'clamp(2.5rem, 5vw, 4rem)',
+              paddingTop: 'clamp(2.25rem, 4.5vw, 3.5rem)',
+              borderTop: '1px solid var(--border)',
+              scrollMarginTop: '4.5rem',
+            }
+          : undefined
+      }
+      aria-labelledby="relatrix-heading"
+    >
       <div className="pf-split-editorial">
         {/* Embedded Architectural Specimen mirroring Relatrix's visual grammar inside an isolated frame */}
         <div
@@ -111,9 +128,9 @@ export default function RelatrixShowcase() {
 
         {/* Relatrix Narrative & Actions */}
         <div>
-          <h2 id="relatrix-heading" className="pf-h2">
+          <Heading id="relatrix-heading" className="pf-h2">
             Relatrix
-          </h2>
+          </Heading>
           <p className="pf-lead" style={{ marginTop: '0.85rem' }}>
             Offline-first, encrypted personal knowledge manager built for deliberate reading and synthesis. Capture PDFs, links, and structured entries along a chronological timeline, connect ideas with typed links, and navigate everything inside an interactive 3D spatial graph.
           </p>
@@ -166,6 +183,6 @@ export default function RelatrixShowcase() {
           </div>
         </div>
       </div>
-    </section>
+    </Container>
   );
 }
