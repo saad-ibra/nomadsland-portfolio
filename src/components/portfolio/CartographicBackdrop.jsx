@@ -59,7 +59,7 @@ export default function CartographicBackdrop() {
         const baseY = (i / (contourCount - 1)) * (h + 180) - 90 + ((pyShift * 0.35) % 120);
         const isAccent = i % 4 === 1;
         ctx.strokeStyle = isAccent
-          ? 'rgba(142, 158, 90, 0.075)'
+          ? 'rgba(209, 77, 74, 0.085)'
           : 'rgba(242, 240, 236, 0.036)';
         ctx.lineWidth = isAccent ? 1.1 : 0.85;
         ctx.beginPath();
@@ -124,7 +124,7 @@ export default function CartographicBackdrop() {
         zIndex: 0,
         pointerEvents: 'none',
         background:
-          'radial-gradient(ellipse 85% 65% at 50% 18%, rgba(28, 34, 24, 0.24) 0%, rgba(9, 10, 9, 0.94) 68%, #070807 100%)',
+          'radial-gradient(ellipse 85% 65% at 50% 18%, rgba(44, 20, 20, 0.25) 0%, rgba(9, 9, 9, 0.94) 68%, #070707 100%)',
       }}
     >
       <canvas

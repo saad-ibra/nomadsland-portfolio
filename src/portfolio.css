@@ -1,5 +1,5 @@
 :root {
-  --bg: #090a09;
+  --bg: #090909;
   --surface: rgba(242, 240, 236, 0.032);
   --surface-strong: rgba(242, 240, 236, 0.06);
   --border: rgba(242, 240, 236, 0.11);
@@ -7,12 +7,13 @@
   --ink: #f2f0ec;
   --ink-muted: #a4a198;
   --ink-subtle: #78756d;
-  --sage: #8e9e5a;
+  --sage: #d14d4a;
+  --crimson-deep: #b83b38;
   --brass: #c4a84e;
-  --terracotta: #c47a5a;
+  --terracotta: #d14d4a;
   --plum: #7e6a8c;
-  --rose: #bf5a6a;
-  --teal: #5a9e8c;
+  --rose: #e06b68;
+  --teal: #d14d4a;
   --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -153,8 +154,8 @@ a {
   gap: 0.45rem;
   padding: 0.4rem 0.85rem;
   border-radius: 6px;
-  border: 1px solid rgba(142, 158, 90, 0.45);
-  background: rgba(142, 158, 90, 0.12);
+  border: 1px solid rgba(209, 77, 74, 0.5);
+  background: rgba(209, 77, 74, 0.13);
   color: var(--ink);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -163,7 +164,7 @@ a {
 }
 
 .pf-nav-play:hover {
-  background: rgba(142, 158, 90, 0.22);
+  background: rgba(209, 77, 74, 0.24);
   border-color: var(--sage);
 }
 
@@ -273,19 +274,20 @@ a {
   min-height: 44px;
   padding: 0.65rem 1.25rem;
   border-radius: 6px;
-  border: 1px solid var(--sage);
-  background: var(--sage);
-  color: #090a09;
+  border: 1px solid var(--crimson-deep);
+  background: var(--crimson-deep);
+  color: #f9f7f4;
   font-family: var(--font-sans);
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.18s ease, transform 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .pf-btn-primary:hover {
-  background: #a0b268;
+  background: #c94440;
+  border-color: #df5b57;
 }
 
 .pf-btn-secondary {
@@ -378,8 +380,8 @@ a {
 }
 
 .pf-waypoint-tab[aria-pressed='true'] {
-  color: var(--teal);
-  border-bottom-color: var(--teal);
+  color: var(--sage);
+  border-bottom-color: var(--sage);
 }
 
 .pf-inline-action {
@@ -408,14 +410,14 @@ a {
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
-  border-bottom: 1px solid rgba(90, 158, 140, 0.55);
+  border-bottom: 1px solid rgba(209, 77, 74, 0.6);
   padding-bottom: 2px;
   transition: color 0.16s ease, border-color 0.16s ease;
 }
 
 .pf-text-link:hover {
-  color: var(--teal);
-  border-bottom-color: var(--teal);
+  color: #ef6e6a;
+  border-bottom-color: #ef6e6a;
 }
 
 /* Accessible Form Styles */
@@ -515,7 +517,7 @@ a {
 
 .pf-radio-label:has(input:checked) {
   border-color: var(--sage);
-  background: rgba(142, 158, 90, 0.15);
+  background: rgba(209, 77, 74, 0.15);
   color: var(--ink);
 }
 
@@ -552,7 +554,7 @@ a {
 }
 
 a.pf-work-row:hover {
-  border-bottom-color: rgba(142, 158, 90, 0.55);
+  border-bottom-color: rgba(209, 77, 74, 0.55);
 }
 
 @media (max-width: 700px) {

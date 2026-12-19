@@ -51,7 +51,7 @@ export default function PortfolioApp() {
             <a href="#blogs" className="pf-nav-link pf-nav-hide-sm">Gazette</a>
             <a href="#contact" className="pf-nav-link">Contact</a>
             <a href="/nomadsland/" className="pf-nav-play">
-              <Gamepad2 size={14} color="#8e9e5a" /> Play
+              <Gamepad2 size={14} color="#d14d4a" /> Play
             </a>
           </nav>
         </div>

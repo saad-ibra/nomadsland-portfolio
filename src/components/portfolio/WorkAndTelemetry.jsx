@@ -4,9 +4,17 @@ import { BLOG_POSTS } from '../../data/posts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+const LANG_COLORS = {
+  Kotlin: '#d14d4a',
+  Python: '#c4a84e',
+  Dart: '#7e6a8c',
+  JavaScript: '#c47a5a',
+};
+
 export default function WorkAndTelemetry() {
   const [githubData, setGithubData] = useState(null);
   const [goodreadsData, setGoodreadsData] = useState(null);
+  const [activeMonthIdx, setActiveMonthIdx] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -32,9 +40,12 @@ export default function WorkAndTelemetry() {
   const years = githubData?.commitStats?.years || [];
   const totalCommits = years.reduce((sum, y) => sum + (y.total || 0), 0);
   const currentYear = years[0];
-  const maxMonthCommits = Math.max(1, ...(currentYear?.months || [1]));
-  const ekg = githubData?.ekg || [];
-  const maxEkg = Math.max(1, ...ekg);
+  const monthCounts = currentYear?.months || Array.from({ length: 12 }, () => 0);
+  const maxMonthCommits = Math.max(1, ...monthCounts);
+  const peakIdx = githubData?.commitStats?.maxMonth?.monthIndex ?? monthCounts.indexOf(maxMonthCommits);
+  const inspectedIdx = activeMonthIdx !== null ? activeMonthIdx : peakIdx;
+  const inspectedCount = monthCounts[inspectedIdx] ?? 0;
+
   const featuredRepos = (githubData?.repos || []).filter((r) => !r.isPrivate).slice(0, 4);
 
   const allShelf = goodreadsData?.find((s) => s.id === 'all');
@@ -56,9 +67,7 @@ export default function WorkAndTelemetry() {
           }}
         >
           <div>
-            <p className="pf-eyebrow" style={{ color: 'var(--terracotta)' }}>
-              Dispatches · Automatic Archive
-            </p>
+            <p className="pf-eyebrow">Dispatches · Automatic Archive</p>
             <h2 id="blogs-heading" className="pf-h2">
               The Nomad’s Land Gazette
             </h2>
@@ -113,11 +122,11 @@ export default function WorkAndTelemetry() {
       {/* GitHub Contribution Activity & Goodreads Profile */}
       <section id="activity" className="pf-section" aria-labelledby="activity-heading">
         <div className="pf-telemetry-grid">
-          {/* GitHub Contributions */}
+          {/* Redesigned Editorial GitHub Contributions Card */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
               <div>
-                <p className="pf-eyebrow">Live Repository Telemetry</p>
+                <p className="pf-eyebrow">Contribution Telemetry</p>
                 <h2 id="activity-heading" className="pf-h2">
                   GitHub Activity
                 </h2>
@@ -133,133 +142,210 @@ export default function WorkAndTelemetry() {
               </a>
             </div>
 
-            <div className="pf-frame" style={{ padding: '1.25rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+            <div className="pf-frame" style={{ padding: '1.35rem' }}>
+              {/* Balanced Top Metrics Ledger */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                  gap: '1rem',
+                  paddingBottom: '1.1rem',
+                  borderBottom: '1px solid var(--border)',
+                }}
+              >
                 <div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-subtle)', letterSpacing: '0.08em' }}>
-                    TRACKED COMMITS (2022–2026)
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ink-subtle)', letterSpacing: '0.09em' }}>
+                    COMMITS
                   </div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', color: 'var(--ink)' }}>
+                  <div style={{ fontSize: '1.65rem', fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15, marginTop: 4 }}>
                     {githubData ? totalCommits.toLocaleString() : '—'}
                   </div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-subtle)', marginTop: 2 }}>
+                    2022–{currentYear?.year || 2026}
+                  </div>
                 </div>
+
                 <div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-subtle)', letterSpacing: '0.08em' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ink-subtle)', letterSpacing: '0.09em' }}>
                     REPOSITORIES
                   </div>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 600, marginTop: 4, display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span>{githubData?.stats?.public ?? 5} public</span>
-                    <span style={{ color: 'var(--ink-subtle)' }}>·</span>
-                    <span style={{ color: 'var(--ink-muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                      <Lock size={12} /> {githubData?.stats?.private ?? 9} private
+                  <div style={{ fontSize: '1.65rem', fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15, marginTop: 4 }}>
+                    {(githubData?.stats?.public ?? 5) + (githubData?.stats?.private ?? 9)}
+                  </div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-subtle)', marginTop: 2, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <span>{githubData?.stats?.public ?? 5} pub</span>
+                    <span>·</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                      <Lock size={10} /> {githubData?.stats?.private ?? 9} priv
                     </span>
                   </div>
                 </div>
-                {githubData?.commitStats?.maxMonth && (
-                  <div>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-subtle)', letterSpacing: '0.08em' }}>
-                      PEAK MONTH
-                    </div>
-                    <div style={{ fontSize: '0.95rem', fontWeight: 600, marginTop: 4, color: 'var(--brass)', fontVariantNumeric: 'tabular-nums' }}>
-                      {MONTHS[githubData.commitStats.maxMonth.monthIndex]} {githubData.commitStats.maxMonth.year} · {githubData.commitStats.maxMonth.commits}
-                    </div>
+
+                <div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ink-subtle)', letterSpacing: '0.09em' }}>
+                    2026 SHARE
                   </div>
-                )}
+                  <div style={{ fontSize: '1.65rem', fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15, marginTop: 4, color: 'var(--rose)' }}>
+                    {currentYear?.total ?? 0}
+                  </div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-subtle)', marginTop: 2 }}>
+                    {totalCommits > 0 ? `${Math.round(((currentYear?.total || 0) / totalCommits) * 100)}% of history` : 'current year'}
+                  </div>
+                </div>
               </div>
 
-              {/* 2026 Monthly Cadence Bars */}
-              <div style={{ marginTop: '1.1rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--ink-subtle)', marginBottom: '0.6rem' }}>
-                  <span>{currentYear?.year || 2026} MONTHLY COMMITS</span>
-                  <span>{currentYear?.total ?? 0} TOTAL</span>
+              {/* Architectural Monthly Bar Chart with Interactive Readout */}
+              <div style={{ marginTop: '1.2rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: 'var(--font-mono)', fontSize: '0.7rem', marginBottom: '0.85rem' }}>
+                  <span style={{ color: 'var(--ink-subtle)', letterSpacing: '0.06em' }}>
+                    {currentYear?.year || 2026} CADENCE
+                  </span>
+                  <span style={{ color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                    <span style={{ color: 'var(--sage)' }}>{MONTHS[inspectedIdx]}</span> · {inspectedCount} commits
+                  </span>
                 </div>
+
                 <div
                   role="img"
                   aria-label={`Monthly GitHub commit bars for ${currentYear?.year || 2026}, totaling ${currentYear?.total || 0} commits.`}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
-                    gap: '0.4rem',
-                    alignItems: 'end',
-                    height: 92,
-                  }}
+                  style={{ position: 'relative', paddingLeft: '2rem', paddingBottom: '1.35rem' }}
                 >
-                  {(currentYear?.months || Array.from({ length: 12 }, () => 0)).map((count, idx) => {
-                    const hPct = count === 0 ? 4 : Math.max(10, Math.round((count / maxMonthCommits) * 100));
+                  {/* Subtle horizontal reference lines */}
+                  {[1, 0.5, 0].map((tick) => {
+                    const val = Math.round(maxMonthCommits * tick);
                     return (
-                      <div key={MONTHS[idx]} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end', gap: 5 }} title={`${MONTHS[idx]}: ${count} commits`}>
-                        <div
-                          style={{
-                            width: '100%',
-                            height: `${hPct}%`,
-                            borderRadius: '2px 2px 0 0',
-                            background: count > 100 ? 'var(--sage)' : count > 0 ? 'rgba(142, 158, 90, 0.55)' : 'rgba(242, 240, 236, 0.08)',
-                          }}
-                        />
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ink-subtle)' }}>
-                          {MONTHS[idx][0]}
+                      <div
+                        key={tick}
+                        aria-hidden="true"
+                        style={{
+                          position: 'absolute',
+                          left: 0,
+                          right: 0,
+                          bottom: `calc(1.35rem + ${tick * 104}px)`,
+                          borderBottom: tick === 0 ? '1px solid var(--border-strong)' : '1px dashed rgba(242, 240, 236, 0.07)',
+                          pointerEvents: 'none',
+                        }}
+                      >
+                        <span style={{ position: 'absolute', left: 0, top: -8, fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ink-subtle)', fontVariantNumeric: 'tabular-nums' }}>
+                          {val}
                         </span>
                       </div>
                     );
                   })}
+
+                  <div
+                    style={{
+                      position: 'relative',
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
+                      gap: '0.35rem',
+                      alignItems: 'end',
+                      height: 104,
+                      zIndex: 1,
+                    }}
+                  >
+                    {monthCounts.map((count, idx) => {
+                      const heightPx = count === 0 ? 2 : Math.max(8, Math.round((count / maxMonthCommits) * 104));
+                      const isHighlighted = inspectedIdx === idx;
+                      return (
+                        <button
+                          key={MONTHS[idx]}
+                          type="button"
+                          onMouseEnter={() => setActiveMonthIdx(idx)}
+                          onMouseLeave={() => setActiveMonthIdx(null)}
+                          onFocus={() => setActiveMonthIdx(idx)}
+                          onBlur={() => setActiveMonthIdx(null)}
+                          aria-label={`${MONTHS[idx]} 2026: ${count} commits`}
+                          style={{
+                            position: 'relative',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'flex-end',
+                            alignItems: 'center',
+                            height: '100%',
+                            padding: 0,
+                            border: 'none',
+                            background: 'transparent',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: '100%',
+                              height: heightPx,
+                              borderRadius: count === 0 ? 0 : '2px 2px 0 0',
+                              borderTop: isHighlighted && count > 0 ? '2px solid #f2f0ec' : 'none',
+                              background:
+                                count === 0
+                                  ? 'rgba(242, 240, 236, 0.12)'
+                                  : isHighlighted
+                                    ? 'linear-gradient(180deg, #e5635e 0%, rgba(184, 59, 56, 0.55) 100%)'
+                                    : 'linear-gradient(180deg, rgba(209, 77, 74, 0.82) 0%, rgba(145, 41, 39, 0.25) 100%)',
+                              transition: 'background 0.16s ease, opacity 0.16s ease',
+                            }}
+                          />
+                          <span
+                            style={{
+                              position: 'absolute',
+                              bottom: -20,
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: '0.62rem',
+                              color: isHighlighted ? 'var(--ink)' : 'var(--ink-subtle)',
+                              fontWeight: isHighlighted ? 600 : 400,
+                            }}
+                          >
+                            {MONTHS[idx][0]}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
-              {/* Weekly EKG activity sparkline */}
-              {ekg.length > 0 && (
-                <div style={{ marginTop: '1.1rem', paddingTop: '0.9rem', borderTop: '1px solid var(--border)' }}>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-subtle)', marginBottom: '0.45rem' }}>
-                    64-WEEK OUTPUT PULSE
-                  </div>
-                  <svg viewBox={`0 0 ${ekg.length * 6} 28`} width="100%" height="28" role="img" aria-label="Weekly commit activity pulse" style={{ display: 'block' }}>
-                    {ekg.map((val, idx) => {
-                      const bh = val === 0 ? 2 : Math.max(4, Math.round((val / maxEkg) * 26));
-                      return (
-                        <rect
-                          key={idx}
-                          x={idx * 6}
-                          y={28 - bh}
-                          width={4}
-                          height={bh}
-                          rx={1}
-                          fill={val > 0 ? '#5a9e8c' : 'rgba(242, 240, 236, 0.1)'}
-                        />
-                      );
-                    })}
-                  </svg>
-                </div>
-              )}
-
-              {/* Quick public repo links */}
+              {/* Clean Architectural Public Repositories Table */}
               {featuredRepos.length > 0 && (
-                <div style={{ marginTop: '1rem', paddingTop: '0.9rem', borderTop: '1px solid var(--border)', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  {featuredRepos.map((repo) => (
-                    <a
-                      key={repo.name}
-                      href={repo.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.45rem',
-                        padding: '0.35rem 0.65rem',
-                        borderRadius: 5,
-                        border: '1px solid var(--border)',
-                        background: 'var(--surface)',
-                        textDecoration: 'none',
-                        fontSize: '0.78rem',
-                        color: 'var(--ink-muted)',
-                      }}
-                    >
-                      <span style={{ color: 'var(--ink)', fontWeight: 500 }}>{repo.name}</span>
-                      {repo.stars > 0 && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: 'var(--brass)', fontFamily: 'var(--font-mono)', fontSize: '0.7rem' }}>
-                          <Star size={11} /> {repo.stars}
+                <div style={{ marginTop: '1.1rem', borderTop: '1px solid var(--border)' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ink-subtle)', letterSpacing: '0.09em', paddingBlock: '0.75rem 0.4rem' }}>
+                    FEATURED PUBLIC REPOSITORIES
+                  </div>
+                  {featuredRepos.map((repo) => {
+                    const langColor = LANG_COLORS[repo.language] || 'var(--ink-subtle)';
+                    return (
+                      <a
+                        key={repo.name}
+                        href={repo.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'minmax(0, 1fr) auto auto',
+                          alignItems: 'center',
+                          gap: '0.75rem',
+                          paddingBlock: '0.58rem',
+                          borderTop: '1px solid rgba(242, 240, 236, 0.06)',
+                          textDecoration: 'none',
+                          fontSize: '0.84rem',
+                        }}
+                      >
+                        <span style={{ color: 'var(--ink)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {repo.name}
                         </span>
-                      )}
-                    </a>
-                  ))}
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: langColor }}>
+                          {repo.language || 'Code'}
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: repo.stars > 0 ? 'var(--brass)' : 'var(--ink-subtle)', fontVariantNumeric: 'tabular-nums', minWidth: 42, justifyContent: 'flex-end' }}>
+                          {repo.stars > 0 ? (
+                            <>
+                              <Star size={11} /> {repo.stars}
+                            </>
+                          ) : (
+                            <ArrowUpRight size={13} />
+                          )}
+                        </span>
+                      </a>
+                    );
+                  })}
                 </div>
               )}
             </div>

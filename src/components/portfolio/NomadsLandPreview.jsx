@@ -442,11 +442,7 @@ export default function NomadsLandPreview() {
           Nomad’s Land
         </h2>
 
-        <a
-          href="/nomadsland/"
-          className="pf-btn-primary"
-          style={{ background: 'var(--teal)', borderColor: 'var(--teal)', color: '#06110e' }}
-        >
+        <a href="/nomadsland/" className="pf-btn-primary">
           Play Nomad’s Land <ArrowUpRight size={17} />
         </a>
       </div>
@@ -472,7 +468,7 @@ export default function NomadsLandPreview() {
         style={{
           position: 'relative',
           overflow: 'clip',
-          borderColor: 'rgba(90, 158, 140, 0.3)',
+          borderColor: 'rgba(209, 77, 74, 0.28)',
           boxShadow: '0 24px 60px rgba(0, 0, 0, 0.55)',
         }}
       >

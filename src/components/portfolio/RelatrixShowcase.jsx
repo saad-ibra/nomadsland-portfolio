@@ -104,7 +104,7 @@ export default function RelatrixShowcase() {
 
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ink-subtle)', borderTop: '1px solid var(--border)', width: '100%', paddingTop: '0.75rem', display: 'flex', justifyContent: 'space-between' }}>
               <span>OFFLINE-FIRST · ENCRYPTED</span>
-              <span style={{ color: 'var(--sage)' }}>63 ★ ON GITHUB</span>
+              <span style={{ color: 'var(--brass)' }}>63 ★ ON GITHUB</span>
             </div>
           </div>
         </div>
