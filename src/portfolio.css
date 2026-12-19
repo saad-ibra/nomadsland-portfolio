@@ -14,6 +14,7 @@
   --plum: #7e6a8c;
   --rose: #e06b68;
   --teal: #d14d4a;
+  --font-display: 'Instrument Serif', Georgia, serif;
   --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -178,17 +179,16 @@ a {
     0 1px 0 #4a100f;
 }
 
-/* Dark Analogue Minimalism Hero Stage */
+/* Integrated Cartographic Contour Hero Stage */
 .pf-hero {
   position: relative;
-  min-height: clamp(78svh, 88svh, 920px);
+  min-height: clamp(74svh, 84svh, 880px);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding-block: clamp(5rem, 12vh, 8.5rem) clamp(4rem, 9vh, 6.5rem);
-  border-bottom: 1px solid var(--border);
+  justify-content: center;
+  padding-block: clamp(5rem, 11vh, 8.5rem) clamp(4rem, 9vh, 6.5rem);
   overflow: clip;
-  background: #090909;
+  background: transparent;
 }
 
 .pf-hero-inner {
@@ -201,25 +201,39 @@ a {
 }
 
 .pf-hero-display {
-  font-size: clamp(3.5rem, 1.8rem + 7.2vw, 7.25rem);
-  font-weight: 500;
-  letter-spacing: -0.045em;
+  font-family: var(--font-display);
+  font-size: clamp(4.25rem, 2rem + 8.5vw, 8.75rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
   line-height: 0.96;
   margin: 0;
-  color: #eceae4;
+  color: #f2f0ec;
+  mix-blend-mode: difference;
   text-wrap: balance;
 }
 
+.pf-hero-surname {
+  font-style: italic;
+  color: #e6dfd2;
+  padding-left: 0.06em;
+}
+
+.pf-hero-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .pf-hero-display {
-    animation: pfHeroQuietFade 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .pf-hero-char {
+    animation: pfHeroCharIn 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--char-i, 0) * 42ms);
   }
 }
 
-@keyframes pfHeroQuietFade {
+@keyframes pfHeroCharIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(28px);
   }
   to {
     opacity: 1;

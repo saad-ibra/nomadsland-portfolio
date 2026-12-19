@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowUpRight, Briefcase, Gamepad2, GitBranch, Mail, Play } from 'lucide-react';
 import CartographicBackdrop from './components/portfolio/CartographicBackdrop';
+import DynamicCursor from './components/portfolio/DynamicCursor';
 import HeroBackdrop from './components/portfolio/HeroBackdrop';
 import AboutSection from './components/portfolio/AboutSection';
 import NomadsLandPreview from './components/portfolio/NomadsLandPreview';
@@ -15,16 +16,37 @@ import {
 import ResumeSection from './components/portfolio/ResumeSection';
 import PortfolioContact from './components/portfolio/PortfolioContact';
 
+const HERO_FIRST = ['S', 'a', 'a', 'd'];
+const HERO_LAST = ['I', 'b', 'r', 'a'];
+
 export default function PortfolioApp() {
   const meterRef = useRef(null);
+  const heroTitleRef = useRef(null);
+  const charRefs = useRef([]);
   const { githubData, goodreadsData } = usePortfolioTelemetry();
 
   useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const updateMeter = () => {
-      if (!meterRef.current) return;
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const progress = Math.max(0, Math.min(1, window.scrollY / max));
-      meterRef.current.style.transform = `scaleX(${progress})`;
+      const y = window.scrollY;
+      if (meterRef.current) {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.max(0, Math.min(1, y / max));
+        meterRef.current.style.transform = `scaleX(${progress})`;
+      }
+
+      if (!reduced && heroTitleRef.current) {
+        const p = Math.max(0, Math.min(1, y / 520));
+        heroTitleRef.current.style.letterSpacing = `${(-0.025 + p * 0.055).toFixed(4)}em`;
+        charRefs.current.forEach((el, idx) => {
+          if (!el) return;
+          const weight = 1 + (idx % 3) * 0.35 + idx * 0.08;
+          const shiftY = -p * 42 * weight;
+          const fade = Math.max(0, 1 - p * 1.18);
+          el.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+          el.style.opacity = fade.toFixed(3);
+        });
+      }
     };
     updateMeter();
     window.addEventListener('scroll', updateMeter, { passive: true });
@@ -37,6 +59,7 @@ export default function PortfolioApp() {
 
   return (
     <div className="pf-shell">
+      <DynamicCursor />
       <CartographicBackdrop />
       <div className="pf-grain" aria-hidden="true" />
       <i className="pf-scroll-meter" ref={meterRef} aria-hidden="true" />
@@ -62,12 +85,32 @@ export default function PortfolioApp() {
       </header>
 
       <main style={{ position: 'relative', zIndex: 10 }}>
-        {/* Dark analogue minimalism hero: strictly the name, generous space, living water study */}
-        <section className="pf-hero" aria-labelledby="intro-heading">
+        {/* Integrated Cartographic & Kinetic Editorial Typography Hero */}
+        <section className="pf-hero" data-cursor="hero" aria-labelledby="intro-heading">
           <HeroBackdrop />
           <div className="pf-hero-inner">
-            <h1 id="intro-heading" className="pf-hero-display">
-              Saad Ibra
+            <h1 id="intro-heading" ref={heroTitleRef} className="pf-hero-display">
+              {HERO_FIRST.map((ch, idx) => (
+                <span
+                  key={`f-${idx}`}
+                  ref={(el) => { charRefs.current[idx] = el; }}
+                  style={{ display: 'inline-block', willChange: 'transform, opacity' }}
+                >
+                  <span className="pf-hero-char" style={{ '--char-i': idx }}>{ch}</span>
+                </span>
+              ))}
+              {'\u00A0'}
+              <span className="pf-hero-surname">
+                {HERO_LAST.map((ch, idx) => (
+                  <span
+                    key={`l-${idx}`}
+                    ref={(el) => { charRefs.current[HERO_FIRST.length + idx] = el; }}
+                    style={{ display: 'inline-block', willChange: 'transform, opacity' }}
+                  >
+                    <span className="pf-hero-char" style={{ '--char-i': HERO_FIRST.length + idx }}>{ch}</span>
+                  </span>
+                ))}
+              </span>
             </h1>
           </div>
         </section>

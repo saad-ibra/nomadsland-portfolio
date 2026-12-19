@@ -203,8 +203,9 @@ function HeroPanel() {
       <h1
         className="rltx-hero-title"
         style={{
-          fontSize: 'clamp(48px, 14vw, 96px)', fontWeight: 700, margin: 0,
-          letterSpacing: '-0.04em', lineHeight: 1, color: '#fff',
+          fontFamily: "'Instrument Serif', Georgia, serif",
+          fontSize: 'clamp(56px, 14vw, 112px)', fontWeight: 400, margin: 0,
+          letterSpacing: '-0.025em', lineHeight: 0.96, color: '#fff',
           display: 'flex',
         }}
       >

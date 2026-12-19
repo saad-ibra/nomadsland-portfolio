@@ -104,7 +104,7 @@ export function LatestCommitsSection({ githubData }) {
   if (latestCommits.length === 0) return null;
 
   return (
-    <section id="commits" className="pf-section" aria-labelledby="commits-heading">
+    <section id="commits" data-cursor="telemetry" className="pf-section" aria-labelledby="commits-heading">
       <div
         style={{
           display: 'flex',
@@ -247,7 +247,7 @@ export function GithubActivitySection({ githubData }) {
   const featuredRepos = (githubData?.repos || []).filter((r) => !r.isPrivate).slice(0, 4);
 
   return (
-    <section id="activity" className="pf-section" aria-labelledby="activity-heading">
+    <section id="activity" data-cursor="telemetry" className="pf-section" aria-labelledby="activity-heading">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
         <h2 id="activity-heading" className="pf-h2">
           GitHub Activity

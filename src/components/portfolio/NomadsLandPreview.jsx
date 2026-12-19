@@ -473,6 +473,7 @@ export default function NomadsLandPreview({ nested = false }) {
 
       {/* Wide landscape live game canvas window */}
       <div
+        data-cursor="retro"
         className="pf-frame"
         style={{
           position: 'relative',

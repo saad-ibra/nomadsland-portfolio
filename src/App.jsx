@@ -7,6 +7,7 @@ import NomadshomeScene from './scenes/NomadshomeScene.jsx';
 import MusicRoomScene from './scenes/MusicRoomScene.jsx';
 import SceneTransition from './components/ui/SceneTransition.jsx';
 import LoadingScreen from './components/ui/LoadingScreen.jsx';
+import DynamicCursor from './components/portfolio/DynamicCursor.jsx';
 import { GameProvider, useGame } from './context/GameContext.jsx';
 
 import { getSharedAudioCtx } from './engine/sfx.js';
@@ -91,6 +92,9 @@ function AppShell() {
       boxSizing: 'border-box',
       position: 'relative'
     }}>
+      {/* Pixel-art retro cursor inside Nomad's Land game world */}
+      <DynamicCursor defaultShape="retro" />
+
       {/* Loading Screen Overlay */}
       {showLoadingScreen && (
         <LoadingScreen

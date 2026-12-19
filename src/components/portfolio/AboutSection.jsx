@@ -7,6 +7,7 @@ export default function AboutSection() {
         {/* Authentic hand-drawn pen sketches + subtle figure annotations */}
         <figure style={{ margin: 0 }}>
           <div
+            data-cursor="sketch"
             className="pf-frame"
             style={{
               position: 'relative',

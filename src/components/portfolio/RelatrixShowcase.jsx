@@ -32,6 +32,7 @@ export default function RelatrixShowcase({ nested = false }) {
       <div className="pf-split-editorial">
         {/* Embedded Architectural Specimen mirroring Relatrix's visual grammar inside an isolated frame */}
         <div
+          data-cursor="graph"
           className="pf-frame"
           style={{
             padding: 'clamp(1.5rem, 3vw, 2.25rem)',
