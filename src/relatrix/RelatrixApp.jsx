@@ -203,7 +203,7 @@ function HeroPanel() {
       <h1
         className="rltx-hero-title"
         style={{
-          fontSize: 'clamp(48px, 14vw, 96px)', fontWeight: 800, margin: 0,
+          fontSize: 'clamp(48px, 14vw, 96px)', fontWeight: 700, margin: 0,
           letterSpacing: '-0.04em', lineHeight: 1, color: '#fff',
           display: 'flex',
         }}
@@ -883,7 +883,7 @@ export default function RelatrixApp() {
   }, []);
 
   return (
-    <div style={{ background: C.bg, color: C.text, fontFamily: "'Host Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+    <div style={{ background: C.bg, color: C.text, fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
       <style>{`
         *, *::before, *::after { box-sizing: border-box; }
         html { scroll-behavior: auto; }

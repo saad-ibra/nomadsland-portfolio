@@ -3,7 +3,11 @@ import { ArrowLeft } from 'lucide-react';
 import { BLOG_POSTS } from '../data/posts';
 
 export default function BlogApp() {
-  const [selectedPostId, setSelectedPostId] = useState(null);
+  const [selectedPostId, setSelectedPostId] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    const param = new URLSearchParams(window.location.search).get('post');
+    return BLOG_POSTS.some((p) => p.id === param) ? param : null;
+  });
 
   useEffect(() => {
     // Remove the global body styling from App.css just in case

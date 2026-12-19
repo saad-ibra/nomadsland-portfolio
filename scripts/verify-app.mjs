@@ -80,6 +80,9 @@ async function run() {
     await page.evaluate(() => document.getElementById('relatrix')?.scrollIntoView({ behavior: 'instant' }));
     await new Promise((r) => setTimeout(r, 350));
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '00_portfolio_relatrix.png') });
+    await page.evaluate(() => document.getElementById('blogs')?.scrollIntoView({ behavior: 'instant' }));
+    await new Promise((r) => setTimeout(r, 350));
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '00_portfolio_blogs.png') });
     await page.evaluate(() => document.getElementById('activity')?.scrollIntoView({ behavior: 'instant' }));
     await new Promise((r) => setTimeout(r, 1200));
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '00_portfolio_activity.png') });

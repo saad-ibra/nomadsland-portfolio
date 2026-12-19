@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, BookOpen, Briefcase, Gamepad2, GitBranch, Mail } from 'lucide-react';
+import { ArrowUpRight, Briefcase, Gamepad2, GitBranch, Mail } from 'lucide-react';
 import CartographicBackdrop from './components/portfolio/CartographicBackdrop';
 import NomadsLandPreview from './components/portfolio/NomadsLandPreview';
 import RelatrixShowcase from './components/portfolio/RelatrixShowcase';
@@ -48,7 +48,7 @@ export default function PortfolioApp() {
           <nav className="pf-nav" aria-label="Primary navigation">
             <a href="#nomadsland" className="pf-nav-link">World</a>
             <a href="#relatrix" className="pf-nav-link pf-nav-hide-sm">Relatrix</a>
-            <a href="#activity" className="pf-nav-link pf-nav-hide-sm">Activity</a>
+            <a href="#blogs" className="pf-nav-link pf-nav-hide-sm">Gazette</a>
             <a href="#contact" className="pf-nav-link">Contact</a>
             <a href="/nomadsland/" className="pf-nav-play">
               <Gamepad2 size={14} color="#8e9e5a" /> Play
@@ -58,82 +58,18 @@ export default function PortfolioApp() {
       </header>
 
       <main className="pf-main">
-        {/* Hero / Introduction */}
-        <section className="pf-section" style={{ paddingTop: 'clamp(4rem, 9vw, 7rem)' }} aria-labelledby="intro-heading">
-          <div className="pf-hero-grid">
-            <div>
-              <p className="pf-eyebrow">
-                Bengaluru · Cloud, Applied AI &amp; Independent Software
-              </p>
-              <h1 id="intro-heading" className="pf-h1">
-                Saad Ibra
-              </h1>
-              <p className="pf-lead" style={{ marginTop: '1.25rem' }}>
-                Software engineer working across enterprise Azure integrations, Dynamics 365 F&amp;O automation, and applied AI orchestration at <strong>sa.global</strong>. Outside client systems, I build local-first tools like <strong>Relatrix</strong> and playable worlds like <strong>Nomad’s Land</strong>.
-              </p>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', marginTop: '1.75rem' }}>
-                <a href="/nomadsland/" className="pf-btn-primary">
-                  <Gamepad2 size={17} /> Play Nomad’s Land <ArrowUpRight size={16} />
-                </a>
-                <a
-                  href="https://github.com/saad-ibra"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pf-btn-secondary"
-                >
-                  <GitBranch size={15} /> GitHub
-                </a>
-                <a
-                  href="https://linkedin.com/in/saadibrahimkhan"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pf-btn-secondary"
-                >
-                  <Briefcase size={15} /> LinkedIn
-                </a>
-                <a
-                  href="https://www.goodreads.com/user/show/198640001"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pf-btn-secondary"
-                >
-                  <BookOpen size={15} /> Goodreads
-                </a>
-                <a href="#contact" className="pf-btn-secondary">
-                  <Mail size={15} /> Contact
-                </a>
-              </div>
-            </div>
-
-            {/* Clean Architectural Ledger (replaces boxy hero metric cards) */}
-            <aside aria-label="Profile overview ledger" className="pf-ledger">
-              <div className="pf-ledger-row">
-                <span className="pf-ledger-key">Current Role</span>
-                <span className="pf-ledger-val">Software Engineer Trainee · sa.global</span>
-              </div>
-              <div className="pf-ledger-row">
-                <span className="pf-ledger-key">Focus</span>
-                <span className="pf-ledger-val">Azure Logic Apps · Applied AI · Kotlin</span>
-              </div>
-              <div className="pf-ledger-row">
-                <span className="pf-ledger-key">Flagship OSS</span>
-                <span className="pf-ledger-val">
-                  <a href="/relatrix/" style={{ color: 'var(--sage)', textDecoration: 'underline', textUnderlineOffset: 3 }}>
-                    Relatrix (63 ★)
-                  </a>
-                </span>
-              </div>
-              <div className="pf-ledger-row">
-                <span className="pf-ledger-key">Education</span>
-                <span className="pf-ledger-val">B.E. CS &amp; Design · DSCE 2025</span>
-              </div>
-              <div className="pf-ledger-row">
-                <span className="pf-ledger-key">Patent</span>
-                <span className="pf-ledger-val">SEMS · App. No. 202241069889</span>
-              </div>
-            </aside>
-          </div>
+        {/* Clean restrained personal introduction */}
+        <section
+          className="pf-section"
+          style={{ paddingTop: 'clamp(4rem, 9vw, 6.5rem)', paddingBottom: 'clamp(2.75rem, 6vw, 4.5rem)' }}
+          aria-labelledby="intro-heading"
+        >
+          <h1 id="intro-heading" className="pf-h1">
+            Saad Ibra
+          </h1>
+          <p className="pf-lead" style={{ marginTop: '1rem' }}>
+            Software engineer building local-first tools, spatial interfaces, and interactive worlds.
+          </p>
         </section>
 
         {/* Nomad's Land Interactive World Centrepiece */}
@@ -142,11 +78,43 @@ export default function PortfolioApp() {
         {/* Relatrix Feature Showcase */}
         <RelatrixShowcase />
 
-        {/* Selected Work, GitHub Contributions & Goodreads Shelf */}
+        {/* The Nomad's Land Gazette (auto-populated from posts.js), GitHub Activity & Goodreads */}
         <WorkAndTelemetry />
 
         {/* Simple Accessible Contact Form */}
         <PortfolioContact />
+
+        {/* Bottom Primary Navigation / External Buttons (Play Nomad's Land, GitHub, LinkedIn, Contact — excluding Goodreads) */}
+        <section
+          className="pf-section"
+          style={{ paddingBlock: 'clamp(2.25rem, 5vw, 3.5rem)' }}
+          aria-label="Primary destinations"
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+            <a href="/nomadsland/" className="pf-btn-primary">
+              <Gamepad2 size={17} /> Play Nomad’s Land <ArrowUpRight size={16} />
+            </a>
+            <a
+              href="https://github.com/saad-ibra"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pf-btn-secondary"
+            >
+              <GitBranch size={15} /> GitHub
+            </a>
+            <a
+              href="https://linkedin.com/in/saadibrahimkhan"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pf-btn-secondary"
+            >
+              <Briefcase size={15} /> LinkedIn
+            </a>
+            <a href="#contact" className="pf-btn-secondary">
+              <Mail size={15} /> Contact
+            </a>
+          </div>
+        </section>
       </main>
 
       <footer

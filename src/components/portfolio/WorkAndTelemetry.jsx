@@ -1,50 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, BookOpen, GitBranch, Lock, Star } from 'lucide-react';
+import { ArrowUpRight, BookOpen, GitBranch, Lock, Newspaper, Star } from 'lucide-react';
+import { BLOG_POSTS } from '../../data/posts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-const SELECTED_WORK = [
-  {
-    category: 'Enterprise / AI',
-    title: 'sa.global — Azure Integration & Applied AI',
-    summary:
-      'Production bi-directional Dynamics 365 F&O integration via Azure Logic Apps, automated PDF extraction with Form Recognizer, GPT risk scoring pipelines, and Power Automate Teams escalation.',
-    meta: '2025 – 2026',
-    url: 'https://linkedin.com/in/saadibrahimkhan',
-  },
-  {
-    category: 'Mobile / Flutter',
-    title: 'Tend — Mindful Daily Rhythm',
-    summary:
-      'Cross-platform personal productivity and daily rhythm tracker engineered in Dart and Flutter for calm focus tracking.',
-    meta: 'Dart · Flutter',
-    url: 'https://github.com/saad-ibra/Tend',
-  },
-  {
-    category: 'Backend / ML',
-    title: 'Integration Failure Classification API',
-    summary:
-      'Python classification service categorizing enterprise integration failure logs into actionable triage buckets.',
-    meta: 'Python · 1 ★',
-    url: 'https://github.com/saad-ibra/integration-failure-classification-api',
-  },
-  {
-    category: 'Patent · Research',
-    title: 'Sustainable Energy Monitoring System (SEMS)',
-    summary:
-      'IoT-based real-time energy monitoring system built on Raspberry Pi (Patent App. No. 202241069889) alongside Best Project of Social Relevance (DSCE 2024).',
-    meta: 'Patent · DSCE Award',
-    url: null,
-  },
-  {
-    category: 'Editorial',
-    title: 'The Nomad’s Land Gazette — Essays',
-    summary:
-      'Long-form notes and reviews, starting with "Facing mortality through: The Schopenhauer Cure" by Irvin D. Yalom.',
-    meta: 'Writing',
-    url: '/blogs/',
-  },
-];
 
 export default function WorkAndTelemetry() {
   const [githubData, setGithubData] = useState(null);
@@ -85,55 +43,67 @@ export default function WorkAndTelemetry() {
 
   return (
     <>
-      {/* Selected Work Index */}
-      <section id="work" className="pf-section" aria-labelledby="work-heading">
-        <div style={{ marginBottom: '1.75rem' }}>
-          <p className="pf-eyebrow">Engineering &amp; Writing</p>
-          <h2 id="work-heading" className="pf-h2">
-            Selected Work &amp; Notes
-          </h2>
+      {/* Writing / The Nomad's Land Gazette — automatically syncs with src/data/posts.js */}
+      <section id="blogs" className="pf-section" aria-labelledby="blogs-heading">
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+            gap: '1rem',
+            flexWrap: 'wrap',
+            marginBottom: '1.75rem',
+          }}
+        >
+          <div>
+            <p className="pf-eyebrow" style={{ color: 'var(--terracotta)' }}>
+              Dispatches · Automatic Archive
+            </p>
+            <h2 id="blogs-heading" className="pf-h2">
+              The Nomad’s Land Gazette
+            </h2>
+          </div>
+
+          <a
+            href="/blogs/"
+            className="pf-btn-secondary"
+            style={{ minHeight: 38, padding: '0.4rem 0.85rem', fontSize: '0.8125rem' }}
+          >
+            <Newspaper size={14} /> Open Gazette <ArrowUpRight size={14} />
+          </a>
         </div>
 
         <div>
-          {SELECTED_WORK.map((item) => {
-            const inner = (
-              <>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--sage)' }}>
-                  {item.category}
-                </span>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '1.05rem', letterSpacing: '-0.015em', color: 'var(--ink)' }}>
-                    {item.title}
-                  </div>
-                  <p style={{ margin: '0.35rem 0 0', fontSize: '0.9rem', color: 'var(--ink-muted)', maxWidth: '62ch', lineHeight: 1.55 }}>
-                    {item.summary}
-                  </p>
-                </div>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', color: 'var(--ink-subtle)', display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
-                  {item.meta}
-                  {item.url && <ArrowUpRight size={14} />}
-                </span>
-              </>
-            );
-
-            if (!item.url) {
-              return (
-                <div key={item.title} className="pf-work-row">
-                  {inner}
-                </div>
-              );
-            }
-
-            const external = item.url.startsWith('http');
+          {BLOG_POSTS.map((post) => {
+            const excerpt = post.content?.[0] || '';
             return (
               <a
-                key={item.title}
-                href={item.url}
-                target={external ? '_blank' : undefined}
-                rel={external ? 'noopener noreferrer' : undefined}
+                key={post.id}
+                href={`/blogs/?post=${encodeURIComponent(post.id)}`}
                 className="pf-work-row"
               >
-                {inner}
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', letterSpacing: '0.06em', color: 'var(--ink-subtle)' }}>
+                  <div>{post.date}</div>
+                  {post.readTime && <div style={{ marginTop: 2 }}>{post.readTime}</div>}
+                </div>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: '1.12rem', letterSpacing: '-0.015em', color: 'var(--ink)' }}>
+                    {post.title}
+                  </div>
+                  {post.subtitle && (
+                    <div style={{ fontSize: '0.875rem', color: 'var(--brass)', marginTop: 2 }}>
+                      {post.subtitle}
+                    </div>
+                  )}
+                  {excerpt && (
+                    <p style={{ margin: '0.45rem 0 0', fontSize: '0.9rem', color: 'var(--ink-muted)', maxWidth: '64ch', lineHeight: 1.55 }}>
+                      {excerpt.length > 190 ? `${excerpt.slice(0, 190).replace(/\s+\S*$/, '')}…` : excerpt}
+                    </p>
+                  )}
+                </div>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', color: 'var(--sage)', display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
+                  Read issue <ArrowUpRight size={14} />
+                </span>
               </a>
             );
           })}
@@ -156,8 +126,8 @@ export default function WorkAndTelemetry() {
                 href="https://github.com/saad-ibra"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pf-btn-secondary"
-                style={{ minHeight: 38, padding: '0.4rem 0.85rem', fontSize: '0.8125rem' }}
+                className="pf-text-link"
+                style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}
               >
                 <GitBranch size={14} /> @saad-ibra <ArrowUpRight size={14} />
               </a>
@@ -260,7 +230,7 @@ export default function WorkAndTelemetry() {
                 </div>
               )}
 
-              {/* Quick public repo pills */}
+              {/* Quick public repo links */}
               {featuredRepos.length > 0 && (
                 <div style={{ marginTop: '1rem', paddingTop: '0.9rem', borderTop: '1px solid var(--border)', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                   {featuredRepos.map((repo) => (
@@ -306,8 +276,8 @@ export default function WorkAndTelemetry() {
                 href="https://www.goodreads.com/user/show/198640001"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pf-btn-secondary"
-                style={{ minHeight: 38, padding: '0.4rem 0.85rem', fontSize: '0.8125rem' }}
+                className="pf-text-link"
+                style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', borderBottomColor: 'rgba(196, 168, 78, 0.5)' }}
               >
                 <BookOpen size={14} /> Goodreads Profile <ArrowUpRight size={14} />
               </a>

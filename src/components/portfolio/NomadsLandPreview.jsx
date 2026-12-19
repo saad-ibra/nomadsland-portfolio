@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { ArrowUpRight, Compass, Pause, Play, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import { MAP, MAP_COLS, MAP_ROWS, SHOPS, VILLAGE_PROPS, getTreeOffset, getLabTreeBlight } from '../../data/village';
 import { TILE } from '../../engine/constants';
 import { SHEETS, SPRITES } from '../../engine/spriteAtlas';
@@ -7,79 +7,34 @@ import { loadImages } from '../../engine/assetLoader';
 import { prebakeVillageTerrain } from '../../hooks/useTerrainCanvas';
 
 const WAYPOINTS = [
-  {
-    id: 'village',
-    label: 'Archipelago Overview',
-    sceneParam: 'village',
-    col: 18,
-    row: 19,
-    summary: 'Five hand-stitched islands connected by timber bridges, coastal mini-docks, and a navigable sailboat channel.',
-  },
-  {
-    id: 'nomadshome',
-    label: 'Nomad’s Home',
-    sceneParam: 'nomadshome',
-    col: 8,
-    row: 28,
-    summary: 'Start inside the study with Saad’s interactive resume ledger, sketchbook desk, and direct post-office terminal.',
-  },
-  {
-    id: 'library',
-    label: 'The Library',
-    sceneParam: 'library',
-    col: 13,
-    row: 15,
-    summary: 'Live-synced Goodreads reading shelves inside a warm pixel-art study with sunlit tables and reading logs.',
-  },
-  {
-    id: 'lab',
-    label: 'The Lab',
-    sceneParam: 'lab',
-    col: 28,
-    row: 17,
-    summary: 'GitHub lab stations featuring 14 public and private repositories, seasonal commit rhythms, and experiment logs.',
-  },
-  {
-    id: 'newsroom',
-    label: 'The Press',
-    sceneParam: 'newsroom',
-    col: 8,
-    row: 7,
-    summary: 'Home of The Nomad’s Land Gazette — essays on philosophy, technology, and craft in broadsheet layout.',
-  },
-  {
-    id: 'musicroom',
-    label: 'Music Room',
-    sceneParam: 'musicroom',
-    col: 27,
-    row: 7,
-    summary: 'An original chiptune music room synthesized in real time via the Web Audio API.',
-  },
-  {
-    id: 'dock',
-    label: 'Harbor & Boat',
-    sceneParam: 'village',
-    col: 26,
-    row: 27,
-    summary: 'Board the sailboat from the main timber pier to cruise between islands and explore off-path coves.',
-  },
+  { id: 'village', label: 'Overview', sceneParam: 'village', col: 18, row: 19 },
+  { id: 'nomadshome', label: 'Nomad’s Home', sceneParam: 'nomadshome', col: 8, row: 28 },
+  { id: 'library', label: 'Library', sceneParam: 'library', col: 13, row: 15 },
+  { id: 'lab', label: 'Lab', sceneParam: 'lab', col: 28, row: 17 },
+  { id: 'newsroom', label: 'The Press', sceneParam: 'newsroom', col: 8, row: 7 },
+  { id: 'musicroom', label: 'Music Room', sceneParam: 'musicroom', col: 27, row: 7 },
+  { id: 'dock', label: 'Harbor', sceneParam: 'village', col: 26, row: 27 },
 ];
 
-// Gentle automated explorer patrol coordinates across connected bridges/paths
+// Walkable patrol coordinates strictly following dirt trails and central bridge
+// Direction rows on hero_player.png: down=0, right=1, up=2, left=3
 const PATROL_PATH = [
-  { col: 8, row: 29, dir: 1 },
-  { col: 12, row: 29, dir: 2 },
-  { col: 12, row: 23, dir: 3 },
-  { col: 8, row: 23, dir: 2 },
-  { col: 8, row: 19, dir: 1 },
-  { col: 28, row: 19, dir: 0 },
-  { col: 28, row: 27, dir: 2 },
-  { col: 28, row: 19, dir: 3 },
-  { col: 8, row: 19, dir: 0 },
-  { col: 8, row: 23, dir: 1 },
-  { col: 12, row: 23, dir: 0 },
-  { col: 12, row: 29, dir: 3 },
+  { col: 8, row: 29 },
+  { col: 12, row: 29 },
+  { col: 12, row: 23 },
+  { col: 8, row: 23 },
+  { col: 8, row: 19 },
+  { col: 28, row: 19 },
+  { col: 28, row: 27 },
+  { col: 28, row: 19 },
+  { col: 8, row: 19 },
+  { col: 8, row: 23 },
+  { col: 12, row: 23 },
+  { col: 12, row: 29 },
+  { col: 8, row: 29 },
 ];
+
+const WALK_STEP_COLS = [0, 1, 0, 3];
 
 const PREVIEW_SHEETS = [
   SHEETS.extLibrary.src,
@@ -125,7 +80,6 @@ export default function NomadsLandPreview() {
   const canvasRef = useRef(null);
   const [activeId, setActiveId] = useState('village');
   const [paused, setPaused] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   const [coords, setCoords] = useState({ col: 18, row: 19 });
 
   const camRef = useRef({
@@ -183,7 +137,6 @@ export default function NomadsLandPreview() {
           shipSideFront: loadedImgs[13],
         };
 
-        // Pre-paint Nomadshome matching VillageScene Buildings.jsx
         const off = document.createElement('canvas');
         off.width = 160;
         off.height = 160;
@@ -193,12 +146,9 @@ export default function NomadsLandPreview() {
         hctx.drawImage(imgs.indoorsRpg, 16 * 16, 2 * 16, 32, 32, 4, 124, 32, 32);
         hctx.drawImage(imgs.indoorsRpg, 18 * 16, 2 * 16, 32, 32, 124, 124, 32, 32);
         homeHouse = off;
-
-        setLoaded(true);
       })
       .catch(() => {});
 
-    // Compute cumulative patrol lengths for seamless NPC stroll
     const segLengths = [];
     let totalPatrolLen = 0;
     for (let i = 0; i < PATROL_PATH.length - 1; i++) {
@@ -209,6 +159,7 @@ export default function NomadsLandPreview() {
       totalPatrolLen += len;
     }
 
+    // Derive true velocity direction from segment delta (b - a) so left/right/up/down always match!
     const sampleExplorer = (dist) => {
       let rem = ((dist % totalPatrolLen) + totalPatrolLen) % totalPatrolLen;
       for (let i = 0; i < segLengths.length; i++) {
@@ -216,10 +167,18 @@ export default function NomadsLandPreview() {
           const t = segLengths[i] === 0 ? 0 : rem / segLengths[i];
           const a = PATROL_PATH[i];
           const b = PATROL_PATH[i + 1];
+          const dx = b.col - a.col;
+          const dy = b.row - a.row;
+          let dir = 0;
+          if (Math.abs(dx) >= Math.abs(dy)) {
+            dir = dx >= 0 ? 1 : 3;
+          } else {
+            dir = dy >= 0 ? 0 : 2;
+          }
           return {
-            x: (a.col + (b.col - a.col) * t) * TILE,
-            y: (a.row + (b.row - a.row) * t) * TILE,
-            dir: b.dir,
+            x: (a.col + dx * t) * TILE,
+            y: (a.row + dy * t) * TILE,
+            dir,
           };
         }
         rem -= segLengths[i];
@@ -268,7 +227,6 @@ export default function NomadsLandPreview() {
         ctx.drawImage(terrain.waterFrames[waterFrame], ox, oy, viewW, viewH, 0, 0, viewW, viewH);
         ctx.drawImage(terrain.landCanvas, ox, oy, viewW, viewH, 0, 0, viewW, viewH);
 
-        // Draw bridges
         for (const span of BRIDGE_SPANS) {
           const by = span.r * TILE - oy;
           for (let i = 0; i < span.count; i++) {
@@ -279,7 +237,6 @@ export default function NomadsLandPreview() {
           }
         }
 
-        // Depth-sorted buildings, props, trees, sailboat & wandering hero
         const drawQueue = [];
 
         for (const shop of SHOPS) {
@@ -303,7 +260,6 @@ export default function NomadsLandPreview() {
           });
         }
 
-        // Trees
         for (let r = 0; r < MAP_ROWS; r++) {
           for (let c = 0; c < MAP_COLS; c++) {
             const tile = MAP[r][c];
@@ -344,7 +300,6 @@ export default function NomadsLandPreview() {
           }
         }
 
-        // Nature props
         for (const p of VILLAGE_PROPS) {
           const sp = SPRITES[p.sprite];
           if (!sp || sp.sheet !== 'natureProps') continue;
@@ -361,7 +316,7 @@ export default function NomadsLandPreview() {
           });
         }
 
-        // Moored Sailboat rocking gently at the main pier (col 29, row 30)
+        // Moored sailboat gently rocking at main pier
         const boatBob = Math.sin(animTime * 0.0024) * 2.2;
         const boatRock = Math.sin(animTime * 0.0018) * 0.035;
         const boatX = 29 * TILE - ox;
@@ -378,15 +333,14 @@ export default function NomadsLandPreview() {
           },
         });
 
-        // Wandering Hero along archipelago bridges & trails
-        const heroState = sampleExplorer((animTime * 0.042) || 120);
-        const stepCol = paused || reducedMotion ? 0 : (Math.floor(animTime / 180) % 4);
+        // Wandering explorer along trails and central bridge (true directional sprite rows)
+        const heroState = sampleExplorer(animTime * 0.042);
+        const stepCol = paused || reducedMotion ? 0 : WALK_STEP_COLS[Math.floor(animTime / 180) % WALK_STEP_COLS.length];
         const hx = Math.round(heroState.x) - ox;
         const hy = Math.round(heroState.y) - 24 - oy;
         drawQueue.push({
           z: Math.round(heroState.y / TILE) * 10 + 4,
           paint: () => {
-            // Soft pixel oval shadow under explorer
             ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
             ctx.fillRect(hx + 6, hy + 49, 20, 5);
             ctx.drawImage(imgs.heroPlayer, stepCol * 16, heroState.dir * 32 + 2, 16, 28, hx, hy, 32, 56);
@@ -398,9 +352,8 @@ export default function NomadsLandPreview() {
           drawQueue[i].paint();
         }
 
-        // Subtle atmospheric leaf motes drifting across canopy
         if (!paused && !reducedMotion) {
-          ctx.fillStyle = 'rgba(246, 224, 154, 0.52)';
+          ctx.fillStyle = 'rgba(246, 224, 154, 0.5)';
           for (let i = 0; i < 8; i++) {
             const mx = ((i * 97 + animTime * (0.015 + (i % 3) * 0.005)) % (viewW + 40)) - 20;
             const my = ((i * 61 + Math.sin(animTime * 0.001 + i) * 18 + animTime * 0.008) % (viewH + 20)) - 10;
@@ -412,7 +365,6 @@ export default function NomadsLandPreview() {
       if (!paused && !reducedMotion) {
         rafId = requestAnimationFrame(render);
       } else {
-        // Keep gentle pointer camera easing even when world simulation is paused
         const cam = camRef.current;
         if (Math.abs(cam.targetX - cam.x) > 0.5 || Math.abs(cam.targetY - cam.y) > 0.5) {
           rafId = requestAnimationFrame(render);
@@ -475,55 +427,40 @@ export default function NomadsLandPreview() {
 
   return (
     <section id="nomadsland" className="pf-section" aria-labelledby="nomadsland-heading">
-      {/* Header row flanking the centrepiece */}
+      {/* Header row with title & single distinct primary Play CTA */}
       <div
         style={{
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          gap: '1.25rem 2rem',
-          marginBottom: '1.5rem',
+          alignItems: 'center',
+          gap: '1rem 2rem',
+          marginBottom: '1.25rem',
         }}
       >
-        <div style={{ maxWidth: '58ch' }}>
-          <p className="pf-eyebrow" style={{ color: 'var(--teal)' }}>
-            <Sparkles size={12} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
-            Interactive Centrepiece · 2D Pixel-Art RPG
-          </p>
-          <h2 id="nomadsland-heading" className="pf-h2">
-            Nomad’s Land
-          </h2>
-          <p className="pf-lead" style={{ marginTop: '0.6rem' }}>
-            My earlier portfolio built as a top-down 16-bit island world: sail across crystal shoals, browse synced reading shelves inside the Library, inspect codebases in the Lab, and listen to real-time Web Audio chiptune music.
-          </p>
-        </div>
+        <h2 id="nomadsland-heading" className="pf-h2">
+          Nomad’s Land
+        </h2>
 
-        <a href="/nomadsland/" className="pf-btn-primary" style={{ background: 'var(--teal)', borderColor: 'var(--teal)', color: '#06110e' }}>
+        <a
+          href="/nomadsland/"
+          className="pf-btn-primary"
+          style={{ background: 'var(--teal)', borderColor: 'var(--teal)', color: '#06110e' }}
+        >
           Play Nomad’s Land <ArrowUpRight size={17} />
         </a>
       </div>
 
-      {/* Waypoint selector strip */}
-      <div
-        role="group"
-        aria-label="Preview islands and landmarks"
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '0.45rem',
-          marginBottom: '0.9rem',
-        }}
-      >
+      {/* Borderless underline location tabs — visually distinct from primary CTA */}
+      <div role="group" aria-label="Jump camera to island location" className="pf-waypoint-tablist">
         {WAYPOINTS.map((wp) => (
           <button
             key={wp.id}
             type="button"
-            className="pf-waypoint-btn"
+            className="pf-waypoint-tab"
             aria-pressed={activeId === wp.id}
             onClick={() => focusWaypoint(wp)}
           >
-            <Compass size={12} style={{ opacity: activeId === wp.id ? 1 : 0.55 }} />
             {wp.label}
           </button>
         ))}
@@ -535,59 +472,35 @@ export default function NomadsLandPreview() {
         style={{
           position: 'relative',
           overflow: 'clip',
-          borderColor: 'rgba(90, 158, 140, 0.34)',
+          borderColor: 'rgba(90, 158, 140, 0.3)',
           boxShadow: '0 24px 60px rgba(0, 0, 0, 0.55)',
         }}
       >
-        {/* Top instrument telemetry bar */}
+        {/* Top bar — plain mono telemetry + subtle borderless Pause/Play toggle */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '0.55rem 0.9rem',
+            padding: '0.55rem 0.95rem',
             borderBottom: '1px solid var(--border)',
             background: 'rgba(11, 14, 13, 0.95)',
             fontFamily: 'var(--font-mono)',
             fontSize: '0.72rem',
-            color: 'var(--ink-muted)',
+            color: 'var(--ink-subtle)',
             gap: '0.75rem',
           }}
         >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span
-              aria-hidden="true"
-              style={{
-                width: 7,
-                height: 7,
-                borderRadius: '50%',
-                background: loaded ? 'var(--teal)' : 'var(--brass)',
-                boxShadow: loaded ? '0 0 8px rgba(90, 158, 140, 0.65)' : 'none',
-              }}
-            />
-            LIVE WORLD FEED · DRAG OR USE ARROW KEYS TO PAN
-          </span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <span style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--ink-subtle)' }}>
-              TILE ({coords.col}, {coords.row})
+          <span>DRAG OR USE ARROW KEYS TO PAN</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
+            <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+              ({coords.col}, {coords.row})
             </span>
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
               aria-label={paused ? 'Play world animation' : 'Pause world animation'}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                padding: '0.2rem 0.55rem',
-                borderRadius: 4,
-                border: '1px solid var(--border)',
-                background: 'var(--surface)',
-                color: 'var(--ink)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.7rem',
-                cursor: 'pointer',
-              }}
+              className="pf-inline-action"
             >
               {paused ? <Play size={11} /> : <Pause size={11} />}
               {paused ? 'Play' : 'Pause'}
@@ -638,38 +551,24 @@ export default function NomadsLandPreview() {
           />
         </div>
 
-        {/* Landmark contextual readout docked cleanly below canvas so 100% of world stays visible */}
+        {/* Minimal footer bar with inline underlined link (distinct from button styles) */}
         <div
           style={{
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '0.75rem 1.25rem',
-            padding: '0.85rem 1.1rem',
+            gap: '0.5rem 1rem',
+            padding: '0.7rem 0.95rem',
             borderTop: '1px solid var(--border)',
             background: 'rgba(11, 14, 13, 0.96)',
           }}
         >
-          <div style={{ minWidth: 0, flex: '1 1 280px' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', letterSpacing: '0.1em', color: 'var(--brass)', textTransform: 'uppercase' }}>
-              {activeWaypoint.label}
-            </div>
-            <p style={{ margin: '0.2rem 0 0', fontSize: '0.875rem', color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-              {activeWaypoint.summary}
-            </p>
-          </div>
-          <a
-            href={`/nomadsland/?scene=${activeWaypoint.sceneParam}`}
-            className="pf-btn-secondary"
-            style={{
-              minHeight: 38,
-              padding: '0.42rem 0.9rem',
-              fontSize: '0.8125rem',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Launch at {activeWaypoint.label} <ArrowUpRight size={14} />
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', letterSpacing: '0.08em', color: 'var(--brass)', textTransform: 'uppercase' }}>
+            {activeWaypoint.label}
+          </span>
+          <a href={`/nomadsland/?scene=${activeWaypoint.sceneParam}`} className="pf-text-link">
+            Enter {activeWaypoint.label} <ArrowUpRight size={14} />
           </a>
         </div>
       </div>
