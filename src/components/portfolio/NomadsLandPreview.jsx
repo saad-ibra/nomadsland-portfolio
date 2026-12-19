@@ -316,9 +316,10 @@ export default function NomadsLandPreview() {
           });
         }
 
-        // Moored sailboat gently rocking at main pier
-        const boatBob = Math.sin(animTime * 0.0024) * 2.2;
-        const boatRock = Math.sin(animTime * 0.0018) * 0.035;
+        // Moored sailboat stepping cleanly on retro 4-frame wave ticks matching VillageScene
+        const boatStep = Math.floor(animTime / 350) % 4;
+        const boatBob = [0, -2, -2, 0][boatStep];
+        const boatRock = [-1.5, 0, 1.5, 0][boatStep] * (Math.PI / 180);
         const boatX = 29 * TILE - ox;
         const boatY = 30 * TILE - 18 + boatBob - oy;
         drawQueue.push({

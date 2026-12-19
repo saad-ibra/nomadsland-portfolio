@@ -680,6 +680,7 @@ export default function VillageScene() {
   const boatHullZ = Math.floor(bRow) * 10 + 4;
   const playerZ   = pos.row * 10 + 6;
   const moveDurSec = (MOVE_COOLDOWN / 1000 / speedMultiplier).toFixed(3);
+  const sailDurSec = (MOVE_COOLDOWN / 1000 / (speedMultiplier * 1.5)).toFixed(3);
 
   return (
     <div ref={containerRef} style={{
@@ -698,7 +699,18 @@ export default function VillageScene() {
         @keyframes keycapGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.4); } }
         @keyframes beaconFlash { 0%,49%{opacity:1;box-shadow:0 0 8px 4px rgba(255,204,0,0.9)} 50%,100%{opacity:0.15;box-shadow:none} }
         @keyframes glowPulse { from { opacity: 0.5; transform: translateX(-50%) scale(1); } to { opacity: 1; transform: translateX(-50%) scale(1.1); } }
-        @keyframes floatBoat { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
+        @keyframes floatBoatIdle {
+          0%, 100% { transform: translate3d(0px, 0px, 0) rotate(-1.5deg); }
+          25%      { transform: translate3d(0px, -2px, 0) rotate(0deg); }
+          50%      { transform: translate3d(0px, -2px, 0) rotate(1.5deg); }
+          75%      { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+        }
+        @keyframes floatBoatSail {
+          0%, 100% { transform: translate3d(0px, 0px, 0) rotate(-2deg); }
+          25%      { transform: translate3d(0px, -2px, 0) rotate(0deg); }
+          50%      { transform: translate3d(0px, -3px, 0) rotate(2deg); }
+          75%      { transform: translate3d(0px, -1px, 0) rotate(0deg); }
+        }
       `}</style>
 
       <div style={{
@@ -758,7 +770,8 @@ export default function VillageScene() {
               const age = wakes.length - i;
               const tileType = MAP[w.r]?.[w.c];
               if (tileType !== 4) return null;
-              const alpha = Math.max(0, 0.72 - (age / 8) * 0.72);
+              const rawAlpha = Math.max(0, 0.72 - (age / 8) * 0.72);
+              const alpha = Math.round(rawAlpha * 4) / 4;
               return (
                 <div key={w.id} style={{
                   position: "absolute", left: w.c * TILE + 6, top: w.r * TILE + 18,
@@ -777,7 +790,7 @@ export default function VillageScene() {
             <div style={{
               position: "absolute", left: 0, top: 0,
               transform: `translate3d(${(isSailing ? pos.col - 0.5 : boatPos.col - 0.25) * TILE}px, ${(isSailing ? pos.row - 0.65 : boatPos.row - 0.55) * TILE}px, 0)`,
-              transition: isTransitioning ? "none" : `transform ${moveDurSec}s linear`,
+              transition: isTransitioning ? "none" : `transform ${isSailing ? `${sailDurSec}s steps(4, end)` : `${moveDurSec}s linear`}`,
               willChange: "transform",
               width: 64, height: 64,
               zIndex: isSailing ? Math.max(boatHullZ, playerZ) : boatHullZ,
@@ -807,7 +820,7 @@ export default function VillageScene() {
                 width: 64, height: 64,
                 display: "flex", alignItems: "center", justifyContent: "center",
                 transformOrigin: "center bottom",
-                animation: "floatBoat 2.2s ease-in-out infinite",
+                animation: isSailing ? "floatBoatSail 0.68s steps(1, end) infinite" : "floatBoatIdle 1.4s steps(1, end) infinite",
               }}>
                 <PixelSprite
                   sheet={boatSprite.back}
