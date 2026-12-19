@@ -17,7 +17,7 @@ export default function ResumeSection() {
       >
         <div>
           <h2 id="resume-heading" className="pf-h2">
-            Resume
+            Résumé
           </h2>
           <p className="pf-lead" style={{ marginTop: '0.5rem' }}>
             14 months shipping enterprise Microsoft Azure integrations &amp; applied AI workflows alongside local-first mobile and web software.
@@ -30,7 +30,7 @@ export default function ResumeSection() {
             download="Saad_Ibrahim_Khan_Resume.pdf"
             className="pf-btn-primary"
           >
-            <Download size={16} /> Download Resume (PDF)
+            <Download size={16} /> Download Résumé (PDF)
           </a>
           <a
             href={RESUME_URL}

@@ -69,11 +69,9 @@ export default function PortfolioApp() {
         <div className="pf-header-inner">
           <nav className="pf-nav" aria-label="Primary navigation">
             <a href="#about" className="pf-nav-link">About</a>
-            <a href="#commits" className="pf-nav-link pf-nav-hide-sm">Commits</a>
-            <a href="#activity" className="pf-nav-link pf-nav-hide-sm">GitHub</a>
             <a href="#projects" className="pf-nav-link">Projects</a>
+            <a href="#resume" className="pf-nav-link pf-nav-hide-sm">Résumé</a>
             <a href="#blogs" className="pf-nav-link pf-nav-hide-sm">Gazette</a>
-            <a href="#resume" className="pf-nav-link pf-nav-hide-sm">Resume</a>
             <a href="#contact" className="pf-nav-link">Contact</a>
           </nav>
 
@@ -139,14 +137,14 @@ export default function PortfolioApp() {
           <RelatrixShowcase nested />
         </section>
 
-        {/* 4. The Nomad's Land Gazette */}
+        {/* 4. Résumé Section with PDF Download */}
+        <ResumeSection />
+
+        {/* 5. The Nomad's Land Gazette */}
         <GazetteSection />
 
-        {/* 5. The Rest — Reading Shelf */}
+        {/* 6. The Rest — Reading Shelf */}
         <GoodreadsSection goodreadsData={goodreadsData} />
-
-        {/* 6. Resume Section with PDF Download */}
-        <ResumeSection />
 
         {/* 7. Simple Accessible Contact Form */}
         <PortfolioContact />

@@ -104,7 +104,7 @@ function SleepingPlayerOnBed() {
 }
 
 const FURNITURE = [
-  { col: 7, row: 7, type: "resume", label: "My Resume", w: 1, h: 1, collision: true },
+  { col: 7, row: 7, type: "resume", label: "My Résumé", w: 1, h: 1, collision: true },
   { col: 1, row: 1, type: "bed", label: "Cozy Bed", w: 3, h: 4, collision: true },
   { col: 4, row: 1, type: "nightstand", label: "Nightstand", w: 1, h: 1, collision: true },
   { col: 1, row: 5, type: "plant", label: "Cactus", w: 1, h: 1, collision: true },
@@ -726,7 +726,7 @@ export default function NomadshomeScene() {
     
     const item = FURNITURE.find(f => checkC >= f.col && checkC < f.col + f.w && checkR >= f.row && checkR < f.row + f.h);
     if (item) {
-      if (item.type === "resume") return "READ RESUME";
+      if (item.type === "resume") return "READ RÉSUMÉ";
       if (item.type === "pc_desk") return "EXAMINE PC";
       if (item.type === "bed") return "SLEEP IN BED";
       if (item.type === "bookshelf") return "EXAMINE BOOKS";
@@ -743,7 +743,7 @@ export default function NomadshomeScene() {
   return (
     <div ref={containerRef} tabIndex={0} style={{ position: "fixed", inset: 0, display: "flex", flexDirection: isLandscape ? "row" : "column", background: "#05050a", overflow: "hidden", margin: 0, padding: 0, fontFamily: "'Micro 5', monospace", color: "#f4e8d0", userSelect: "none", boxSizing: "border-box", height: "100dvh", width: "100dvw", outline: "none" }}>
       <title>Home | Saad Ibra</title>
-      <meta name="description" content="Welcome to my cozy home base. View my resume, learn more about me, and interact with my pixel art apartment." />
+      <meta name="description" content="Welcome to my cozy home base. View my résumé, learn more about me, and interact with my pixel art apartment." />
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden", paddingBottom: isConsoleMinimized ? 64 : 0 }}>
         <style>{`@keyframes dialogBlink { 0%,100%{opacity:1} 50%{opacity:0} } @keyframes dustParticle { 0% { transform: translateY(0) scale(1); opacity: 0; } 50% { opacity: 0.6; } 100% { transform: translateY(-20px) scale(0.5); opacity: 0; } } @keyframes swimRight { 0% { transform: translateX(-5px) scaleX(1); } 100% { transform: translateX(15px) scaleX(1); } } @keyframes swimLeft { 0% { transform: translateX(5px) scaleX(-1); } 100% { transform: translateX(-15px) scaleX(-1); } } @keyframes sleepZzz { 0% { transform: translateY(4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }`}</style>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", transform: `scale(${scale})`, transformOrigin: "center", imageRendering: "pixelated" }}>
