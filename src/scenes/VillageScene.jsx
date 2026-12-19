@@ -41,7 +41,7 @@ function hash(r, c) {
 //  MAIN VILLAGE SCENE
 // ============================================================
 export default function VillageScene() {
-  const { isLandscape, isTransitioning, triggerTransition, previousScene, changeScene,
+  const { isLandscape, isTransitioning, triggerTransition, previousScene, changeScene, isNight,
     speedMultiplier, setSpeedMultiplier, musicPlaying, setMusicPlaying, musicMuted, setMusicMuted, musicVolume, setMusicVolume, isConsoleMinimized } = useGame();
   const [nearShop, setNearShop]   = useState(null);
   const [phase, setPhase]         = useState(previousScene ? "free" : "intro");
@@ -478,11 +478,11 @@ export default function VillageScene() {
       else if (t === 1) fill = "rgba(226, 198, 132, 0.95)";
       else if (t === 2 || t === 5 || t === 7) fill = "rgba(48, 104, 52, 0.92)";
       else if (t === 3) fill = "rgba(118, 94, 78, 0.9)";
-      else if (t === 4) fill = "rgba(64, 146, 178, 0.78)";
+      else if (t === 4) fill = "rgba(176, 148, 102, 0.34)";
       else if (t === 8) fill = "rgba(116, 82, 52, 0.92)";
       else if (t === 9) fill = "rgba(148, 138, 120, 0.9)";
       else if (t === 10 || t === 11) fill = "rgba(154, 96, 48, 0.95)";
-      else fill = "rgba(64, 146, 178, 0.78)";
+      else fill = "rgba(176, 148, 102, 0.34)";
       return <rect key={`${ry}-${cx}`} x={cx} y={ry} width={1} height={1} fill={fill} />;
     }));
   }, []); // MAP is static, compute once
@@ -876,6 +876,19 @@ export default function VillageScene() {
 
           </div>
 
+          {isNight && (
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: "rgba(10, 18, 48, 0.38)",
+                pointerEvents: "none",
+                zIndex: 850,
+              }}
+            />
+          )}
+
           {/* ── COMPACT HORIZONTAL PAPER SCROLL MINIMAP ── */}
           {phase === "free" && (
             <div style={{
@@ -904,7 +917,7 @@ export default function VillageScene() {
                 {/* Building markers — clickable */}
                 {SHOPS.map(shop => {
                   const colors = {
-                    newsroom: "#4A76A8", library: "#BD5E50",
+                    newsroom: "#8C7050", library: "#BD5E50",
                     musicroom: "#9F4A80", lab: "#5B9F6C",
                     nomadshome: "#DAAA44", dock: "#C17D3A",
                   };

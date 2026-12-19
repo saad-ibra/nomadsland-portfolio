@@ -4,14 +4,14 @@ import { renderControlText } from '../utils/renderControls';
 import { useSmoothPixelGrid } from '../hooks/useSmoothPixelGrid.js';
 import { useViewport } from '../hooks/useViewport.js';
 import { getSharedAudioCtx } from '../engine/sfx.js';
-import { Library, BookOpen, Clock, CheckCircle, XCircle, ArrowLeft } from "lucide-react";
+import { Library, BookOpen, Clock, CheckCircle, XCircle } from "lucide-react";
 import ControlBar from "../components/ui/ControlBar";
 import PlayerSprite from "../components/sprites/PlayerSprite";
 import SaadSprite from "../components/sprites/SaadSprite";
 import ExitDoor from "../components/sprites/ExitDoor";
 import PixelSprite from "../components/sprites/PixelSprite";
 import InteriorTilemapCanvas, { paintZeldaWall } from "../components/ui/InteriorTilemapCanvas";
-import { rpgFrameStyle, StoneCornerBolts } from "../components/ui/DialogueBox";
+import { rpgFrameStyle, StoneCornerBolts, RpgNavButton } from "../components/ui/DialogueBox";
 import { SHEETS } from '../engine/spriteAtlas';
 import { getPrefetchedGoodreads } from '../engine/assetLoader';
 import { TILE } from '../engine/constants';
@@ -285,9 +285,6 @@ const StaticWorld = memo(() => (
       <PixelSprite name="innPainting" scale={1} />
     </div>
     <div style={{ position: "absolute", left: 1 * TILE, top: 2 * TILE, zIndex: 20, pointerEvents: "none" }}>
-      <PixelSprite name="libPlant" scale={1.15} />
-    </div>
-    <div style={{ position: "absolute", left: 18 * TILE, top: 8 * TILE + 4, zIndex: 90, pointerEvents: "none" }}>
       <PixelSprite name="libPlant" scale={1.15} />
     </div>
     <ReadingDesk col={10} row={3} />
@@ -787,17 +784,12 @@ export default function LibraryScene() {
             }} />
           </div>
 
-          <button onClick={() => changeScene('village')} style={{
-            position: "absolute", top: 32, left: 8,
-            fontFamily: "'Micro 5', monospace", fontSize: 12,
-            background: "#1a2b1a", color: "#eef7f2", border: "2px solid #eef7f2",
-            padding: "4px 8px", cursor: "pointer", borderRadius: 2, zIndex: 500,
-            boxShadow: "0 2px 0 #060e08",
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <ArrowLeft size={6} strokeWidth={3} /> VILLAGE
-            </div>
-          </button>
+          <RpgNavButton
+            onClick={() => changeScene('village')}
+            style={{ position: "absolute", top: 8, right: 8, zIndex: 500 }}
+          >
+            VILLAGE
+          </RpgNavButton>
 
           {/* Proximity prompt */}
           {phase === "free" && !openShelf && (activeShelf || (Math.abs(NPC_POS.col - pos.col) <= 1 && Math.abs(NPC_POS.row - pos.row) <= 1)) && (

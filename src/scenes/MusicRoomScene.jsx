@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef, memo, useMemo, useCallback } from "
 import { useSmoothPixelGrid } from '../hooks/useSmoothPixelGrid.js';
 import { useViewport } from '../hooks/useViewport.js';
 import { getSharedAudioCtx } from '../engine/sfx.js';
-import { ArrowLeft } from "lucide-react";
 import { TILE } from '../engine/constants';
 import PlayerSprite from "../components/sprites/PlayerSprite";
 import SaadSprite from "../components/sprites/SaadSprite";
@@ -11,7 +10,7 @@ import PixelSprite from "../components/sprites/PixelSprite";
 import InteriorTilemapCanvas, { paintZeldaWall } from "../components/ui/InteriorTilemapCanvas";
 import ControlBar from "../components/ui/ControlBar";
 import ExitDoor from "../components/sprites/ExitDoor";
-import DialogueBox, { rpgFrameStyle } from "../components/ui/DialogueBox";
+import DialogueBox, { rpgFrameStyle, RpgNavButton } from "../components/ui/DialogueBox";
 import { usePlayerMovement } from "../hooks/usePlayerMovement";
 import { useTapToMove, TapMarker } from "../hooks/useTapToMove.jsx";
 import { playWoodStep } from "../engine/sfx";
@@ -233,12 +232,12 @@ function MusicRoomScene() {
               <div style={{ fontSize: 10, color: "#f6e09a", background: "#272b33", border: "1px solid #121418", boxShadow: "inset 1px 1px 0 #707887", padding: "1px 5px" }}>SPACE/A</div>
             </div>
           )}
-            <button onClick={() => changeScene('village')} style={{
-              position: "absolute", top: 32, left: 8, fontFamily: "'Micro 5', monospace", fontSize: 12,
-              background: "#222", color: "#fff", border: "2px solid #fff", padding: "4px 8px", cursor: "pointer", pointerEvents: "auto", zIndex: 500
-            }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 4 }}><ArrowLeft size={6} /> VILLAGE</div>
-            </button>
+            <RpgNavButton
+              onClick={() => changeScene('village')}
+              style={{ position: "absolute", top: 8, right: 8, zIndex: 500 }}
+            >
+              VILLAGE
+            </RpgNavButton>
             {(phase === "intro" || phase === "talking") && (
               <DialogueBox lines={DIALOGUE_LINES} lineIndex={dialogueIndex} onAdvance={() => setDialogueIndex(i => i + 1)} onDismiss={() => setPhase("free")} speaker="SAAD IBRA" theme="music" lastButtonLabel="GOT IT" />
             )}

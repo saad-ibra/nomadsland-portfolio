@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect, useRef, useCallback, useMemo, memo } from "react";
-import { ArrowLeft } from "lucide-react";
 import { useForm, ValidationError } from '@formspree/react';
 import { useGame } from '../context/GameContext.jsx';
 import { useSmoothPixelGrid } from '../hooks/useSmoothPixelGrid.js';
@@ -11,7 +10,7 @@ import SaadSprite from "../components/sprites/SaadSprite";
 import PixelSprite from "../components/sprites/PixelSprite";
 import InteriorTilemapCanvas, { paintZeldaWall } from "../components/ui/InteriorTilemapCanvas";
 import ControlBar from "../components/ui/ControlBar";
-import DialogueBox, { rpgFrameStyle } from "../components/ui/DialogueBox";
+import DialogueBox, { rpgFrameStyle, RpgNavButton } from "../components/ui/DialogueBox";
 import { usePlayerMovement } from "../hooks/usePlayerMovement";
 import { useTapToMove, TapMarker } from "../hooks/useTapToMove.jsx";
 import { getSharedAudioCtx, playWoodStep, playBlip } from "../engine/sfx";
@@ -38,6 +37,71 @@ const MAP = [
 ];
 
 const START_POS = { col: 7, row: 10 };
+
+const isBedMattressTile = (c, r) => c >= 1 && c <= 3 && r >= 2 && r <= 4;
+
+/** Pixel-art sleeping hero tucked under the quilt on the bed pillow, with floating Zzz */
+function SleepingPlayerOnBed() {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 1 * TILE,
+        top: 1 * TILE,
+        width: 3 * TILE,
+        height: 4 * TILE,
+        zIndex: 45,
+        pointerEvents: "none",
+      }}
+    >
+      {/* Tucked-in sleeping hero head peeking over the pillow above the real bed quilt */}
+      <div
+        style={{
+          position: "absolute",
+          left: 34,
+          top: 28,
+          width: 28,
+          height: 24,
+          imageRendering: "pixelated",
+        }}
+      >
+        <svg width="28" height="24" viewBox="0 0 14 12" shapeRendering="crispEdges" aria-hidden="true">
+          {/* Green Link-style sleeping cap & hair */}
+          <rect x="4" y="1" width="6" height="2" fill="#2b7a3d" />
+          <rect x="3" y="2" width="8" height="2" fill="#358e49" />
+          <rect x="10" y="3" width="3" height="2" fill="#2b7a3d" />
+          <rect x="3" y="4" width="8" height="2" fill="#d89c42" />
+          {/* Peaceful sleeping face + shut eyelids */}
+          <rect x="3" y="6" width="8" height="4" fill="#f5c694" />
+          <rect x="4" y="8" width="2" height="1" fill="#2b1a0e" />
+          <rect x="8" y="8" width="2" height="1" fill="#2b1a0e" />
+          {/* Crisp folded sheet edge */}
+          <rect x="1" y="10" width="12" height="2" fill="#f4efe2" />
+        </svg>
+      </div>
+
+      {/* Floating pixel Zzz */}
+      <span style={{
+        position: "absolute", left: 56, top: 14,
+        fontFamily: "'Micro 5', monospace", fontSize: 13, color: "#d6e6ff",
+        textShadow: "1px 1px 0 #101528",
+        animation: "sleepZzz 2.1s steps(6, end) infinite",
+      }}>Z</span>
+      <span style={{
+        position: "absolute", left: 66, top: 6,
+        fontFamily: "'Micro 5', monospace", fontSize: 10, color: "#b6d2ff",
+        textShadow: "1px 1px 0 #101528",
+        animation: "sleepZzz 2.1s steps(6, end) 0.7s infinite",
+      }}>z</span>
+      <span style={{
+        position: "absolute", left: 74, top: 0,
+        fontFamily: "'Micro 5', monospace", fontSize: 9, color: "#98bcff",
+        textShadow: "1px 1px 0 #101528",
+        animation: "sleepZzz 2.1s steps(6, end) 1.4s infinite",
+      }}>z</span>
+    </div>
+  );
+}
 
 const FURNITURE = [
   { col: 7, row: 7, type: "resume", label: "My Resume", w: 1, h: 1, collision: true },
@@ -312,7 +376,7 @@ function paintHomeTile(ctx, [inner, floors, br, ir], { r, c, tile, x, y, map, co
   }
 }
 
-const StaticWorld = memo(() => (
+const StaticWorld = memo(({ isNight }) => (
   <>
     <InteriorTilemapCanvas
       map={MAP}
@@ -322,9 +386,23 @@ const StaticWorld = memo(() => (
       paintTile={paintHomeTile}
     />
     <ExitDoor col={7} row={11} />
-    {/* Cozy Cottage Sunlit 2-Bay Window & Wall Art fitted cleanly to the 32px row 0 wall */}
+    {/* Cozy Cottage 2-Bay & Single Windows (sunlit sky by day, starry moonlit pane at night) */}
     <div style={{ position: "absolute", left: 3.8 * TILE, top: 0, width: TILE, height: TILE, display: "flex", zIndex: 15, pointerEvents: "none" }}>
-      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
+      {isNight ? (
+        <div style={{
+          width: 32, height: 32, boxSizing: "border-box",
+          border: "3px solid #3c2618", background: "linear-gradient(180deg, #0b132b 0%, #162447 100%)",
+          boxShadow: "inset 0 0 0 2px #5c3d28", position: "relative",
+        }}>
+          <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, marginLeft: -1, background: "#3c2618" }} />
+          <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 2, marginTop: -1, background: "#3c2618" }} />
+          <div style={{ position: "absolute", left: 5, top: 5, width: 2, height: 2, background: "#e8f0ff" }} />
+          <div style={{ position: "absolute", right: 6, top: 7, width: 2, height: 2, background: "#b8d0ff" }} />
+          <div style={{ position: "absolute", left: 8, bottom: 6, width: 2, height: 2, background: "#f6e8a6" }} />
+        </div>
+      ) : (
+        <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
+      )}
     </div>
     <div style={{
       position: "absolute",
@@ -337,24 +415,56 @@ const StaticWorld = memo(() => (
       pointerEvents: "none",
       filter: "drop-shadow(0 1px 0 rgba(0,0,0,0.4))",
     }}>
-      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
-      <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
+      {isNight ? (
+        <>
+          <div style={{
+            width: 32, height: 32, boxSizing: "border-box",
+            border: "3px solid #3c2618", borderRightWidth: 1, background: "linear-gradient(180deg, #0b132b 0%, #162447 100%)",
+            boxShadow: "inset 0 0 0 2px #5c3d28", position: "relative",
+          }}>
+            <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, marginLeft: -1, background: "#3c2618" }} />
+            <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 2, marginTop: -1, background: "#3c2618" }} />
+            <div style={{ position: "absolute", left: 6, top: 6, width: 5, height: 5, background: "#f6e8a6", boxShadow: "1px 1px 0 #162447" }} />
+            <div style={{ position: "absolute", left: 9, top: 5, width: 3, height: 3, background: "#0b132b" }} />
+          </div>
+          <div style={{
+            width: 32, height: 32, boxSizing: "border-box",
+            border: "3px solid #3c2618", borderLeftWidth: 1, background: "linear-gradient(180deg, #0b132b 0%, #162447 100%)",
+            boxShadow: "inset 0 0 0 2px #5c3d28", position: "relative",
+          }}>
+            <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, marginLeft: -1, background: "#3c2618" }} />
+            <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 2, marginTop: -1, background: "#3c2618" }} />
+            <div style={{ position: "absolute", left: 6, top: 7, width: 2, height: 2, background: "#e8f0ff" }} />
+            <div style={{ position: "absolute", right: 7, top: 6, width: 2, height: 2, background: "#f6e8a6" }} />
+            <div style={{ position: "absolute", right: 6, bottom: 6, width: 2, height: 2, background: "#b8d0ff" }} />
+          </div>
+        </>
+      ) : (
+        <>
+          <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
+          <PixelSprite sheet="interior16" sx={136} sy={2} sw={32} sh={39} width={32} height={32} />
+        </>
+      )}
       <PixelSprite sheet="interior16" sx={126} sy={78} sw={11} sh={44} width={11} height={32} style={{ position: "absolute", left: -4, top: 0, zIndex: 2 }} />
       <PixelSprite sheet="interior16" sx={165} sy={78} sw={11} sh={44} width={11} height={32} style={{ position: "absolute", right: -4, top: 0, zIndex: 2 }} />
     </div>
     <div style={{ position: "absolute", left: 10.5 * TILE, top: 0, zIndex: 15, pointerEvents: "none" }}>
       <PixelSprite name="innPainting" scale={1} />
     </div>
-    {/* Warm sunlight beams pouring directly from both cottage window sills */}
+    {/* Sunlight beams by day; cool moonlit beams by night */}
     <div style={{
       position: "absolute", top: TILE - 3, left: 3.8 * TILE - 8, width: TILE + 16, height: TILE * 3.8,
-      background: "linear-gradient(to bottom, rgba(255, 236, 178, 0.2), transparent)",
+      background: isNight
+        ? "linear-gradient(to bottom, rgba(136, 174, 255, 0.14), transparent)"
+        : "linear-gradient(to bottom, rgba(255, 236, 178, 0.2), transparent)",
       clipPath: "polygon(8px 0, calc(100% - 8px) 0, 100% 100%, 0 100%)",
       pointerEvents: "none", zIndex: 300,
     }} />
     <div style={{
       position: "absolute", top: TILE - 3, left: 6.5 * TILE - 14, width: 2 * TILE + 28, height: TILE * 5,
-      background: "linear-gradient(to bottom, rgba(255, 236, 178, 0.24) 0%, rgba(255, 228, 160, 0.12) 55%, transparent 100%)",
+      background: isNight
+        ? "linear-gradient(to bottom, rgba(136, 174, 255, 0.16) 0%, rgba(102, 138, 224, 0.07) 55%, transparent 100%)"
+        : "linear-gradient(to bottom, rgba(255, 236, 178, 0.24) 0%, rgba(255, 228, 160, 0.12) 55%, transparent 100%)",
       clipPath: "polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%)",
       pointerEvents: "none", zIndex: 300,
     }}>
@@ -373,6 +483,8 @@ export default function NomadshomeScene() {
     musicMuted,
     musicVolume,
     isConsoleMinimized,
+    isNight,
+    setIsNight,
   } = useGame();
 
   const viewport = useViewport(isLandscape, isConsoleMinimized);
@@ -388,6 +500,7 @@ export default function NomadshomeScene() {
   const [openResume, setOpenResume] = useState(false);
   const [openTipLine, setOpenTipLine] = useState(false);
   const [nearPhone, setNearPhone] = useState(false);
+  const [isSleeping, setIsSleeping] = useState(false);
   
   const containerRef = useRef(null);
   const resumeScrollRef = useRef(null);
@@ -506,19 +619,32 @@ export default function NomadshomeScene() {
     if (targetR < 0 || targetR >= MAP_ROWS || targetC < 0 || targetC >= MAP_COLS) return false;
     const tile = MAP[targetR][targetC];
     if (tile === 1) return false;
+    if (isBedMattressTile(targetC, targetR)) return true;
     if (FURNITURE.some(f => f.collision && targetC >= f.col && targetC < f.col + f.w && targetR >= f.row && targetR < f.row + f.h)) return false;
     return true;
   }, []);
 
-  const { pos, facing, stepping, setPath, tapTarget, triggerAction } = usePlayerMovement({
+  const enterBedSleep = useCallback(() => {
+    setPath([]);
+    setIsSleeping(true);
+    setIsNight((prev) => !prev);
+  }, [setIsNight]);
+
+  const { pos, setPos, facing, setFacing, stepping, setPath, tapTarget, triggerAction } = usePlayerMovement({
     sceneId: "nomadshome_studio",
     initialPos: START_POS,
-    isActive: phase === "free" && !isTransitioning && !openResume && !openTipLine,
+    isActive: phase === "free" && !isTransitioning && !openResume && !openTipLine && !isSleeping,
     speedMultiplier,
     canWalk: isWalkable,
     onMove: (nc, nr) => {
       playWoodStep();
       setNearPhone(nc >= 4 && nc <= 6 && nr >= 0 && nr <= 2);
+      if (isBedMattressTile(nc, nr)) {
+        setPath([]);
+        setIsSleeping(true);
+        setIsNight((prev) => !prev);
+        return true;
+      }
       if (MAP[nr]?.[nc] === 2) changeScene('village');
       return false;
     },
@@ -545,8 +671,8 @@ export default function NomadshomeScene() {
       if (item) {
         playBlip();
         if (item.type === "resume") { setOpenResume(true); return; }
+        if (item.type === "bed") { setPos({ col: 2, row: 2 }); enterBedSleep(); return; }
         if (item.type === "pc_desk") setDynamicDialogue(["My battlestation.", "I spend way too much time staring at these glowing rectangles."]);
-        else if (item.type === "bed") setDynamicDialogue(["A surprisingly comfortable bed.", "But there's no time to sleep right now!"]);
         else if (item.type === "kitchen") setDynamicDialogue(["A neat little kitchenette.", "The stove gets surprisingly hot."]);
         else if (item.type === "toilet") setDynamicDialogue(["The porcelain throne.", "This is where I do my most intense debugging."]);
         else if (item.type === "fridge") setDynamicDialogue(["Nothing but energy drinks, leftover pizza, and a single sad lemon."]);
@@ -562,7 +688,27 @@ export default function NomadshomeScene() {
     }
   });
   const worldRef = useRef(null);
-  const handleWorldTap = useTapToMove(worldRef, pos, isWalkable, setPath, MAP_COLS, MAP_ROWS, phase === "free" && !isTransitioning);
+  const handleWorldTap = useTapToMove(worldRef, pos, isWalkable, setPath, MAP_COLS, MAP_ROWS, phase === "free" && !isTransitioning && !isSleeping);
+
+  const wakeUpFromBed = useCallback(() => {
+    setIsSleeping(false);
+    setFacing("right");
+    setPos({ col: 4, row: 3 });
+  }, [setFacing, setPos]);
+
+  useEffect(() => {
+    if (!isSleeping) return;
+    const onWakeKey = (e) => {
+      const k = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", " ", "enter", "escape"].includes(k)) {
+        e.preventDefault();
+        e.stopPropagation();
+        wakeUpFromBed();
+      }
+    };
+    window.addEventListener("keydown", onWakeKey, { capture: true });
+    return () => window.removeEventListener("keydown", onWakeKey, { capture: true });
+  }, [isSleeping, wakeUpFromBed]);
 
 
   const playerRef = useRef(null);
@@ -570,7 +716,7 @@ export default function NomadshomeScene() {
 
   // Compute what the player is facing for the proximity prompt
   const activePrompt = useMemo(() => {
-    if (phase !== "free" || openResume || openTipLine) return null;
+    if (phase !== "free" || openResume || openTipLine || isSleeping) return null;
     if (nearPhone) return "USE PHONE";
     
     let checkR = pos.row; let checkC = pos.col;
@@ -582,7 +728,7 @@ export default function NomadshomeScene() {
     if (item) {
       if (item.type === "resume") return "READ RESUME";
       if (item.type === "pc_desk") return "EXAMINE PC";
-      if (item.type === "bed") return "EXAMINE BED";
+      if (item.type === "bed") return "SLEEP IN BED";
       if (item.type === "bookshelf") return "EXAMINE BOOKS";
       if (item.type === "kitchen") return "EXAMINE KITCHEN";
       if (item.type === "fridge") return "EXAMINE FRIDGE";
@@ -592,21 +738,21 @@ export default function NomadshomeScene() {
       if (item.type === "plant") return "EXAMINE PLANT";
     }
     return null;
-  }, [pos, facing, nearPhone, phase, openResume, openTipLine]);
+  }, [pos, facing, nearPhone, phase, openResume, openTipLine, isSleeping]);
 
   return (
     <div ref={containerRef} tabIndex={0} style={{ position: "fixed", inset: 0, display: "flex", flexDirection: isLandscape ? "row" : "column", background: "#05050a", overflow: "hidden", margin: 0, padding: 0, fontFamily: "'Micro 5', monospace", color: "#f4e8d0", userSelect: "none", boxSizing: "border-box", height: "100dvh", width: "100dvw", outline: "none" }}>
       <title>Home | Saad Ibra</title>
       <meta name="description" content="Welcome to my cozy home base. View my resume, learn more about me, and interact with my pixel art apartment." />
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden", paddingBottom: isConsoleMinimized ? 64 : 0 }}>
-        <style>{`@keyframes dialogBlink { 0%,100%{opacity:1} 50%{opacity:0} } @keyframes dustParticle { 0% { transform: translateY(0) scale(1); opacity: 0; } 50% { opacity: 0.6; } 100% { transform: translateY(-20px) scale(0.5); opacity: 0; } } @keyframes swimRight { 0% { transform: translateX(-5px) scaleX(1); } 100% { transform: translateX(15px) scaleX(1); } } @keyframes swimLeft { 0% { transform: translateX(5px) scaleX(-1); } 100% { transform: translateX(-15px) scaleX(-1); } }`}</style>
+        <style>{`@keyframes dialogBlink { 0%,100%{opacity:1} 50%{opacity:0} } @keyframes dustParticle { 0% { transform: translateY(0) scale(1); opacity: 0; } 50% { opacity: 0.6; } 100% { transform: translateY(-20px) scale(0.5); opacity: 0; } } @keyframes swimRight { 0% { transform: translateX(-5px) scaleX(1); } 100% { transform: translateX(15px) scaleX(1); } } @keyframes swimLeft { 0% { transform: translateX(5px) scaleX(-1); } 100% { transform: translateX(-15px) scaleX(-1); } } @keyframes sleepZzz { 0% { transform: translateY(4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }`}</style>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", transform: `scale(${scale})`, transformOrigin: "center", imageRendering: "pixelated" }}>
           <div style={{ position: "relative", width: internalW, height: internalH, overflow: "hidden", background: "#000", boxShadow: isConsoleMinimized ? "0 0 30px rgba(0,0,0,1)" : "0 0 0 4px #2a1c11, 0 0 30px rgba(0,0,0,1)", imageRendering: "pixelated", borderRadius: 4 }}>
             {/* CAMERA CONTAINER */}
             <div ref={worldRef} onPointerDown={handleWorldTap} style={{ position: "absolute", width: MAP_COLS * TILE, height: MAP_ROWS * TILE, transform: "translate(0px, 0px)", willChange: "transform", zIndex: 1 }}>
             <TapMarker tapTarget={tapTarget} TILE={TILE} />
 
-              <StaticWorld />
+              <StaticWorld isNight={isNight} />
               {FURNITURE.map((item, idx) => {
                 let isNear = false;
                 if (item.type !== "rug") {
@@ -614,9 +760,11 @@ export default function NomadshomeScene() {
                             pos.row >= item.row - 1 && pos.row <= item.row + item.h;
                 }
                 return (
-                  <div key={`furn-${idx}`} style={{ position: "absolute", left: item.col * TILE, top: item.row * TILE, width: item.w * TILE, height: item.h * TILE, zIndex: item.collision ? ((item.row + item.h - 1) * 10 + 1) : 1, pointerEvents: "none", filter: isNear && phase === "free" ? "drop-shadow(0 0 6px rgba(244,232,208,0.8))" : "none", transition: "filter 0.2s" }}><FurnitureSprite item={item} /></div>
+                  <div key={`furn-${idx}`} style={{ position: "absolute", left: item.col * TILE, top: item.row * TILE, width: item.w * TILE, height: item.h * TILE, zIndex: item.collision ? ((item.row + item.h - 1) * 10 + 1) : 1, pointerEvents: "none", filter: isNear && phase === "free" && !isSleeping ? "drop-shadow(0 0 6px rgba(244,232,208,0.8))" : "none", transition: "filter 0.2s" }}><FurnitureSprite item={item} /></div>
                 );
               })}
+
+              {isSleeping && <SleepingPlayerOnBed />}
 
               <TipLinePhone isNear={nearPhone} />
               
@@ -627,15 +775,54 @@ export default function NomadshomeScene() {
                 width: TILE, height: TILE,
                 display: "flex", alignItems: "center", justifyContent: "center",
                 zIndex: NPC_POS.row * 10,
-                filter: Math.abs(NPC_POS.col - pos.col) <= 1 && Math.abs(NPC_POS.row - pos.row) <= 1 && phase === "free" ? "drop-shadow(0 0 6px rgba(244,232,208,0.6))" : "none",
+                filter: Math.abs(NPC_POS.col - pos.col) <= 1 && Math.abs(NPC_POS.row - pos.row) <= 1 && phase === "free" && !isSleeping ? "drop-shadow(0 0 6px rgba(244,232,208,0.6))" : "none",
                 transition: "filter 0.2s",
               }}>
                 <SaadSprite direction="down" />
               </div>
 
-              <div ref={playerRef} style={{ position: "absolute", left: 0, top: 0, willChange: "transform", width: TILE, height: TILE, display: "flex", alignItems: "center", justifyContent: "center", zIndex: pos.row * 10 + 5 }}><PlayerSprite direction={facing} stepping={stepping} costume="casual" /></div>
+              {!isSleeping && (
+                <div ref={playerRef} style={{ position: "absolute", left: 0, top: 0, willChange: "transform", width: TILE, height: TILE, display: "flex", alignItems: "center", justifyContent: "center", zIndex: pos.row * 10 + 5 }}><PlayerSprite direction={facing} stepping={stepping} costume="casual" /></div>
+              )}
+
+              {/* Nighttime atmosphere overlay + warm bedside lantern and workstation glow */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  zIndex: 420,
+                  pointerEvents: "none",
+                  opacity: isNight ? 1 : 0,
+                  transition: "opacity 0.55s ease",
+                  background:
+                    "radial-gradient(circle 68px at 144px 44px, rgba(255, 200, 108, 0.14) 0%, rgba(12, 18, 48, 0.52) 100%), radial-gradient(circle 76px at 432px 304px, rgba(112, 204, 255, 0.12) 0%, rgba(10, 16, 44, 0.52) 100%)",
+                  backgroundColor: "rgba(10, 16, 44, 0.42)",
+                }}
+              />
             </div>
           </div>
+
+          {/* Sleeping wake-up prompt */}
+          {isSleeping && (
+            <div
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); wakeUpFromBed(); }}
+              style={{
+                position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", padding: "3px 10px",
+                ...rpgFrameStyle("slab", { compact: true }),
+                zIndex: 6000, pointerEvents: "auto", cursor: "pointer", display: "flex", gap: 8, alignItems: "center",
+                whiteSpace: "nowrap",
+              }}
+            >
+              <span style={{ fontSize: 12, color: "#dbe8ff", textShadow: "1px 1px 0 #171a20" }}>
+                {isNight ? "NIGHTTIME · SLEEPING IN BED" : "MORNING · SLEEPING IN BED"}
+              </span>
+              <div style={{ fontSize: 10, color: "#f6e09a", background: "#272b33", border: "1px solid #121418", boxShadow: "inset 1px 1px 0 #707887", padding: "1px 5px" }}>
+                MOVE/SPACE TO WAKE
+              </div>
+            </div>
+          )}
 
           {/* Proximity prompt */}
           {activePrompt && (
@@ -654,7 +841,7 @@ export default function NomadshomeScene() {
             </div>
           )}
 
-          <button onClick={() => changeScene('village')} style={{ position: "absolute", top: 8, right: 8, fontFamily: "'Micro 5', monospace", fontSize: 12, background: "#222", color: "#fff", border: "2px solid #fff", padding: "4px 8px", cursor: "pointer", pointerEvents: "auto", zIndex: 500 }}><div style={{ display: "flex", alignItems: "center", gap: 4 }}><ArrowLeft size={6} /> VILLAGE</div></button>
+          <RpgNavButton onClick={() => changeScene('village')} style={{ position: "absolute", top: 8, right: 8, zIndex: 500 }}>VILLAGE</RpgNavButton>
           {(phase === "intro" || phase === "talking") && (
             <DialogueBox lines={dynamicDialogue || INTRO_DIALOGUE} lineIndex={dialogueIndex} onAdvance={() => { playBlip(); setDialogueIndex(i => i + 1); }} onDismiss={() => { setPhase("free"); setDynamicDialogue(null); }} speaker={dynamicDialogue ? null : "SAAD IBRA"} theme="home" lastButtonLabel="GOT IT" />
           )}

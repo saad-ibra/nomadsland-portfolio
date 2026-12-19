@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, BookOpen, GitBranch, Lock, Newspaper, Star } from 'lucide-react';
 import { BLOG_POSTS } from '../../data/posts';
 
@@ -7,14 +7,74 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const LANG_COLORS = {
   Kotlin: '#d14d4a',
   Python: '#c4a84e',
-  Dart: '#7e6a8c',
+  Dart: '#8f6aa8',
   JavaScript: '#c47a5a',
 };
+
+function formatShortDate(iso) {
+  if (!iso) return '';
+  const [, m, d] = iso.split('-').map(Number);
+  return `${MONTHS[(m || 1) - 1]} ${d}`;
+}
+
+function getHeatmapColor(count) {
+  if (count <= 0) return 'rgba(242, 240, 236, 0.055)';
+  if (count <= 2) return 'rgba(209, 77, 74, 0.28)';
+  if (count <= 5) return 'rgba(209, 77, 74, 0.52)';
+  if (count <= 9) return 'rgba(229, 99, 94, 0.78)';
+  return '#ef625e';
+}
+
+function computeContributionStats(calendarWeeks) {
+  const flat = (calendarWeeks || []).flat();
+  let bestDay = { date: '', count: 0 };
+  let streak = 0;
+  let longestStreak = 0;
+  for (const day of flat) {
+    if (day.count > 0) {
+      streak += 1;
+      if (streak > longestStreak) longestStreak = streak;
+    } else {
+      streak = 0;
+    }
+    if (day.count >= bestDay.count) {
+      bestDay = day;
+    }
+  }
+  const weeklyTotals = (calendarWeeks || []).map((week) => ({
+    startDate: week[0]?.date || '',
+    total: week.reduce((sum, d) => sum + (d.count || 0), 0),
+  }));
+  const maxWeek = weeklyTotals.reduce((m, w) => Math.max(m, w.total), 1);
+  return { bestDay, longestStreak, weeklyTotals, maxWeek };
+}
+
+function buildSmoothSpline(weeklyTotals, width, height, padTop, maxVal) {
+  if (!weeklyTotals.length) return { line: '', area: '', coords: [] };
+  const innerH = height - padTop - 4;
+  const coords = weeklyTotals.map((w, idx) => {
+    const x = weeklyTotals.length === 1 ? width / 2 : (idx / (weeklyTotals.length - 1)) * width;
+    const y = padTop + innerH - (w.total / maxVal) * innerH;
+    return { x, y, ...w };
+  });
+
+  let line = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const p0 = coords[i];
+    const p1 = coords[i + 1];
+    const midX = ((p0.x + p1.x) / 2).toFixed(1);
+    line += ` C ${midX} ${p0.y.toFixed(1)}, ${midX} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+  }
+  const last = coords[coords.length - 1];
+  const area = `${line} L ${last.x.toFixed(1)} ${height} L ${coords[0].x.toFixed(1)} ${height} Z`;
+  return { line, area, coords };
+}
 
 export default function WorkAndTelemetry() {
   const [githubData, setGithubData] = useState(null);
   const [goodreadsData, setGoodreadsData] = useState(null);
-  const [activeMonthIdx, setActiveMonthIdx] = useState(null);
+  const [hoveredDay, setHoveredDay] = useState(null);
+  const [hoveredWeekIdx, setHoveredWeekIdx] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -40,12 +100,43 @@ export default function WorkAndTelemetry() {
   const years = githubData?.commitStats?.years || [];
   const totalCommits = years.reduce((sum, y) => sum + (y.total || 0), 0);
   const currentYear = years[0];
-  const monthCounts = currentYear?.months || Array.from({ length: 12 }, () => 0);
-  const maxMonthCommits = Math.max(1, ...monthCounts);
-  const peakIdx = githubData?.commitStats?.maxMonth?.monthIndex ?? monthCounts.indexOf(maxMonthCommits);
-  const inspectedIdx = activeMonthIdx !== null ? activeMonthIdx : peakIdx;
-  const inspectedCount = monthCounts[inspectedIdx] ?? 0;
+  const calendarWeeks = useMemo(() => githubData?.calendarWeeks || [], [githubData]);
+  const { bestDay, longestStreak, weeklyTotals, maxWeek } = useMemo(
+    () => computeContributionStats(calendarWeeks),
+    [calendarWeeks]
+  );
 
+  const spline = useMemo(
+    () => buildSmoothSpline(weeklyTotals, 520, 68, 8, maxWeek),
+    [weeklyTotals, maxWeek]
+  );
+
+  const activeWeekIdx = hoveredWeekIdx !== null
+    ? hoveredWeekIdx
+    : Math.max(0, weeklyTotals.length - 1);
+  const activeWeek = spline.coords[activeWeekIdx];
+  const inspectedDay = hoveredDay || bestDay;
+
+  // Determine month label placements aligned to week columns
+  const monthLabels = useMemo(() => {
+    const labels = [];
+    let lastMonth = -1;
+    calendarWeeks.forEach((week, colIdx) => {
+      const firstDate = week[0]?.date;
+      if (!firstDate) return;
+      const month = parseInt(firstDate.split('-')[1], 10) - 1;
+      if (month !== lastMonth) {
+        if (labels.length === 0 || colIdx - labels[labels.length - 1].colIdx >= 3) {
+          labels.push({ colIdx, label: MONTHS[month] });
+        }
+        lastMonth = month;
+      }
+    });
+    return labels;
+  }, [calendarWeeks]);
+
+  const langBreakdown = githubData?.languageBreakdown || [];
+  const totalLangRepos = langBreakdown.reduce((s, l) => s + l.count, 0) || 1;
   const featuredRepos = (githubData?.repos || []).filter((r) => !r.isPrivate).slice(0, 4);
 
   const allShelf = goodreadsData?.find((s) => s.id === 'all');
@@ -179,125 +270,179 @@ export default function WorkAndTelemetry() {
 
                 <div>
                   <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ink-subtle)', letterSpacing: '0.09em' }}>
-                    2026 SHARE
+                    {currentYear?.year || 2026} · STREAK
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15, marginTop: 4, color: 'var(--rose)' }}>
                     {currentYear?.total ?? 0}
                   </div>
                   <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-subtle)', marginTop: 2 }}>
-                    {totalCommits > 0 ? `${Math.round(((currentYear?.total || 0) / totalCommits) * 100)}% of history` : 'current year'}
+                    {longestStreak > 0 ? `${longestStreak}d max streak` : 'current year'}
                   </div>
                 </div>
               </div>
 
-              {/* Architectural Monthly Bar Chart with Interactive Readout */}
-              <div style={{ marginTop: '1.2rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: 'var(--font-mono)', fontSize: '0.7rem', marginBottom: '0.85rem' }}>
-                  <span style={{ color: 'var(--ink-subtle)', letterSpacing: '0.06em' }}>
-                    {currentYear?.year || 2026} CADENCE
-                  </span>
-                  <span style={{ color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
-                    <span style={{ color: 'var(--sage)' }}>{MONTHS[inspectedIdx]}</span> · {inspectedCount} commits
-                  </span>
-                </div>
+              {/* 52-Week Velocity Terrain Waveform */}
+              {weeklyTotals.length > 0 && (
+                <div style={{ marginTop: '1.15rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: 'var(--font-mono)', fontSize: '0.68rem', marginBottom: '0.5rem' }}>
+                    <span style={{ color: 'var(--ink-subtle)', letterSpacing: '0.07em' }}>
+                      52W VELOCITY WAVEFORM
+                    </span>
+                    <span style={{ color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ color: 'var(--sage)' }}>Wk {formatShortDate(activeWeek?.startDate)}</span> · {activeWeek?.total ?? 0} commits
+                    </span>
+                  </div>
 
-                <div
-                  role="img"
-                  aria-label={`Monthly GitHub commit bars for ${currentYear?.year || 2026}, totaling ${currentYear?.total || 0} commits.`}
-                  style={{ position: 'relative', paddingLeft: '2rem', paddingBottom: '1.35rem' }}
-                >
-                  {/* Subtle horizontal reference lines */}
-                  {[1, 0.5, 0].map((tick) => {
-                    const val = Math.round(maxMonthCommits * tick);
-                    return (
-                      <div
-                        key={tick}
-                        aria-hidden="true"
+                  <svg
+                    viewBox="0 0 520 68"
+                    width="100%"
+                    height="68"
+                    role="img"
+                    aria-label="Rolling 52-week GitHub commit velocity waveform"
+                    style={{ display: 'block', overflow: 'visible', cursor: 'crosshair' }}
+                    onMouseLeave={() => setHoveredWeekIdx(null)}
+                  >
+                    <defs>
+                      <linearGradient id="gh-spline-fill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#ef625e" stopOpacity="0.45" />
+                        <stop offset="85%" stopColor="#b83b38" stopOpacity="0.06" />
+                        <stop offset="100%" stopColor="#b83b38" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <line x1="0" y1="64" x2="520" y2="64" stroke="rgba(242,240,236,0.12)" strokeWidth="1" />
+                    <path d={spline.area} fill="url(#gh-spline-fill)" />
+                    <path d={spline.line} fill="none" stroke="#ef625e" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+
+                    {activeWeek && (
+                      <g pointerEvents="none">
+                        <line x1={activeWeek.x} y1="6" x2={activeWeek.x} y2="64" stroke="rgba(196,168,78,0.45)" strokeDasharray="2 2" strokeWidth="1" />
+                        <circle cx={activeWeek.x} cy={activeWeek.y} r="3.2" fill="#f2f0ec" stroke="#d14d4a" strokeWidth="2" />
+                      </g>
+                    )}
+
+                    {/* Invisible hover slices across the 52 weeks */}
+                    {spline.coords.map((pt, idx) => (
+                      <rect
+                        key={pt.startDate || idx}
+                        x={Math.max(0, pt.x - 5)}
+                        y="0"
+                        width="10"
+                        height="68"
+                        fill="transparent"
+                        onMouseEnter={() => setHoveredWeekIdx(idx)}
+                      />
+                    ))}
+                  </svg>
+                </div>
+              )}
+
+              {/* True 52x7 Crimson Mineral Lattice Heatmap */}
+              {calendarWeeks.length > 0 && (
+                <div style={{ marginTop: '1.05rem', paddingTop: '0.95rem', borderTop: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: 'var(--font-mono)', fontSize: '0.68rem', marginBottom: '0.45rem', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ color: 'var(--ink-subtle)', letterSpacing: '0.07em' }}>
+                      DAILY MATRIX · 364 DAYS
+                    </span>
+                    <span style={{ color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ color: 'var(--brass)' }}>{formatShortDate(inspectedDay?.date)}</span> · {inspectedDay?.count ?? 0} {inspectedDay?.count === 1 ? 'commit' : 'commits'}
+                    </span>
+                  </div>
+
+                  {/* Month header track */}
+                  <div style={{ position: 'relative', height: 14, marginBottom: 3, fontFamily: 'var(--font-mono)', fontSize: '0.58rem', color: 'var(--ink-subtle)' }}>
+                    {monthLabels.map((m) => (
+                      <span
+                        key={`${m.label}-${m.colIdx}`}
                         style={{
                           position: 'absolute',
-                          left: 0,
-                          right: 0,
-                          bottom: `calc(1.35rem + ${tick * 104}px)`,
-                          borderBottom: tick === 0 ? '1px solid var(--border-strong)' : '1px dashed rgba(242, 240, 236, 0.07)',
-                          pointerEvents: 'none',
+                          left: `${(m.colIdx / calendarWeeks.length) * 100}%`,
+                          top: 0,
                         }}
                       >
-                        <span style={{ position: 'absolute', left: 0, top: -8, fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ink-subtle)', fontVariantNumeric: 'tabular-nums' }}>
-                          {val}
-                        </span>
-                      </div>
-                    );
-                  })}
+                        {m.label}
+                      </span>
+                    ))}
+                  </div>
 
-                  <div
-                    style={{
-                      position: 'relative',
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
-                      gap: '0.35rem',
-                      alignItems: 'end',
-                      height: 104,
-                      zIndex: 1,
-                    }}
+                  <svg
+                    viewBox={`0 0 ${calendarWeeks.length * 10} 68`}
+                    width="100%"
+                    role="img"
+                    aria-label="52-week daily GitHub contribution heatmap"
+                    style={{ display: 'block' }}
+                    onMouseLeave={() => setHoveredDay(null)}
                   >
-                    {monthCounts.map((count, idx) => {
-                      const heightPx = count === 0 ? 2 : Math.max(8, Math.round((count / maxMonthCommits) * 104));
-                      const isHighlighted = inspectedIdx === idx;
-                      return (
-                        <button
-                          key={MONTHS[idx]}
-                          type="button"
-                          onMouseEnter={() => setActiveMonthIdx(idx)}
-                          onMouseLeave={() => setActiveMonthIdx(null)}
-                          onFocus={() => setActiveMonthIdx(idx)}
-                          onBlur={() => setActiveMonthIdx(null)}
-                          aria-label={`${MONTHS[idx]} 2026: ${count} commits`}
-                          style={{
-                            position: 'relative',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'flex-end',
-                            alignItems: 'center',
-                            height: '100%',
-                            padding: 0,
-                            border: 'none',
-                            background: 'transparent',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: '100%',
-                              height: heightPx,
-                              borderRadius: count === 0 ? 0 : '2px 2px 0 0',
-                              borderTop: isHighlighted && count > 0 ? '2px solid #f2f0ec' : 'none',
-                              background:
-                                count === 0
-                                  ? 'rgba(242, 240, 236, 0.12)'
-                                  : isHighlighted
-                                    ? 'linear-gradient(180deg, #e5635e 0%, rgba(184, 59, 56, 0.55) 100%)'
-                                    : 'linear-gradient(180deg, rgba(209, 77, 74, 0.82) 0%, rgba(145, 41, 39, 0.25) 100%)',
-                              transition: 'background 0.16s ease, opacity 0.16s ease',
-                            }}
+                    {calendarWeeks.map((week, wIdx) =>
+                      week.map((day, dIdx) => {
+                        const isActive = hoveredDay?.date === day.date;
+                        return (
+                          <rect
+                            key={day.date}
+                            x={wIdx * 10 + 1}
+                            y={dIdx * 10}
+                            width="8"
+                            height="8"
+                            rx="1.5"
+                            fill={getHeatmapColor(day.count)}
+                            stroke={isActive ? '#f2f0ec' : day.count >= 10 ? 'rgba(246, 224, 154, 0.35)' : 'none'}
+                            strokeWidth={isActive ? '1.1' : '0.6'}
+                            style={{ cursor: 'pointer' }}
+                            onMouseEnter={() => setHoveredDay(day)}
                           />
-                          <span
-                            style={{
-                              position: 'absolute',
-                              bottom: -20,
-                              fontFamily: 'var(--font-mono)',
-                              fontSize: '0.62rem',
-                              color: isHighlighted ? 'var(--ink)' : 'var(--ink-subtle)',
-                              fontWeight: isHighlighted ? 600 : 400,
-                            }}
-                          >
-                            {MONTHS[idx][0]}
-                          </span>
-                        </button>
-                      );
-                    })}
+                        );
+                      })
+                    )}
+                  </svg>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.45rem', fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ink-subtle)' }}>
+                    <span>Peak day: {bestDay.count} commits</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                      Less
+                      {[0, 1, 3, 6, 10].map((level) => (
+                        <span
+                          key={level}
+                          aria-hidden="true"
+                          style={{
+                            display: 'inline-block',
+                            width: 8,
+                            height: 8,
+                            borderRadius: 1.5,
+                            background: getHeatmapColor(level),
+                          }}
+                        />
+                      ))}
+                      More
+                    </span>
                   </div>
                 </div>
-              </div>
+              )}
+
+              {/* Public Repo Language Composition Bar */}
+              {langBreakdown.length > 0 && (
+                <div style={{ marginTop: '0.95rem', paddingTop: '0.85rem', borderTop: '1px solid var(--border)' }}>
+                  <div style={{ height: 6, borderRadius: 2, overflow: 'hidden', display: 'flex', gap: 2 }}>
+                    {langBreakdown.map((item) => (
+                      <div
+                        key={item.language}
+                        style={{
+                          width: `${(item.count / totalLangRepos) * 100}%`,
+                          background: LANG_COLORS[item.language] || 'var(--ink-subtle)',
+                        }}
+                        title={`${item.language}: ${item.count} repos`}
+                      />
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem 1rem', marginTop: '0.45rem', fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ink-subtle)' }}>
+                    {langBreakdown.map((item) => (
+                      <span key={item.language} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <span style={{ width: 6, height: 6, borderRadius: 1, background: LANG_COLORS[item.language] || 'var(--ink-subtle)' }} />
+                        <span style={{ color: 'var(--ink-muted)' }}>{item.language}</span>
+                        <span>{Math.round((item.count / totalLangRepos) * 100)}%</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Clean Architectural Public Repositories Table */}
               {featuredRepos.length > 0 && (

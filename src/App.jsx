@@ -7,7 +7,7 @@ import NomadshomeScene from './scenes/NomadshomeScene.jsx';
 import MusicRoomScene from './scenes/MusicRoomScene.jsx';
 import SceneTransition from './components/ui/SceneTransition.jsx';
 import LoadingScreen from './components/ui/LoadingScreen.jsx';
-import { rpgFrameStyle } from './components/ui/DialogueBox.jsx';
+import { RpgNavButton } from './components/ui/DialogueBox.jsx';
 import { useViewport } from './hooks/useViewport.js';
 import { GameProvider, useGame } from './context/GameContext.jsx';
 
@@ -111,7 +111,7 @@ function AppShell() {
 
       {/* In-Game Chiseled Stone Back-to-Menu Button (returns to main portfolio /) */}
       {appReady && !showLoadingScreen && (
-        <a
+        <RpgNavButton
           href="/"
           aria-label="Back to main portfolio menu"
           style={{
@@ -121,33 +121,10 @@ function AppShell() {
             transform: `scale(${scale})`,
             transformOrigin: 'top left',
             zIndex: 9500,
-            ...rpgFrameStyle('slab', { compact: true }),
-            borderRadius: 5,
-            borderWidth: 1.5,
-            boxShadow: 'inset 1px 1px 0 #9aa3b2, inset -1px -1px 0 #262a32, 0 2px 0 #090a0d',
-            overflow: 'hidden',
-            fontFamily: "'Micro 5', monospace",
-            fontSize: 12,
-            lineHeight: 1,
-            padding: '4px 9px',
-            textDecoration: 'none',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 5,
-            color: '#f6e09a',
-            textShadow: '1px 1px 0 #14161b',
-            cursor: 'pointer',
-            pointerEvents: 'auto',
           }}
         >
-          <svg width="6" height="7" viewBox="0 0 6 7" shapeRendering="crispEdges" aria-hidden="true">
-            <rect x="3" y="0" width="1" height="7" fill="#f6e09a" />
-            <rect x="2" y="1" width="1" height="5" fill="#f6e09a" />
-            <rect x="1" y="2" width="1" height="3" fill="#f6e09a" />
-            <rect x="0" y="3" width="1" height="1" fill="#f6e09a" />
-          </svg>
           MENU
-        </a>
+        </RpgNavButton>
       )}
 
       {/* Pixelated Iris-Wipe Transition */}

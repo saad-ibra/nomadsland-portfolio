@@ -54,6 +54,18 @@ async function run() {
 
     let commitStats = null;
     let ekgData = [];
+    let calendarWeeks = [];
+
+    // Aggregate public repository languages for mix bar
+    const langCounts = new Map();
+    for (const repo of mapped) {
+      if (!repo.isPrivate && repo.language) {
+        langCounts.set(repo.language, (langCounts.get(repo.language) || 0) + 1);
+      }
+    }
+    const languageBreakdown = [...langCounts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([language, count]) => ({ language, count }));
     
     if (token) {
       const currentYear = new Date().getFullYear();
@@ -124,6 +136,30 @@ async function run() {
         }
         
         commitStats = { years: yearsData, maxMonth };
+
+        // Deduplicated rolling 52-week daily matrix up to today
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const dayMap = new Map();
+        Object.keys(collections)
+          .sort()
+          .forEach((k) => {
+            const cal = collections[k]?.contributionCalendar;
+            if (!cal) return;
+            cal.weeks.forEach((w) => {
+              w.contributionDays.forEach((d) => {
+                if (d.date <= todayIso) {
+                  dayMap.set(d.date, d.contributionCount);
+                }
+              });
+            });
+          });
+        const sortedDays = [...dayMap.entries()]
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .slice(-52 * 7)
+          .map(([date, count]) => ({ date, count }));
+        for (let i = 0; i < sortedDays.length; i += 7) {
+          calendarWeeks.push(sortedDays.slice(i, i + 7));
+        }
       }
     }
 
@@ -131,7 +167,9 @@ async function run() {
       repos: mapped,
       stats: stats,
       ekg: ekgData,
-      commitStats: commitStats
+      commitStats: commitStats,
+      calendarWeeks,
+      languageBreakdown,
     };
 
     fs.writeFileSync('./public/github.json', JSON.stringify(finalData, null, 2));

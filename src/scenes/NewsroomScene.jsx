@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef, memo, useMemo, useCallback } from "react";
 import { useSmoothPixelGrid } from '../hooks/useSmoothPixelGrid.js';
 import { getSharedAudioCtx } from '../engine/sfx.js';
-import { ArrowLeft, Newspaper, FileText, Clock, Hash, X, ExternalLink, Phone, Briefcase, MessageCircle } from "lucide-react";
+import { Newspaper, FileText, Clock, Hash, X, ExternalLink, Phone, Briefcase, MessageCircle } from "lucide-react";
 import { useGame } from '../context/GameContext.jsx';
 
 import { TILE } from '../engine/constants';
@@ -16,7 +16,7 @@ import ExitDoor from '../components/sprites/ExitDoor';
 import SaadSprite from '../components/sprites/SaadSprite';
 import PixelSprite from '../components/sprites/PixelSprite';
 import InteriorTilemapCanvas, { paintZeldaWall } from '../components/ui/InteriorTilemapCanvas';
-import { rpgFrameStyle, StoneCornerBolts } from '../components/ui/DialogueBox';
+import { rpgFrameStyle, StoneCornerBolts, RpgNavButton } from '../components/ui/DialogueBox';
 import { SHEETS } from '../engine/spriteAtlas';
 import { BLOG_POSTS } from '../data/posts';
 
@@ -570,22 +570,17 @@ export default function NewsroomScene() {
             background: "repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px)",
           }} />
 
-          {/* ← VILLAGE */}
-          <button onClick={() => changeScene('village')} style={{
-            position: "absolute", top: 32, left: 8,
-            fontFamily: "'Micro 5', monospace", fontSize: 12,
-            background: "#2a3036", color: "#eef7f2", border: "2px solid #eef7f2",
-            padding: "4px 8px", cursor: "pointer", borderRadius: 2, zIndex: 500,
-            boxShadow: "0 2px 0 #181a1c",
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <ArrowLeft size={6} strokeWidth={3} /> VILLAGE
-            </div>
-          </button>
+          {/* VILLAGE */}
+          <RpgNavButton
+            onClick={() => changeScene('village')}
+            style={{ position: "absolute", top: 8, right: 8, zIndex: 500 }}
+          >
+            VILLAGE
+          </RpgNavButton>
 
           {/* Post count badge */}
           <div style={{
-            position: "absolute", top: 8, right: 8,
+            position: "absolute", top: 32, right: 8,
             fontFamily: "'Micro 5', monospace", fontSize: 10,
             color: "#eef7f2", background: "rgba(0,0,0,0.5)",
             padding: "4px 6px", borderRadius: 2,

@@ -303,3 +303,67 @@ export default function DialogueBox({
     </>
   );
 }
+
+/**
+ * Shared chiseled stone navigation button matching the top-left MENU plaque
+ * across the overworld wrapper and every interior scene.
+ */
+export function RpgNavButton({
+  children,
+  href,
+  onClick,
+  arrow = "left",
+  color = "#f6e09a",
+  style = {},
+  ...rest
+}) {
+  const Tag = href ? "a" : "button";
+  const arrowEl = arrow ? (
+    <svg
+      width="6"
+      height="7"
+      viewBox="0 0 6 7"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      style={arrow === "right" ? { transform: "scaleX(-1)" } : undefined}
+    >
+      <rect x="3" y="0" width="1" height="7" fill={color} />
+      <rect x="2" y="1" width="1" height="5" fill={color} />
+      <rect x="1" y="2" width="1" height="3" fill={color} />
+      <rect x="0" y="3" width="1" height="1" fill={color} />
+    </svg>
+  ) : null;
+
+  return (
+    <Tag
+      href={href}
+      type={href ? undefined : "button"}
+      onClick={onClick}
+      style={{
+        ...rpgFrameStyle("slab", { compact: true }),
+        borderRadius: 5,
+        borderWidth: 1.5,
+        boxShadow: "inset 1px 1px 0 #9aa3b2, inset -1px -1px 0 #262a32, 0 2px 0 #090a0d",
+        overflow: "hidden",
+        fontFamily: "'Micro 5', monospace",
+        fontSize: 12,
+        lineHeight: 1,
+        padding: "4px 9px",
+        textDecoration: "none",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 5,
+        color,
+        textShadow: "1px 1px 0 #14161b",
+        cursor: "pointer",
+        pointerEvents: "auto",
+        ...style,
+      }}
+      {...rest}
+    >
+      {arrow !== "right" && arrowEl}
+      {children}
+      {arrow === "right" && arrowEl}
+    </Tag>
+  );
+}

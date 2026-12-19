@@ -6,7 +6,7 @@ import { useViewport } from '../hooks/useViewport.js';
 import { getSharedAudioCtx } from '../engine/sfx.js';
 import { getPrefetchedGithub } from '../engine/assetLoader.js';
 import { renderControlText } from '../utils/renderControls';
-import { ArrowLeft, Terminal, ScrollText, Lock, Hexagon, Star } from "lucide-react";
+import { Terminal, ScrollText, Lock, Hexagon, Star } from "lucide-react";
 import { TILE } from '../engine/constants';
 import { useTapToMove, TapMarker } from '../hooks/useTapToMove.jsx';
 import RelatrixTerminal from '../components/RelatrixTerminal.jsx';
@@ -19,7 +19,7 @@ import ExitDoor from '../components/sprites/ExitDoor';
 import SaadSprite from '../components/sprites/SaadSprite';
 import PixelSprite from '../components/sprites/PixelSprite';
 import InteriorTilemapCanvas from '../components/ui/InteriorTilemapCanvas';
-import { rpgFrameStyle, StoneCornerBolts } from '../components/ui/DialogueBox';
+import { rpgFrameStyle, StoneCornerBolts, RpgNavButton } from '../components/ui/DialogueBox';
 import { SHEETS } from '../engine/spriteAtlas';
 
 class ErrorBoundary extends React.Component {
@@ -763,23 +763,18 @@ export default function ChemistryLabScene() {
             background: "repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px)",
           }} />
 
-          {/* ← VILLAGE button */}
-          <button onClick={() => changeScene('village')} style={{
-            position: "absolute", top: 32, left: 8,
-            fontFamily: "'Micro 5', monospace", fontSize: 12,
-            background: "#111e2a", color: "#eef7f2", border: "2px solid #eef7f2",
-            padding: "4px 8px", cursor: "pointer", borderRadius: 2, zIndex: 500,
-            boxShadow: "0 2px 0 #060e18",
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <ArrowLeft size={6} strokeWidth={3} /> VILLAGE
-            </div>
-          </button>
+          {/* VILLAGE button */}
+          <RpgNavButton
+            onClick={() => changeScene('village')}
+            style={{ position: "absolute", top: 8, right: 8, zIndex: 500 }}
+          >
+            VILLAGE
+          </RpgNavButton>
 
           {/* Syncing indicator */}
           {!reposLoaded && (
             <div style={{
-              position: "absolute", top: 8, right: 8, fontSize: 10,
+              position: "absolute", top: 32, right: 8, fontSize: 10,
               color: "#00ffcc", animation: "dialogBlink 0.7s step-end infinite", zIndex: 500,
             }}>SYNCING…</div>
           )}

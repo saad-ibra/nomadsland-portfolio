@@ -37,6 +37,9 @@ export function GameProvider({ children }) {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const isTransitioningRef = useRef(false);
 
+  // ── Day / Night Cycle (toggled when resting in bed at Nomad's Home) ──
+  const [isNight, setIsNight] = useState(false);
+
   // ── Centralized localStorage Sync ──
   useEffect(() => {
     localStorage.setItem("speedMultiplier", speedMultiplier);
@@ -111,6 +114,7 @@ export function GameProvider({ children }) {
       isLandscape,
       isConsoleMinimized, setIsConsoleMinimized,
       isTransitioning, triggerTransition,
+      isNight, setIsNight,
       scene, previousScene, changeScene,
       transitionRef,
     }}>

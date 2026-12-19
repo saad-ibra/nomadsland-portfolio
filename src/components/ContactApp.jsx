@@ -9,21 +9,6 @@ const CATEGORIES = [
   { id: 'tip', label: '[?] TIP', activeBg: '#2b7a3d', activeBorder: '#144420' },
 ];
 
-function PixelMailbox({ size = 44 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" style={{ imageRendering: 'pixelated', flexShrink: 0 }} aria-hidden="true">
-      <rect x="14" y="16" width="4" height="14" fill="#6b4a2e" stroke="#14161b" strokeWidth="1" />
-      <rect x="10" y="28" width="12" height="3" fill="#5a3a2a" stroke="#14161b" strokeWidth="1" />
-      <rect x="6" y="6" width="20" height="12" rx="1" fill="#3060a0" stroke="#14161b" strokeWidth="2" />
-      <ellipse cx="16" cy="6" rx="10" ry="4" fill="#3a70b0" stroke="#14161b" strokeWidth="2" />
-      <rect x="10" y="10" width="12" height="2" fill="#0a1a2c" />
-      <rect x="26" y="4" width="2" height="10" fill="#4a4a4a" />
-      <polygon points="28,4 34,7 28,10" fill="#d84040" stroke="#14161b" strokeWidth="1" />
-      <rect x="11" y="8" width="5" height="1" fill="#f4e8d0" opacity="0.8" />
-    </svg>
-  );
-}
-
 /**
  * Full-viewport 16-bit wooden Post Office interior rendered with Nomad's Land's actual tilesets
  * so /contact/ visually feels like walking into an in-game room.
@@ -308,7 +293,6 @@ export default function ContactApp() {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <PixelMailbox size={36} />
               <div>
                 <h1
                   style={{
@@ -342,9 +326,6 @@ export default function ContactApp() {
           >
             {state.succeeded ? (
               <div role="status" aria-live="polite" style={{ textAlign: 'center', paddingBlock: 16 }}>
-                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
-                  <PixelMailbox size={56} />
-                </div>
                 <h2 style={{ fontSize: 32, color: '#2b7a3d', margin: '0 0 8px', letterSpacing: 1 }}>
                   MESSAGE DELIVERED!
                 </h2>
