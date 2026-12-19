@@ -714,7 +714,7 @@ export default function NewsroomScene() {
                     <span>{openPost.readTime}</span>
                   </div>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    <button onClick={() => window.open('blogs/index.html', '_blank')} style={{
+                    <button onClick={() => window.open('/blogs/', '_blank')} style={{
                         fontFamily: "'Micro 5', monospace", fontSize: 12,
                         background: "#fff", color: "#000", border: "1px solid #000",
                         padding: "2px 5px", cursor: "pointer",

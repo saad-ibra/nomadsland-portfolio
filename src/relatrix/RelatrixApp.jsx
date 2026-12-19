@@ -168,7 +168,7 @@ const Label = ({ children, color }) => (
   <div style={{
     fontSize: 11, fontWeight: 500, letterSpacing: '0.14em',
     textTransform: 'uppercase', color: color || C.dim,
-    marginBottom: 10, fontFamily: 'monospace',
+    marginBottom: 10, fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
   }}>
     {children}
   </div>
@@ -330,14 +330,14 @@ function OpinionPanel() {
           <div style={{ width: 28, height: 28, borderRadius: 6, background: 'rgba(142,158,90,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Edit size={13} color={C.opinion} />
           </div>
-          <span style={{ fontSize: 11, fontWeight: 600, color: C.opinion, textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: 'monospace' }}>Opinion</span>
+          <span style={{ fontSize: 11, fontWeight: 600, color: C.opinion, textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>Opinion</span>
         </div>
         <div style={{ fontSize: 15, marginBottom: 12, lineHeight: 1.4, color: C.text }}>"This changes how I think about knowledge management."</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ flex: 1, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
             <div style={{ width: '78%', height: '100%', background: C.opinion, borderRadius: 2 }} />
           </div>
-          <span style={{ fontSize: 11, color: C.dim, fontFamily: 'monospace' }}>78%</span>
+          <span style={{ fontSize: 11, color: C.dim, fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>78%</span>
         </div>
       </Card>
     </div>
@@ -403,7 +403,7 @@ function ReaderPanel() {
             <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#febc2e' }} />
             <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#28c840' }} />
           </div>
-          <div style={{ flex: 1, fontSize: 10, color: C.dim, textAlign: 'center', fontFamily: 'monospace' }}>research_paper.pdf</div>
+          <div style={{ flex: 1, fontSize: 10, color: C.dim, textAlign: 'center', fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>research_paper.pdf</div>
         </div>
         <div style={{ display: 'flex' }}>
           <div style={{ flex: 1, padding: '12px 12px 16px' }}>
@@ -883,7 +883,7 @@ export default function RelatrixApp() {
   }, []);
 
   return (
-    <div style={{ background: C.bg, color: C.text, fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}>
+    <div style={{ background: C.bg, color: C.text, fontFamily: "'Host Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
       <style>{`
         *, *::before, *::after { box-sizing: border-box; }
         html { scroll-behavior: auto; }
@@ -1023,7 +1023,7 @@ export default function RelatrixApp() {
       <section className="rltx-explore">
         <div style={{ width: '100%', maxWidth: 560 }}>
           <div style={{ textAlign: 'center', marginBottom: 32 }}>
-            <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase', color: C.opinion, marginBottom: 8, fontFamily: 'monospace' }}>Get Started</div>
+            <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase', color: C.opinion, marginBottom: 8, fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>Get Started</div>
             <h2 style={{ fontSize: 'clamp(22px, 5vw, 28px)', fontWeight: 700, margin: '0 0 8px 0', letterSpacing: '-0.02em' }}>Explore Relatrix</h2>
             <p style={{ color: C.dim, fontSize: 14, margin: 0, lineHeight: 1.6 }}>Open source. Privacy-first. Available on F-Droid.</p>
           </div>

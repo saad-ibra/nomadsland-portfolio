@@ -100,7 +100,7 @@ export default function ContactApp() {
               [ SEND ANOTHER ]
             </button>
             <a
-              href="/"
+              href="/nomadsland/"
               style={{
                 fontFamily: "'Micro 5', monospace", fontSize: 16,
                 background: '#228b22', color: '#fff', padding: '10px 20px',
@@ -312,20 +312,36 @@ export default function ContactApp() {
       <footer style={{
         textAlign: 'center', marginTop: 30, maxWidth: 460, width: '100%',
       }}>
-        <a
-          href="/"
-          style={{
-            fontFamily: "'Micro 5', monospace", fontSize: 16,
-            color: '#f4e8d0', textDecoration: 'none',
-            border: '2px solid #3a3020', padding: '10px 24px',
-            display: 'inline-block',
-            boxShadow: '3px 3px 0 rgba(0,0,0,0.3)',
-            background: 'rgba(244,232,208,0.05)',
-            letterSpacing: 1,
-          }}
-        >
-          [ VISIT THE VILLAGE ] →
-        </a>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <a
+            href="/nomadsland/"
+            style={{
+              fontFamily: "'Micro 5', monospace", fontSize: 16,
+              color: '#f4e8d0', textDecoration: 'none',
+              border: '2px solid #3a3020', padding: '10px 24px',
+              display: 'inline-block',
+              boxShadow: '3px 3px 0 rgba(0,0,0,0.3)',
+              background: 'rgba(244,232,208,0.05)',
+              letterSpacing: 1,
+            }}
+          >
+            [ VISIT THE VILLAGE ] →
+          </a>
+          <a
+            href="/"
+            style={{
+              fontFamily: "'Micro 5', monospace", fontSize: 16,
+              color: '#c4b89a', textDecoration: 'none',
+              border: '2px solid #2b241a', padding: '10px 20px',
+              display: 'inline-block',
+              boxShadow: '3px 3px 0 rgba(0,0,0,0.3)',
+              background: 'transparent',
+              letterSpacing: 1,
+            }}
+          >
+            ← PORTFOLIO
+          </a>
+        </div>
         <p style={{ fontSize: 12, color: '#4a4030', marginTop: 16 }}>
           Nomadsland Post Office · est. 2025
         </p>

@@ -69,13 +69,48 @@ async function run() {
       }
     });
 
-    // Capture the classic LoadingScreen while preloading assets
-    await page.goto(`${baseUrl}/?scene=nomadshome`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    // Verify main personal portfolio (/) desktop + Nomad's Land preview canvas + lazy images after scroll
+    console.log(`Verifying main portfolio: ${baseUrl}/`);
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle2', timeout: 30000 });
+    await new Promise((r) => setTimeout(r, 900));
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '00_portfolio_hero.png') });
+    await page.evaluate(() => document.getElementById('nomadsland')?.scrollIntoView({ behavior: 'instant' }));
+    await new Promise((r) => setTimeout(r, 600));
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '00_portfolio_nomadsland.png') });
+    await page.evaluate(() => document.getElementById('relatrix')?.scrollIntoView({ behavior: 'instant' }));
+    await new Promise((r) => setTimeout(r, 350));
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '00_portfolio_relatrix.png') });
+    await page.evaluate(() => document.getElementById('activity')?.scrollIntoView({ behavior: 'instant' }));
+    await new Promise((r) => setTimeout(r, 1200));
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '00_portfolio_activity.png') });
+    await page.evaluate(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'instant' }));
+    await new Promise((r) => setTimeout(r, 350));
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '00_portfolio_contact.png') });
+
+    const portfolioCheck = await page.evaluate(() => {
+      const canvases = Array.from(document.querySelectorAll('canvas'));
+      const imgs = Array.from(document.querySelectorAll('img'));
+      const brokenImgs = imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src);
+      return {
+        hasNomadHeading: Boolean(document.getElementById('nomadsland-heading')),
+        hasRelatrixHeading: Boolean(document.getElementById('relatrix-heading')),
+        hasPlayCta: Boolean(document.querySelector('a[href="/nomadsland/"]')),
+        canvasCount: canvases.length,
+        brokenImgs,
+      };
+    });
+    console.log('  portfolio metrics:', JSON.stringify(portfolioCheck));
+    if (!portfolioCheck.hasNomadHeading || !portfolioCheck.hasRelatrixHeading || !portfolioCheck.hasPlayCta || portfolioCheck.brokenImgs.length > 0) {
+      throw new Error(`Portfolio verification failed: ${JSON.stringify(portfolioCheck)}`);
+    }
+
+    // Capture the classic LoadingScreen while preloading Nomad's Land assets
+    await page.goto(`${baseUrl}/nomadsland/?scene=nomadshome`, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await new Promise((r) => setTimeout(r, 250));
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '00_loading.png') });
 
     for (const scene of SCENES) {
-      const url = `${baseUrl}/?scene=${scene.id}`;
+      const url = `${baseUrl}/nomadsland/?scene=${scene.id}`;
       console.log(`Verifying scene: ${scene.id} (${url})`);
       await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 });
       await new Promise((r) => setTimeout(r, 1750));
@@ -156,7 +191,7 @@ async function run() {
     }
 
     // Verify live interactive transition from Nomadshome -> Village via button click
-    await page.goto(`${baseUrl}/?scene=nomadshome`, { waitUntil: 'networkidle2', timeout: 20000 });
+    await page.goto(`${baseUrl}/nomadsland/?scene=nomadshome`, { waitUntil: 'networkidle2', timeout: 20000 });
     await new Promise((r) => setTimeout(r, 1500));
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 300));

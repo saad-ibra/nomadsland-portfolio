@@ -24,6 +24,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: {
           main: resolve(__dirname, 'index.html'),
+          nomadsland: resolve(__dirname, 'nomadsland/index.html'),
           blogs: resolve(__dirname, 'blogs/index.html'),
           contact: resolve(__dirname, 'contact/index.html'),
           relatrix: resolve(__dirname, 'relatrix/index.html'),
