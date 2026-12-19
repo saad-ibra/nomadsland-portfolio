@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, Briefcase, Gamepad2, GitBranch, Mail } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Briefcase, Gamepad2, GitBranch, Mail, Play } from 'lucide-react';
 import CartographicBackdrop from './components/portfolio/CartographicBackdrop';
+import AboutSection from './components/portfolio/AboutSection';
 import NomadsLandPreview from './components/portfolio/NomadsLandPreview';
 import RelatrixShowcase from './components/portfolio/RelatrixShowcase';
 import {
@@ -39,48 +40,66 @@ export default function PortfolioApp() {
       <div className="pf-grain" aria-hidden="true" />
       <i className="pf-scroll-meter" ref={meterRef} aria-hidden="true" />
 
-      {/* Chrome Header aligned with Relatrix's minimal top navigation */}
+      {/* Minimal Navigation Header (no favicon or repeated brand name) */}
       <header className="pf-header">
         <div className="pf-header-inner">
-          <a href="/" className="pf-brand">
-            <img
-              src="/favicon.svg?v=4"
-              alt=""
-              width={24}
-              height={24}
-              style={{ borderRadius: 5 }}
-            />
-            <span>Saad Ibra</span>
-          </a>
-
           <nav className="pf-nav" aria-label="Primary navigation">
+            <a href="#about" className="pf-nav-link">About</a>
             <a href="#commits" className="pf-nav-link pf-nav-hide-sm">Commits</a>
             <a href="#activity" className="pf-nav-link pf-nav-hide-sm">GitHub</a>
             <a href="#projects" className="pf-nav-link">Projects</a>
             <a href="#blogs" className="pf-nav-link pf-nav-hide-sm">Gazette</a>
             <a href="#resume" className="pf-nav-link pf-nav-hide-sm">Resume</a>
             <a href="#contact" className="pf-nav-link">Contact</a>
-            <a href="/nomadsland/" className="pf-nav-play">
-              <Gamepad2 size={14} color="#d14d4a" /> Play
-            </a>
           </nav>
+
+          <a href="/nomadsland/" className="pf-nav-play">
+            <Play size={11} fill="currentColor" strokeWidth={2} />
+            Play World
+          </a>
         </div>
       </header>
 
       <main className="pf-main">
-        {/* Clean restrained personal introduction */}
-        <section
-          className="pf-section"
-          style={{ paddingTop: 'clamp(4rem, 9vw, 6.5rem)', paddingBottom: 'clamp(2.75rem, 6vw, 4.5rem)' }}
-          aria-labelledby="intro-heading"
-        >
-          <h1 id="intro-heading" className="pf-h1">
+        {/* Oversized minimal hero + quiet atmospheric background */}
+        <section className="pf-hero" aria-labelledby="intro-heading">
+          <div className="pf-hero-glow" aria-hidden="true" />
+          <h1 id="intro-heading" className="pf-hero-display">
             Saad Ibra
           </h1>
-          <p className="pf-lead" style={{ marginTop: '1rem' }}>
-            Software engineer building local-first tools, spatial interfaces, and interactive worlds.
-          </p>
+          <div
+            style={{
+              position: 'relative',
+              zIndex: 1,
+              marginTop: 'clamp(2.5rem, 6vw, 4.5rem)',
+              paddingTop: '1rem',
+              borderTop: '1px solid var(--border)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <a
+              href="#about"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.72rem',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: 'var(--ink-subtle)',
+                textDecoration: 'none',
+              }}
+            >
+              Scroll <ArrowDown size={12} />
+            </a>
+          </div>
         </section>
+
+        {/* Immediately below hero: authentic imagery + fun non-AI About Me */}
+        <AboutSection />
 
         {/* 1. Auto-Synced 10 Latest GitHub Commits */}
         <LatestCommitsSection githubData={githubData} />
@@ -171,9 +190,8 @@ export default function PortfolioApp() {
             color: 'var(--ink-subtle)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <img src="/favicon.svg?v=4" alt="" width={16} height={16} style={{ opacity: 0.75, borderRadius: 3 }} />
-            <span>Saad Ibra · saadibra.mooo.com</span>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem' }}>
+            <span>saadibra.mooo.com</span>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', fontFamily: 'var(--font-mono)', fontSize: '0.74rem' }}>
             <a href="/nomadsland/" style={{ textDecoration: 'none' }}>/nomadsland/</a>
