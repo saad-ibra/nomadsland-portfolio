@@ -1,280 +1,313 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { rpgFrameStyle, StoneCornerBolts } from "./DialogueBox";
 
-/* ─── Game-Matched Zelda Overworld Loading Screen ─────────────────────
-   Uses Nomad's Land's actual tilesets, cottage, trees, mini dock, sailboat,
-   hero sprite, and carved stone slab UI so loading feels like stepping
-   straight onto the island. Driven by real asset preload progress. */
-
-function SafeSprite({ src, style, alt = "" }) {
-  const [loaded, setLoaded] = useState(false);
-
-  return (
-    <img
-      src={src}
-      alt={alt}
-      aria-hidden={alt === "" ? "true" : undefined}
-      draggable={false}
-      onLoad={() => setLoaded(true)}
-      ref={(el) => {
-        if (el && el.complete && el.naturalWidth > 0 && !loaded) {
-          setLoaded(true);
-        }
-      }}
-      style={{
-        imageRendering: "pixelated",
-        pointerEvents: "none",
-        userSelect: "none",
-        opacity: loaded ? 1 : 0,
-        transition: "opacity 0.18s ease-out",
-        ...style,
-      }}
-    />
-  );
-}
-
-function HeroSpriteFrame({ direction = "right" }) {
-  const [loaded, setLoaded] = useState(false);
-  const row = direction === "down" ? 0 : direction === "right" ? 1 : direction === "up" ? 2 : 3;
-
-  useEffect(() => {
-    const img = new Image();
-    img.src = "/assets/sprites/hero_player.png";
-    if (img.complete && img.naturalWidth > 0) {
-      setLoaded(true);
-      return;
-    }
-    img.onload = () => setLoaded(true);
-  }, []);
-
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        width: 32,
-        height: 56,
-        backgroundImage: "url(/assets/sprites/hero_player.png)",
-        backgroundPosition: `0px -${(row * 32 + 2) * 2}px`,
-        backgroundSize: `${272 * 2}px ${256 * 2}px`,
-        backgroundRepeat: "no-repeat",
-        imageRendering: "pixelated",
-        opacity: loaded ? 1 : 0,
-        transition: "opacity 0.18s ease-out",
-        pointerEvents: "none",
-      }}
-    />
-  );
-}
-
-/**
- * Renders a crisp miniature island strip directly from the game's actual
- * puny_overworld.png, nature_props.png, and overworld_zelda.png tilesets
- * with the same palette grading used in useTerrainCanvas.js.
- */
-function IslandDioramaCanvas() {
-  const canvasRef = useRef(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    const sources = [
-      "/assets/tilesets/puny_overworld.png",
-      "/assets/tilesets/nature_props.png",
-      "/assets/tilesets/overworld_zelda.png",
-    ];
-    const loadImg = (src) =>
-      new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = src;
-      });
-
-    Promise.all(sources.map(loadImg))
-      .then(([po, np, ow]) => {
-        if (cancelled) return;
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        const W = 256;
-        const H = 128;
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext("2d");
-        ctx.imageSmoothingEnabled = false;
-
-        // 8x4 tile mini island grid (each tile 32x32, grass island spans cols 0..6, rows 1..2)
-        // Row 0: clear sky/sea above; Row 1..2: lush island top; Row 3: shallow cliff shoreline
-        const blit16 = (img, sx16, sy16, dx, dy) => {
-          ctx.drawImage(img, sx16 * 16, sy16 * 16, 16, 16, dx, dy, 32, 32);
-        };
-        const blit8 = (img, sx16, sy16, qx, qy, dx, dy) => {
-          ctx.drawImage(img, sx16 * 16 + qx * 8, sy16 * 16 + qy * 8, 8, 8, dx, dy, 16, 16);
-        };
-
-        // 1) Grass plateau (clean silhouette, zero rectangular water boxes around edges)
-        const isLandCell = (r, c) => r >= 1 && r <= 2 && c >= 0 && c <= 6 && !(r === 1 && c === 0);
-
-        // 2) Sunlit grass plateau (with subtle grass tile variants matching VillageScene)
-        const grassMap = [
-          [0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2],
-        ];
-        for (let r = 1; r <= 2; r++) {
-          for (let c = 0; c <= 6; c++) {
-            if (!isLandCell(r, c)) continue;
-            const [gx, gy] = grassMap[(r * 5 + c * 3) % grassMap.length];
-            blit16(po, gx, gy, c * 32, r * 32);
-          }
-        }
-
-        // 3) Rounded sandstone trail running from the cottage door (col 4, row 2) straight onto the east dock
-        for (let c = 3; c <= 6; c++) {
-          const r = 2;
-          for (let qy = 0; qy < 2; qy++) {
-            for (let qx = 0; qx < 2; qx++) {
-              const dr = qy === 0 ? -1 : 1;
-              const dc = qx === 0 ? -1 : 1;
-              const v = c === 4 && dr === -1;
-              const hz = (c + dc >= 3 && c + dc <= 7);
-              let sx = 8;
-              let sy = 1;
-              if (v && hz) { sx = 8; sy = 1; }
-              else if (!v && !hz) { sx = qx === 0 ? 4 : 6; sy = qy === 0 ? 0 : 2; }
-              else if (!v && hz) { sx = 5; sy = qy === 0 ? 0 : 2; }
-              else { sx = qx === 0 ? 4 : 6; sy = 1; }
-              blit8(po, sx, sy, qx, qy, c * 32 + qx * 16, r * 32 + qy * 16);
-            }
-          }
-        }
-
-        // 4) Handcrafted cliff face along the south rim of the island (trimmed cleanly to stone base)
-        for (let c = 0; c <= 6; c++) {
-          const cc = c === 0 ? 0 : c === 6 ? 2 : 1;
-          blit16(po, cc, 6, c * 32, 3 * 32 - 8);
-        }
-        // Trim outer cliff base corners cleanly + subtle ocean foam crest right along the stone bottom
-        ctx.clearRect(0, 116, W, 12);
-        ctx.clearRect(0, 32, 2, 2);
-        ctx.clearRect(30, 32, 2, 2);
-        ctx.clearRect(222, 32, 2, 2);
-        ctx.fillStyle = "rgba(158, 242, 255, 0.72)";
-        ctx.fillRect(6, 116, 212, 2);
-        ctx.fillStyle = "rgba(90, 212, 238, 0.45)";
-        ctx.fillRect(14, 118, 196, 2);
-
-        // 5) Crisp pixel wildflowers on the meadow grass
-        ctx.drawImage(np, 128, 32, 16, 16, 18, 72, 16, 16);
-        ctx.drawImage(np, 112, 16, 16, 16, 174, 42, 16, 16);
-        ctx.drawImage(np, 128, 32, 16, 16, 68, 74, 16, 16);
-
-        // 6) Palette-grade to match VillageScene's lush emerald grass, azure shore & golden path
-        const img = ctx.getImageData(0, 0, W, H);
-        const d = img.data;
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i + 3] === 0) continue;
-          const pr = d[i], pg = d[i + 1], pb = d[i + 2];
-          if (pb > pr + 25 && pg > pr + 15) {
-            d[i] = Math.min(255, Math.round(pr * 0.9 + 14));
-            d[i + 1] = Math.min(255, Math.round(pg * 0.92 + 12));
-            d[i + 2] = Math.min(255, Math.round(pb * 1.06 + 18));
-          } else if (pg > pr + 18 && pg > pb + 20) {
-            d[i] = Math.max(0, Math.round(pr * 0.86));
-            d[i + 1] = Math.min(255, Math.round(pg * 1.05 + 6));
-            d[i + 2] = Math.min(255, Math.round(pb * 0.92 + 10));
-          } else if (pr > pb + 28 && pr >= pg - 10) {
-            d[i] = Math.min(255, Math.round(pr * 1.06 + 4));
-            d[i + 1] = Math.min(255, Math.round(pg * 1.01 + 2));
-            d[i + 2] = Math.max(0, Math.round(pb * 0.92));
-          }
-        }
-        ctx.putImageData(img, 0, 0);
-
-        // 7) Subtle merged canopy shadow + Nomadshome cottage shadow
-        ctx.save();
-        ctx.fillStyle = "rgba(8, 30, 14, 0.24)";
-        ctx.beginPath();
-        ctx.ellipse(54, 62, 34, 10, 0, 0, Math.PI * 2);
-        ctx.ellipse(134, 64, 34, 9, 0, 0, Math.PI * 2);
-        ctx.ellipse(196, 62, 20, 8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // 8) Cozy Nomadshome cottage nestled cleanly on the emerald plateau (exact 80x80 native sprite)
-        ctx.drawImage(ow, 6 * 16, 0, 5 * 16, 5 * 16, 94, -4, 80, 80);
-
-        setReady(true);
-      })
-      .catch(() => {
-        // Fallback silently; surrounding stone plaque & ocean backdrop remain complete
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      style={{
-        position: "absolute",
-        left: 0,
-        bottom: 2,
-        width: 256,
-        height: 128,
-        imageRendering: "pixelated",
-        opacity: ready ? 1 : 0,
-        transition: "opacity 0.2s ease-out",
-        pointerEvents: "none",
-      }}
-    />
-  );
-}
+/* ─── AAA 16-Bit Retro CRT Loading Screen ─────────────────────────────
+   Rendered on an authentic low-resolution 360x240 pixel buffer upscaled
+   with CRT scanlines, phosphor softness, and tube vignette so it matches
+   the warm retro feel of the game — zero AI-generated images. */
 
 function getStatusLabel(progress, ready) {
-  if (ready || progress >= 0.99) return "WELCOME ASHORE!";
-  if (progress >= 0.7) return "LIGHTING THE LANTERNS...";
-  if (progress >= 0.35) return "HOISTING THE SAILS...";
-  return "CHARTING THE ISLAND...";
+  if (ready || progress >= 0.99) return "ENTERING VILLAGE...";
+  if (progress >= 0.7) return "TUNING PIXELS...";
+  if (progress >= 0.35) return "LOADING ASSETS...";
+  return "WAKING ISLAND...";
 }
 
-function PixelSparkle({ size = 10, color = "#ffd766", style, className }) {
-  return (
-    <svg
-      className={className}
-      width={size}
-      height={size}
-      viewBox="0 0 5 5"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      style={{ display: "block", pointerEvents: "none", ...style }}
-    >
-      <rect x="2" y="0" width="1" height="5" fill={color} />
-      <rect x="0" y="2" width="5" height="1" fill={color} />
-      <rect x="2" y="2" width="1" height="1" fill="#fff8dc" />
-    </svg>
-  );
-}
-
-const WAVE_DASHES = [
-  { left: "6%",  top: "14%", w: 18, dur: "7.5s", delay: "0s" },
-  { left: "78%", top: "18%", w: 14, dur: "8.5s", delay: "-2s" },
-  { left: "18%", top: "38%", w: 16, dur: "9s",   delay: "-4s" },
-  { left: "86%", top: "44%", w: 20, dur: "7s",   delay: "-1s" },
-  { left: "10%", top: "74%", w: 22, dur: "8s",   delay: "-3s" },
-  { left: "64%", top: "82%", w: 16, dur: "7.8s", delay: "-5s" },
-  { left: "34%", top: "90%", w: 18, dur: "9.2s", delay: "-1.5s" },
-  { left: "48%", top: "10%", w: 12, dur: "8.2s", delay: "-3.5s" },
-  { left: "74%", top: "64%", w: 14, dur: "8.8s", delay: "-2.5s" },
-  { left: "22%", top: "60%", w: 12, dur: "7.2s", delay: "-0.8s" },
+// 4x4 Bayer matrix for authentic 16-bit SNES ordered sky dithering
+const BAYER_4X4 = [
+  [0,  8,  2, 10],
+  [12, 4, 14,  6],
+  [3, 11,  1,  9],
+  [15, 7, 13,  5],
 ];
+
+const SKY_BANDS = [
+  [7, 10, 20],   // zenith midnight indigo
+  [12, 21, 38],  // deep night slate
+  [18, 36, 58],  // twilight navy
+  [26, 54, 77],  // misty coastal blue
+  [37, 74, 92],  // horizon sea-teal
+];
+
+const STARS = [
+  { x: 38,  y: 22, phase: 0, bright: true },
+  { x: 74,  y: 44, phase: 1, bright: false },
+  { x: 112, y: 18, phase: 2, bright: false },
+  { x: 158, y: 14, phase: 3, bright: true },
+  { x: 204, y: 26, phase: 0, bright: false },
+  { x: 244, y: 18, phase: 2, bright: true },
+  { x: 318, y: 24, phase: 1, bright: false },
+  { x: 52,  y: 68, phase: 3, bright: false },
+  { x: 336, y: 58, phase: 0, bright: true },
+  { x: 22,  y: 92, phase: 2, bright: false },
+  { x: 304, y: 84, phase: 1, bright: false },
+  { x: 96,  y: 102, phase: 3, bright: false },
+];
+
+function paintRetroVista(ctx, imgs, tick, reducedMotion) {
+  const W = 360;
+  const H = 240;
+
+  // 1) Dithered 16-bit twilight sky (y: 0..150)
+  const skyH = 152;
+  for (let y = 0; y < skyH; y++) {
+    const t = (y / skyH) * (SKY_BANDS.length - 1);
+    const band = Math.min(SKY_BANDS.length - 2, Math.floor(t));
+    const frac = t - band;
+    const c0 = SKY_BANDS[band];
+    const c1 = SKY_BANDS[band + 1];
+
+    for (let x = 0; x < W; x++) {
+      const thresh = (BAYER_4X4[y & 3][x & 3] + 0.5) / 16;
+      const col = frac > thresh ? c1 : c0;
+      ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+
+  // 2) Twinkling pixel stars
+  for (const s of STARS) {
+    const pulse = reducedMotion ? 1 : (tick + s.phase) % 4;
+    if (s.bright && pulse === 0) {
+      ctx.fillStyle = "#fff3c4";
+      ctx.fillRect(s.x, s.y - 1, 1, 3);
+      ctx.fillRect(s.x - 1, s.y, 3, 1);
+    } else if (pulse !== 3 || s.bright) {
+      ctx.fillStyle = pulse === 1 ? "#ffd778" : "#8ea8c8";
+      ctx.fillRect(s.x, s.y, 1, 1);
+    }
+  }
+
+  // 3) Glowing pixel moon + circular stepped halo in upper-right sky
+  const mx = 296;
+  const my = 46;
+  for (let dy = -15; dy <= 15; dy++) {
+    for (let dx = -15; dx <= 15; dx++) {
+      const dist = dx * dx + dy * dy;
+      if (dist <= 30) {
+        ctx.fillStyle = dist > 20 ? "#e8c474" : "#fff4cc";
+        ctx.fillRect(mx + dx, my + dy, 1, 1);
+      } else if (dist <= 90) {
+        ctx.fillStyle = "rgba(255, 226, 148, 0.14)";
+        ctx.fillRect(mx + dx, my + dy, 1, 1);
+      } else if (dist <= 196 && ((dx + dy) & 1) === 0) {
+        ctx.fillStyle = "rgba(255, 222, 136, 0.08)";
+        ctx.fillRect(mx + dx, my + dy, 1, 1);
+      }
+    }
+  }
+
+  // 4) Distant jagged SNES mountain silhouette ridge
+  ctx.fillStyle = "#102233";
+  for (let x = 0; x < W; x++) {
+    const ridge =
+      138 -
+      Math.round(
+        Math.max(0, Math.sin(x * 0.022) * 14 + Math.cos(x * 0.055) * 7 + Math.sin(x * 0.09) * 3)
+      );
+    ctx.fillRect(x, ridge, 1, 154 - ridge);
+  }
+
+  // 5) Closer dark conifer island silhouette across the bay
+  ctx.fillStyle = "#0a1722";
+  for (let x = 0; x < W; x++) {
+    const treeTop =
+      146 -
+      Math.round(Math.abs(Math.sin(x * 0.19)) * 7 + Math.max(0, Math.cos(x * 0.04) * 5));
+    ctx.fillRect(x, treeTop, 1, 158 - treeTop);
+  }
+
+  // 6) Deep twilight bay water (y: 154..240)
+  for (let y = 154; y < H; y++) {
+    const depth = (y - 154) / (H - 154);
+    const r = Math.round(14 - depth * 6);
+    const g = Math.round(42 - depth * 18);
+    const b = Math.round(62 - depth * 22);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fillRect(0, y, W, 1);
+  }
+
+  // Shimmering broken moonlight reflection across the bay waves
+  const waveShift = reducedMotion ? 0 : tick % 4;
+  for (let y = 160; y < H - 10; y += 3) {
+    const row = Math.floor((y - 160) / 3);
+    const spread = Math.round((y - 156) * 0.14);
+    const jitter = ((row * 5 + waveShift * 3) % 7) - 3;
+    const len = 6 + ((row * 3) % 5) + spread;
+    ctx.fillStyle = y < 182 ? "rgba(255, 236, 170, 0.52)" : "rgba(220, 200, 145, 0.28)";
+    if (row % 3 === 0) {
+      const half = Math.max(2, Math.floor(len * 0.36));
+      ctx.fillRect(mx - Math.floor(len / 2) + jitter, y, half, 1);
+      ctx.fillRect(mx + Math.floor(len / 2) - half + jitter + 1, y, half - 1, 1);
+    } else {
+      ctx.fillRect(mx - Math.floor(len / 2) + jitter, y, len, 1);
+    }
+  }
+
+  // Subtle horizontal pixel water ripples
+  ctx.fillStyle = "rgba(128, 196, 224, 0.25)";
+  const ripples = [
+    [138, 172, 14], [218, 184, 18], [164, 198, 12],
+    [250, 212, 16], [126, 222, 14], [322, 192, 12],
+  ];
+  for (let i = 0; i < ripples.length; i++) {
+    const [rx, ry, rw] = ripples[i];
+    const drift = reducedMotion ? 0 : ((tick + i) % 4) - 1;
+    ctx.fillRect(rx + drift, ry, rw, 1);
+  }
+
+  // 7) Foreground grassy cliff promontory on far left (non-AI tilesets + tapered cliff face)
+  const [ow, hero] = imgs;
+  // Tapered organic cliff rock wall (x: 0..86, cleanly clear of the centered progress bar)
+  const cliffProfile = [
+    [176, 68], [180, 74], [184, 78], [189, 82],
+    [196, 84], [206, 85], [218, 86], [230, 88],
+  ];
+  ctx.fillStyle = "#0b141c";
+  for (let i = 0; i < cliffProfile.length; i++) {
+    const [cy, cw] = cliffProfile[i];
+    ctx.fillRect(0, cy, cw, H - cy);
+  }
+
+  // Soft grass terrace cap using overworld_zelda.png clipped to tapered headland
+  if (ow) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 176);
+    ctx.lineTo(64, 176);
+    ctx.lineTo(74, 180);
+    ctx.lineTo(78, 186);
+    ctx.lineTo(76, 194);
+    ctx.lineTo(0, 196);
+    ctx.closePath();
+    ctx.clip();
+    for (let cx = 0; cx < 4; cx++) {
+      ctx.drawImage(ow, 0, 0, 16, 16, cx * 24, 174, 24, 24);
+    }
+    ctx.fillStyle = "rgba(8, 20, 26, 0.58)";
+    ctx.fillRect(0, 174, 82, 24);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "#162d1c";
+    ctx.fillRect(0, 176, 74, 18);
+  }
+
+  // Grass overhang & weathered dark stone facets along the promontory wall
+  ctx.fillStyle = "#204026";
+  ctx.fillRect(0, 192, 68, 3);
+  ctx.fillRect(68, 191, 8, 3);
+  ctx.fillStyle = "#172732";
+  ctx.fillRect(6, 199, 14, 7);
+  ctx.fillRect(28, 203, 18, 8);
+  ctx.fillRect(54, 198, 12, 6);
+  ctx.fillRect(14, 214, 20, 9);
+  ctx.fillRect(46, 212, 16, 8);
+  ctx.fillRect(68, 208, 10, 7);
+
+  // Subtle dark shoreline foam right beneath the headland
+  ctx.fillStyle = "rgba(130, 205, 224, 0.24)";
+  ctx.fillRect(76, 234, 18, 1);
+  ctx.fillRect(82, 236, 12, 1);
+
+  // Warm radial pixel campfire / brazier glow (circular, zero sharp box corners)
+  const flicker = reducedMotion ? 0 : tick % 2;
+  const fx = 58;
+  const fy = 180;
+  const fireGlow = ctx.createRadialGradient(fx, fy, 1, fx, fy, flicker ? 32 : 35);
+  fireGlow.addColorStop(0, "rgba(255, 224, 120, 0.34)");
+  fireGlow.addColorStop(0.45, "rgba(255, 160, 56, 0.16)");
+  fireGlow.addColorStop(1, "rgba(255, 130, 40, 0)");
+  ctx.fillStyle = fireGlow;
+  ctx.fillRect(fx - 36, fy - 36, 72, 72);
+
+  // Crisp 16-bit wooden torch / iron brazier stand on the headland edge
+  ctx.fillStyle = "#2b1b12";
+  ctx.fillRect(fx - 2, fy + 4, 4, 10);
+  ctx.fillStyle = "#4d311f";
+  ctx.fillRect(fx - 3, fy + 3, 6, 3);
+  // Animated pixel flame
+  ctx.fillStyle = "#d9531e";
+  ctx.fillRect(fx - 2, fy - 2, 5, 5);
+  ctx.fillRect(fx - 1, fy - 4 - flicker, 3, 3);
+  ctx.fillStyle = "#ffba38";
+  ctx.fillRect(fx - 1, fy - 1, 3, 4);
+  ctx.fillRect(fx, fy - 3 - flicker, 1, 2);
+  ctx.fillStyle = "#fff3b0";
+  ctx.fillRect(fx, fy, 1, 2);
+
+  if (hero) {
+    // Hero from hero_player.png standing left of the torch, gazing out across the bay
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.fillRect(24, 189, 14, 3);
+    ctx.drawImage(hero, 0, 1 * 32 + 2, 16, 28, 19, 155, 24, 42);
+  }
+}
 
 export default function LoadingScreenWrapper({ ready, progress = 0, onDone }) {
   const [fadeOut, setFadeOut] = useState(false);
+  const [stageScale, setStageScale] = useState(2);
+  const canvasRef = useRef(null);
+
   const clamped = Math.max(0, Math.min(1, ready ? 1 : progress));
   const pct = Math.round(clamped * 100);
   const statusLabel = getStatusLabel(clamped, ready);
+
+  // Scale our 360x240 pixel buffer cleanly like the main game scenes
+  useEffect(() => {
+    const updateScale = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const s = Math.max(1, Math.min(vw / 372, vh / 252));
+      setStageScale(s);
+    };
+    updateScale();
+    window.addEventListener("resize", updateScale);
+    return () => window.removeEventListener("resize", updateScale);
+  }, []);
+
+  // Render the low-res 360x240 pixel canvas using only classic non-AI assets
+  useEffect(() => {
+    let cancelled = false;
+    const imgs = [null, null];
+    const srcs = [
+      "/assets/tilesets/overworld_zelda.png",
+      "/assets/sprites/hero_player.png",
+    ];
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    let tick = 0;
+    const draw = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      paintRetroVista(ctx, imgs, tick, reducedMotion);
+    };
+
+    srcs.forEach((src, i) => {
+      const img = new Image();
+      img.onload = () => {
+        if (!cancelled) {
+          imgs[i] = img;
+          draw();
+        }
+      };
+      img.src = src;
+    });
+
+    draw();
+    const id = setInterval(() => {
+      tick = (tick + 1) % 16;
+      draw();
+    }, reducedMotion ? 900 : 280);
+
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, []);
 
   useEffect(() => {
     if (ready && !fadeOut) {
@@ -297,11 +330,9 @@ export default function LoadingScreenWrapper({ ready, progress = 0, onDone }) {
         inset: 0,
         zIndex: 10000,
         display: "flex",
-        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        padding: "20px 14px",
-        background: "linear-gradient(180deg, #0a4e72 0%, #1078a6 46%, #168ec0 76%, #0c567a 100%)",
+        background: "#05070d",
         opacity: fadeOut ? 0 : 1,
         transition: "opacity 0.48s ease-out",
         imageRendering: "pixelated",
@@ -310,405 +341,248 @@ export default function LoadingScreenWrapper({ ready, progress = 0, onDone }) {
       }}
     >
       <style>{`
-        .nl-load-wave {
-          opacity: 0.42;
-        }
-        .nl-load-boat {
-          transform-origin: center bottom;
-        }
-        .nl-load-sparkle {
-          opacity: 0.85;
-        }
-        .nl-load-wake {
-          opacity: 0.65;
-        }
-        @media (prefers-reduced-motion: no-preference) {
-          .nl-load-wave {
-            animation: nlWaveDrift linear infinite;
-          }
-          .nl-load-boat {
-            animation: nlBoatRock 2.4s ease-in-out infinite;
-          }
-          .nl-load-sparkle {
-            animation: nlSparklePulse 2.6s steps(2, end) infinite;
-          }
-          .nl-load-wake {
-            animation: nlWakePulse 1.6s steps(2, end) infinite;
-          }
-          .nl-load-status-dot {
-            animation: nlDotBlink 1s steps(1, end) infinite;
-          }
-        }
-        @keyframes nlWaveDrift {
-          0%, 100% { transform: translateX(0px); }
-          50% { transform: translateX(18px); }
-        }
-        @keyframes nlBoatRock {
-          0%, 100% { transform: translateY(0px) rotate(-1.6deg); }
-          50% { transform: translateY(-3px) rotate(1.6deg); }
-        }
-        @keyframes nlSparklePulse {
-          0%, 100% { opacity: 0.45; transform: scale(1); }
-          50% { opacity: 1; transform: scale(1.15); }
-        }
-        @keyframes nlWakePulse {
-          0%, 100% { opacity: 0.35; transform: scaleX(0.92); }
-          50% { opacity: 0.85; transform: scaleX(1.08); }
-        }
-        @keyframes nlDotBlink {
-          0%, 49% { opacity: 1; }
-          50%, 100% { opacity: 0; }
-        }
-
-        /* Semantic native <progress> styled as a crisp pixel-stepped Zelda meter */
-        .nl-load-progress {
+        /* Low-res chunky SNES progress meter */
+        .nl-crt-progress {
           appearance: none;
           border: 0 solid;
           display: block;
           width: 100%;
-          height: 16px;
+          height: 8px;
           overflow: clip;
-          background: #1b2029;
-          box-shadow: inset 2px 2px 0 #101319, inset -2px -2px 0 #313846;
+          background: #0b101b;
         }
-        .nl-load-progress::-webkit-progress-bar {
+        .nl-crt-progress::-webkit-progress-bar {
           background: transparent;
         }
-        .nl-load-progress::-webkit-progress-value {
+        .nl-crt-progress::-webkit-progress-value {
           background:
             repeating-linear-gradient(
               90deg,
               transparent 0,
-              transparent 16px,
-              rgba(16, 36, 14, 0.35) 16px,
-              rgba(16, 36, 14, 0.35) 18px
+              transparent 9px,
+              rgba(8, 14, 18, 0.55) 9px,
+              rgba(8, 14, 18, 0.55) 10px
             ),
             linear-gradient(
               180deg,
-              #a9e86e 0%,
-              #a9e86e 22%,
-              #66b842 22%,
-              #66b842 74%,
-              #40842a 74%,
-              #40842a 100%
+              #ffe998 0%,
+              #ffe998 25%,
+              #5cd870 25%,
+              #5cd870 75%,
+              #2a8c46 75%,
+              #2a8c46 100%
             );
-          transition: inline-size 0.22s ease-out;
+          transition: inline-size 0.18s steps(12, end);
         }
-        .nl-load-progress::-moz-progress-bar {
+        .nl-crt-progress::-moz-progress-bar {
           background:
             repeating-linear-gradient(
               90deg,
               transparent 0,
-              transparent 16px,
-              rgba(16, 36, 14, 0.35) 16px,
-              rgba(16, 36, 14, 0.35) 18px
+              transparent 9px,
+              rgba(8, 14, 18, 0.55) 9px,
+              rgba(8, 14, 18, 0.55) 10px
             ),
             linear-gradient(
               180deg,
-              #a9e86e 0%,
-              #a9e86e 22%,
-              #66b842 22%,
-              #66b842 74%,
-              #40842a 74%,
-              #40842a 100%
+              #ffe998 0%,
+              #ffe998 25%,
+              #5cd870 25%,
+              #5cd870 75%,
+              #2a8c46 75%,
+              #2a8c46 100%
             );
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          .nl-crt-emblem {
+            animation: nlCrestGlow 3.2s steps(4, end) infinite;
+          }
+        }
+        @keyframes nlCrestGlow {
+          0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 208, 92, 0.35)); }
+          50% { filter: drop-shadow(0 0 7px rgba(255, 218, 120, 0.65)); }
         }
       `}</style>
 
-      {/* Sunlit ocean glow & deep coastal vignette */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "radial-gradient(ellipse at 50% 42%, rgba(124, 224, 255, 0.26) 0%, rgba(14, 80, 118, 0.12) 48%, rgba(4, 24, 40, 0.65) 100%)",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Pixel water-ripple crests matching VillageScene ocean */}
-      {WAVE_DASHES.map((w, i) => (
-        <div
-          key={i}
-          className="nl-load-wave"
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            left: w.left,
-            top: w.top,
-            width: w.w,
-            height: 4,
-            pointerEvents: "none",
-            animationDuration: w.dur,
-            animationDelay: w.delay,
-          }}
-        >
-          <div style={{ width: w.w, height: 2, background: "#a7ecff" }} />
-          <div style={{ width: Math.max(6, w.w - 8), height: 2, marginLeft: 4, background: "#5ac6ea" }} />
-        </div>
-      ))}
-
-      {/* Subtle retro scanlines matching live viewport */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "repeating-linear-gradient(0deg, rgba(0,0,0,0.055), rgba(0,0,0,0.055) 1px, transparent 1px, transparent 2px)",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* ═══ CENTERED ISLAND DIORAMA + CARVED STONE TITLE & METER ═══ */}
+      {/* Scaled 360x240 CRT Game Screen Viewport — matches actual game pixel scale & blur */}
       <div
         style={{
           position: "relative",
-          zIndex: 2,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          width: "min(368px, 94vw)",
+          width: 360,
+          height: 240,
+          transform: `scale(${stageScale})`,
+          transformOrigin: "center",
+          imageRendering: "pixelated",
+          border: "2px solid #1c2432",
+          boxShadow: "0 0 40px rgba(0,0,0,0.9), 0 0 0 1px #090c12",
+          overflow: "hidden",
+          // Authentic subtle CRT phosphor blur matching low-res handheld output
+          filter: "contrast(1.06) brightness(0.97) blur(0.2px)",
         }}
       >
-        {/* ── Real-Tileset Island Diorama floating cleanly above the title slab ── */}
-        <div
+        {/* 360x240 Twilight Archipelago Pixel Canvas */}
+        <canvas
+          ref={canvasRef}
+          width={360}
+          height={240}
           aria-hidden="true"
           style={{
-            position: "relative",
-            width: 356,
-            height: 146,
-            maxWidth: "100%",
-            marginBottom: 18,
+            position: "absolute",
+            inset: 0,
+            width: 360,
+            height: 240,
+            display: "block",
+            imageRendering: "pixelated",
+          }}
+        />
+
+        {/* AAA 16-Bit Golden Title Crest in Upper Sky */}
+        <div
+          style={{
+            position: "absolute",
+            top: 24,
+            left: 0,
+            right: 0,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            textAlign: "center",
+            zIndex: 3,
             pointerEvents: "none",
           }}
         >
-          {/* Real puny_overworld + nature_props + overworld_zelda island canvas */}
-          <IslandDioramaCanvas />
-
-          {/* Real village trees flanking Nomadshome cottage */}
-          <SafeSprite
-            src="/assets/village/tree_pine.png"
-            style={{ position: "absolute", left: 10, bottom: 60, width: 48, height: 64, zIndex: 2 }}
-          />
-          <SafeSprite
-            src="/assets/village/tree_oak.png"
-            style={{ position: "absolute", left: 46, bottom: 54, width: 56, height: 64, zIndex: 3 }}
-          />
-          <SafeSprite
-            src="/assets/village/tree_autumn.png"
-            style={{ position: "absolute", left: 170, bottom: 62, width: 56, height: 64, zIndex: 2 }}
-          />
-
-          {/* Shadow & real oak mini dock extending east off the sandstone path */}
-          <div
-            style={{
-              position: "absolute",
-              left: 222,
-              bottom: 32,
-              width: 40,
-              height: 16,
-              background: "rgba(4, 28, 46, 0.3)",
-              zIndex: 1,
-            }}
-          />
-          <SafeSprite
-            src="/assets/village/mini_dock_r.png"
-            style={{ position: "absolute", left: 222, bottom: 34, width: 44, height: 40, zIndex: 4 }}
-          />
-
-          {/* Sailboat with seated hero bobbing smoothly off the dock & gliding east with progress */}
-          <div
-            style={{
-              position: "absolute",
-              left: 264,
-              bottom: 22,
-              width: 64,
-              height: 64,
-              zIndex: 5,
-              transform: `translate3d(${Math.round(clamped * 18)}px, 0, 0)`,
-              transition: "transform 0.3s ease-out",
-            }}
+          {/* Pixel diamond/compass crest */}
+          <svg
+            className="nl-crt-emblem"
+            width="13"
+            height="13"
+            viewBox="0 0 7 7"
+            shapeRendering="crispEdges"
+            aria-hidden="true"
+            style={{ marginBottom: 4 }}
           >
-            <div
-              className="nl-load-wake"
-              style={{
-                position: "absolute",
-                left: -10,
-                bottom: 5,
-                width: 20,
-                height: 6,
-              }}
-            >
-              <div style={{ width: 16, height: 2, background: "#dcf8ff" }} />
-              <div style={{ width: 10, height: 2, marginTop: 2, marginLeft: 3, background: "#82daf6" }} />
-            </div>
-            <div
-              className="nl-load-boat"
-              style={{
-                position: "relative",
-                width: 64,
-                height: 64,
-              }}
-            >
-              <SafeSprite
-                src="/assets/village/ship_side.png"
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: 64,
-                  height: 64,
-                  transform: "scaleX(-1)",
-                  zIndex: 1,
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  left: 22,
-                  top: -6,
-                  width: 32,
-                  height: 60,
-                  overflow: "hidden",
-                  display: "flex",
-                  alignItems: "flex-end",
-                  justifyContent: "center",
-                  zIndex: 2,
-                }}
-              >
-                <HeroSpriteFrame direction="right" />
-              </div>
-              <SafeSprite
-                src="/assets/village/ship_side_front.png"
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: 64,
-                  height: 64,
-                  transform: "scaleX(-1)",
-                  zIndex: 3,
-                }}
-              />
-            </div>
-          </div>
+            <rect x="3" y="0" width="1" height="7" fill="#ffd86b" />
+            <rect x="0" y="3" width="7" height="1" fill="#ffd86b" />
+            <rect x="2" y="2" width="3" height="3" fill="#b88424" />
+            <rect x="3" y="3" width="1" height="1" fill="#fff9dc" />
+          </svg>
 
-          {/* Crisp pixel sparkles */}
-          <PixelSparkle size={10} color="#ffd766" style={{ position: "absolute", left: 6, top: 18 }} className="nl-load-sparkle" />
-          <PixelSparkle size={8} color="#fff2b8" style={{ position: "absolute", right: 24, top: 12, animationDelay: "-1.2s" }} className="nl-load-sparkle" />
-        </div>
-
-        {/* ── Carved Granite Stone Slab Title Plaque (matching DialogueBox.jsx) ── */}
-        <div
-          style={{
-            position: "relative",
-            width: "100%",
-            padding: "18px 20px 18px",
-            textAlign: "center",
-            ...rpgFrameStyle("slab"),
-            zIndex: 6,
-          }}
-        >
-          <StoneCornerBolts />
-
-          {/* Top engraved nameplate */}
           <div
             style={{
-              position: "absolute",
-              top: -15,
-              left: "50%",
-              transform: "translateX(-50%)",
-              background: "#2c313a",
-              border: "2px solid #14161b",
-              boxShadow: "inset 1px 1px 0 #8f98a8, inset -1px -1px 0 #1b1e24, 0 2px 0 #090a0d",
-              padding: "2px 12px",
               fontFamily: "'Micro 5', monospace",
-              fontSize: 16,
-              letterSpacing: 2,
-              color: "#ffe49c",
-              whiteSpace: "nowrap",
-              textShadow: "1px 1px 0 #14161b",
+              fontSize: 12,
+              letterSpacing: 2.5,
+              color: "#e6c36c",
+              textShadow: "1px 1px 0 #070a12",
+              marginBottom: -2,
             }}
           >
             SAAD-IBRA&apos;S
           </div>
 
-          {/* Extruded pixel title */}
           <div
             style={{
               fontFamily: "'Micro 5', monospace",
-              fontSize: 52,
-              lineHeight: 0.94,
-              letterSpacing: 3,
-              color: "#fff8e6",
+              fontSize: 40,
+              lineHeight: 0.9,
+              letterSpacing: 2.5,
+              color: "#fff4d2",
               textShadow:
-                "2px 2px 0 #14161b, -1px -1px 0 #14161b, 1px -1px 0 #14161b, -1px 1px 0 #14161b, " +
-                "0 3px 0 #9a7020, 0 4px 0 #6e4e14, 0 5px 0 #3f2c0a",
-              marginTop: 4,
+                "1px 1px 0 #090c14, -1px -1px 0 #090c14, 1px -1px 0 #090c14, -1px 1px 0 #090c14, " +
+                "0 2px 0 #b8801c, 0 3px 0 #7a4f0c, 0 4px 0 #2b1804, " +
+                "0 0 12px rgba(255, 200, 76, 0.45)",
             }}
           >
             NOMAD&apos;S LAND
           </div>
 
-          {/* Engraved subtitle */}
+          {/* Crisp pixel ornamental rule */}
+          <div
+            aria-hidden="true"
+            style={{
+              marginTop: 5,
+              display: "flex",
+              alignItems: "center",
+              gap: 3,
+            }}
+          >
+            <div style={{ width: 34, height: 1, background: "linear-gradient(to right, transparent, #c99e42)" }} />
+            <div style={{ width: 3, height: 3, background: "#ffe28a" }} />
+            <div style={{ width: 34, height: 1, background: "linear-gradient(to left, transparent, #c99e42)" }} />
+          </div>
+
           <div
             style={{
               fontFamily: "'Micro 5', monospace",
-              fontSize: 16,
-              letterSpacing: 2.2,
-              color: "#c8d0dc",
-              textShadow: "1px 1px 0 #181b22",
-              marginTop: 6,
+              fontSize: 11,
+              letterSpacing: 2,
+              color: "#9db4c8",
+              textShadow: "1px 1px 0 #070a12",
+              marginTop: 3,
             }}
           >
-            2D ISLAND PORTFOLIO
+            2D ADVENTURE PORTFOLIO
           </div>
+        </div>
 
-          {/* Semantic native <progress> bar recessed in a dark carved trough */}
+        {/* Diegetic Antique-Brass & Obsidian Loading Meter near Bottom */}
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            bottom: 18,
+            transform: "translateX(-50%)",
+            width: 164,
+            zIndex: 4,
+          }}
+        >
           <div
             style={{
-              marginTop: 14,
-              padding: 3,
-              background: "#262b33",
-              border: "2px solid #14161b",
-              boxShadow: "inset 1px 1px 0 #14161b, 0 2px 0 rgba(0,0,0,0.4)",
+              padding: 2,
+              background: "#0b0f18",
+              border: "2px solid #06080e",
+              boxShadow: "inset 1px 1px 0 #b8923d, inset -1px -1px 0 #4a3818, 0 2px 0 rgba(0,0,0,0.65)",
             }}
           >
             <progress
-              className="nl-load-progress"
+              className="nl-crt-progress"
               max={1}
               value={clamped}
               aria-label="Loading Nomad's Land"
             />
           </div>
-
-          {/* Polite status line + percent readout */}
           <div
             role="status"
             aria-live="polite"
             style={{
-              marginTop: 8,
+              marginTop: 4,
               display: "flex",
-              alignItems: "center",
               justifyContent: "space-between",
               fontFamily: "'Micro 5', monospace",
-              fontSize: 17,
-              letterSpacing: 1.4,
-              color: "#f3efe4",
-              textShadow: "1px 1px 0 #171a20",
+              fontSize: 11,
+              letterSpacing: 1.2,
+              color: "#b8c7d8",
+              textShadow: "1px 1px 0 #06080e",
             }}
           >
-            <span>
-              {statusLabel}
-              {!ready && (
-                <span className="nl-load-status-dot" aria-hidden="true" style={{ marginLeft: 3, color: "#a9e86e" }}>
-                  ▮
-                </span>
-              )}
-            </span>
-            <span style={{ color: "#f6e09a" }}>{pct}%</span>
+            <span>{statusLabel}</span>
+            <span style={{ color: "#ffd875" }}>{pct}%</span>
           </div>
         </div>
+
+        {/* Heavy Authentic CRT Scanline Overlay + Phosphor Vignette */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 10,
+            pointerEvents: "none",
+            background:
+              "repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 2px)",
+            boxShadow: "inset 0 0 38px rgba(0,0,0,0.72)",
+          }}
+        />
       </div>
     </div>
   );

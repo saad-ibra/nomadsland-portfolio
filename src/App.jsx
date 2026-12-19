@@ -85,7 +85,7 @@ function AppShell() {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: '#0c567a',
+      background: '#05070d',
       padding: 0,
       margin: 0,
       boxSizing: 'border-box',
