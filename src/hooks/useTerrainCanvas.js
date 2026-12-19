@@ -382,17 +382,19 @@ function buildTerrainCanvases([po, ow, np, dockImg, miniDockL, miniDockR]) {
         const cDn = tileAt(r + 1, c) === 8 || tileAt(r + 1, c) === 9;
         const cLf = tileAt(r, c - 1) === 8 || tileAt(r, c - 1) === 9;
         const cRt = tileAt(r, c + 1) === 8 || tileAt(r, c + 1) === 9;
+        // Single-column cliff walls on an east shore must mirror to face right/outward
+        const eastEdge = !cLf && !cRt && isLand(r, c - 1) && !isLand(r, c + 1);
 
         let cc = 1;
         let cr = 6;
         if (!cUp && cDn) {
-          cc = !cLf ? 0 : !cRt ? 2 : 1;
+          cc = eastEdge ? 2 : (!cLf ? 0 : !cRt ? 2 : 1);
           cr = 4;
         } else if (cUp && cDn) {
-          cc = !cLf ? 0 : 2;
+          cc = eastEdge ? 2 : (!cLf ? 0 : 2);
           cr = 5;
         } else {
-          cc = !cLf ? 0 : !cRt ? 2 : 1;
+          cc = eastEdge ? 2 : (!cLf ? 0 : !cRt ? 2 : 1);
           cr = 6;
         }
         drawTile16(lCtx, po, cc, cr, x, y);
