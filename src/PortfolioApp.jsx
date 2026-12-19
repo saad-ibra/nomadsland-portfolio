@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowDown, ArrowUpRight, Briefcase, Gamepad2, GitBranch, Mail, Play } from 'lucide-react';
+import { ArrowUpRight, Briefcase, Gamepad2, GitBranch, Mail, Play } from 'lucide-react';
 import CartographicBackdrop from './components/portfolio/CartographicBackdrop';
 import HeroBackdrop from './components/portfolio/HeroBackdrop';
 import AboutSection from './components/portfolio/AboutSection';
@@ -62,20 +62,13 @@ export default function PortfolioApp() {
       </header>
 
       <main style={{ position: 'relative', zIndex: 10 }}>
-        {/* Full-bleed grand retro-classy animated hero */}
+        {/* Dark analogue minimalism hero: strictly the name, generous space, living water study */}
         <section className="pf-hero" aria-labelledby="intro-heading">
           <HeroBackdrop />
           <div className="pf-hero-inner">
             <h1 id="intro-heading" className="pf-hero-display">
-              <span className="pf-hero-line"><span>Saad</span></span>{' '}
-              <span className="pf-hero-line"><span>Ibra</span></span>
+              Saad Ibra
             </h1>
-
-            <div className="pf-hero-rule">
-              <a href="#about" className="pf-hero-scroll">
-                Scroll <ArrowDown size={12} />
-              </a>
-            </div>
           </div>
         </section>
 

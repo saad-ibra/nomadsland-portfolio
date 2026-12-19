@@ -178,17 +178,17 @@ a {
     0 1px 0 #4a100f;
 }
 
-/* Grand Retro-Classy Full-Bleed Animated Hero + About Imagery Grid */
+/* Dark Analogue Minimalism Hero Stage */
 .pf-hero {
   position: relative;
-  min-height: clamp(74svh, 82svh, 860px);
+  min-height: clamp(78svh, 88svh, 920px);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding-block: clamp(5rem, 11vw, 8.5rem) clamp(3rem, 7vw, 5rem);
+  justify-content: flex-end;
+  padding-block: clamp(5rem, 12vh, 8.5rem) clamp(4rem, 9vh, 6.5rem);
   border-bottom: 1px solid var(--border);
   overflow: clip;
-  background: radial-gradient(circle 520px at 70% 42%, rgba(184, 59, 56, 0.08), transparent 72%);
+  background: #090909;
 }
 
 .pf-hero-inner {
@@ -201,74 +201,30 @@ a {
 }
 
 .pf-hero-display {
-  font-size: clamp(4.5rem, 2.1rem + 10vw, 10.25rem);
-  font-weight: 700;
-  letter-spacing: -0.055em;
-  line-height: 0.92;
+  font-size: clamp(3.5rem, 1.8rem + 7.2vw, 7.25rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.96;
   margin: 0;
-  color: #f6f3ec;
-  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+  color: #eceae4;
   text-wrap: balance;
 }
 
-.pf-hero-line {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-}
-
-.pf-hero-line > span {
-  display: inline-block;
-}
-
-.pf-hero-line:nth-child(2) > span {
-  color: #e9e2d4;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .pf-hero-line > span {
-    animation: pfHeroRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .pf-hero-line:nth-child(2) > span {
-    animation-delay: 0.1s;
+  .pf-hero-display {
+    animation: pfHeroQuietFade 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
-@keyframes pfHeroRise {
+@keyframes pfHeroQuietFade {
   from {
     opacity: 0;
-    transform: translateY(110%);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.pf-hero-rule {
-  margin-top: clamp(3.75rem, 8.5vw, 6.25rem);
-  padding-top: 0.75rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.pf-hero-scroll {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  text-decoration: none;
-  transition: color 0.16s ease;
-}
-
-.pf-hero-scroll:hover {
-  color: var(--brass);
 }
 
 .pf-about-grid {
