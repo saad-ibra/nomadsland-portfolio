@@ -133,7 +133,7 @@
     0,
     0,
     11,
-    46,
+    48,
     0,
     0,
     0,
@@ -151,7 +151,7 @@
     "years": [
       {
         "year": 2026,
-        "total": 929,
+        "total": 931,
         "months": [
           0,
           0,
@@ -164,7 +164,7 @@
           302,
           1,
           1,
-          57
+          59
         ]
       },
       {
@@ -1804,7 +1804,7 @@
       },
       {
         "date": "2026-12-19",
-        "count": 46
+        "count": 48
       }
     ]
   ],
@@ -1827,6 +1827,14 @@
     }
   ],
   "latestCommits": [
+    {
+      "sha": "5fe7e903b664a96d7426f2eea23bf60ae90e7813",
+      "shortSha": "5fe7e90",
+      "message": "Redesign hero with oversized typography, remove brand chrome from header/footer, add About + sketches section, and upgrade buttons",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-19T09:49:02Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/5fe7e903b664a96d7426f2eea23bf60ae90e7813"
+    },
     {
       "sha": "27b5cc1615213438326b793761e04c98f4b52bdb",
       "shortSha": "27b5cc1",
@@ -1898,14 +1906,6 @@
       "repo": "nomadsland-portfolio",
       "date": "2026-12-19T05:59:18Z",
       "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/a95a87cc50e86913b40b96f07f1dba1ce95644ce"
-    },
-    {
-      "sha": "48aa6239b72fdd5c0c6395d7422aabeabf9a6a43",
-      "shortSha": "48aa623",
-      "message": "Redesign loading screen as authentic 16-bit CRT title vista without AI assets",
-      "repo": "nomadsland-portfolio",
-      "date": "2026-12-19T05:47:46Z",
-      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/48aa6239b72fdd5c0c6395d7422aabeabf9a6a43"
     }
   ]
 }

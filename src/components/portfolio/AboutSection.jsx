@@ -35,31 +35,12 @@ export default function AboutSection() {
               style={{
                 position: 'absolute',
                 right: 12,
-                bottom: 24,
+                bottom: 12,
                 width: 'clamp(64px, 14%, 104px)',
                 height: 'auto',
                 opacity: 0.48,
               }}
             />
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '0.75rem',
-                marginTop: '0.85rem',
-                paddingTop: '0.75rem',
-                borderTop: '1px solid var(--border)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.68rem',
-                color: 'var(--ink-subtle)',
-                letterSpacing: '0.06em',
-              }}
-            >
-              <span>FIG. 01 — PAPER SKETCH THAT BECAME NOMAD’S LAND</span>
-              <span style={{ color: 'var(--brass)' }}>BALLPOINT / ARCHIVE</span>
-            </div>
           </div>
         </figure>
 
@@ -82,7 +63,7 @@ export default function AboutSection() {
             }}
           >
             <p style={{ margin: 0 }}>
-              Weekdays I build enterprise cloud automation and Azure AI pipelines at sa.global. Late at night I build software nobody asked for.
+              By day I write backend cloud pipelines and applied AI systems. Late at night I build software nobody asked for.
             </p>
             <p style={{ margin: 0 }}>
               That habit turned a ballpoint sketch of a tiny island into{' '}

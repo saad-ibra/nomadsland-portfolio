@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowUpRight, Briefcase, Gamepad2, GitBranch, Mail, Play } from 'lucide-react';
 import CartographicBackdrop from './components/portfolio/CartographicBackdrop';
+import HeroBackdrop from './components/portfolio/HeroBackdrop';
 import AboutSection from './components/portfolio/AboutSection';
 import NomadsLandPreview from './components/portfolio/NomadsLandPreview';
 import RelatrixShowcase from './components/portfolio/RelatrixShowcase';
@@ -60,44 +61,25 @@ export default function PortfolioApp() {
         </div>
       </header>
 
-      <main className="pf-main">
-        {/* Oversized minimal hero + quiet atmospheric background */}
+      <main style={{ position: 'relative', zIndex: 10 }}>
+        {/* Full-bleed grand retro-classy animated hero */}
         <section className="pf-hero" aria-labelledby="intro-heading">
-          <div className="pf-hero-glow" aria-hidden="true" />
-          <h1 id="intro-heading" className="pf-hero-display">
-            Saad Ibra
-          </h1>
-          <div
-            style={{
-              position: 'relative',
-              zIndex: 1,
-              marginTop: 'clamp(2.5rem, 6vw, 4.5rem)',
-              paddingTop: '1rem',
-              borderTop: '1px solid var(--border)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <a
-              href="#about"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.72rem',
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                color: 'var(--ink-subtle)',
-                textDecoration: 'none',
-              }}
-            >
-              Scroll <ArrowDown size={12} />
-            </a>
+          <HeroBackdrop />
+          <div className="pf-hero-inner">
+            <h1 id="intro-heading" className="pf-hero-display">
+              <span className="pf-hero-line"><span>Saad</span></span>{' '}
+              <span className="pf-hero-line"><span>Ibra</span></span>
+            </h1>
+
+            <div className="pf-hero-rule">
+              <a href="#about" className="pf-hero-scroll">
+                Scroll <ArrowDown size={12} />
+              </a>
+            </div>
           </div>
         </section>
 
+        <div className="pf-main">
         {/* Immediately below hero: authentic imagery + fun non-AI About Me */}
         <AboutSection />
 
@@ -164,6 +146,7 @@ export default function PortfolioApp() {
             </a>
           </div>
         </section>
+        </div>
       </main>
 
       <footer
