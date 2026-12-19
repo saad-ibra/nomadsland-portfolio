@@ -13,7 +13,7 @@ import PlayerSprite from "../components/sprites/PlayerSprite";
 import ControlBar from "../components/ui/ControlBar";
 import SaadSprite from "../components/sprites/SaadSprite";
 import PixelSprite from "../components/sprites/PixelSprite";
-import { rpgFrameStyle, StoneCornerBolts } from "../components/ui/DialogueBox";
+import { rpgFrameStyle, StoneCornerBolts, SceneNavButtons } from "../components/ui/DialogueBox";
 import { Building } from "../components/village/Buildings.jsx";
 
 import { useTerrainCanvas } from "../hooks/useTerrainCanvas";
@@ -884,10 +884,12 @@ export default function VillageScene() {
                 inset: 0,
                 background: "rgba(10, 18, 48, 0.38)",
                 pointerEvents: "none",
-                zIndex: 850,
+                zIndex: 450,
               }}
             />
           )}
+
+          <SceneNavButtons />
 
           {/* ── COMPACT HORIZONTAL PAPER SCROLL MINIMAP ── */}
           {phase === "free" && (
@@ -986,13 +988,14 @@ export default function VillageScene() {
           {/* Intro dialogue */}
           {phase !== "free" && (
             <div style={{
-              position: "absolute", top: 16, left: 8, right: 8, padding: "10px 14px 8px",
+              position: "absolute", top: 16, left: 8, right: 8,
               ...rpgFrameStyle("slab"),
+              padding: "5px 9px 4px",
               zIndex: 6000
             }}>
               <StoneCornerBolts />
               <div style={{
-                position: "absolute", top: -17, left: 46, background: "#2c313a", border: "2px solid #14161b",
+                position: "absolute", top: -21, left: 40, background: "#2c313a", border: "2px solid #14161b",
                 boxShadow: "inset 1px 1px 0 #8f98a8, inset -1px -1px 0 #1b1e24, 0 2px 0 #090a0d",
                 padding: "1px 8px", fontSize: 13, color: "#cde8b5", textShadow: "1px 1px 0 #14161b",
               }}>SAAD IBRA</div>

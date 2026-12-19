@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { useForm, ValidationError } from '@formspree/react';
-import { rpgFrameStyle, StoneCornerBolts } from './ui/DialogueBox';
+import { rpgFrameStyle, StoneCornerBolts, RpgNavButton } from './ui/DialogueBox';
 
 const CATEGORIES = [
   { id: 'review', label: '[*] REVIEW', activeBg: '#a67c22', activeBorder: '#5a3d0c' },
@@ -156,20 +156,12 @@ function PostOfficeBackdrop() {
 }
 
 const navBtnStyle = {
-  ...rpgFrameStyle('slab', { compact: true }),
-  borderRadius: 4,
-  overflow: 'hidden',
-  fontFamily: "'Micro 5', monospace",
   fontSize: 18,
-  lineHeight: 1,
-  padding: '6px 12px',
-  textDecoration: 'none',
-  display: 'inline-flex',
-  alignItems: 'center',
+  padding: '1px 7px',
+  borderWidth: 10,
+  borderImageWidth: '10px',
   gap: 6,
-  color: '#f6e09a',
-  textShadow: '1px 1px 0 #14161b',
-  cursor: 'pointer',
+  pointerEvents: 'auto',
 };
 
 export default function ContactApp() {
@@ -262,12 +254,12 @@ export default function ContactApp() {
           pointerEvents: 'none',
         }}
       >
-        <a href="/" style={{ ...navBtnStyle, pointerEvents: 'auto' }}>
-          ◀ MENU
-        </a>
-        <a href="/nomadsland/" style={{ ...navBtnStyle, pointerEvents: 'auto', color: '#f3efe4' }}>
-          VILLAGE ▶
-        </a>
+        <RpgNavButton href="/" style={navBtnStyle}>
+          MENU
+        </RpgNavButton>
+        <RpgNavButton href="/nomadsland/" arrow="right" color="#f3efe4" style={navBtnStyle}>
+          VILLAGE
+        </RpgNavButton>
       </nav>
 
       {/* Chiseled Granite Post Office Console + Parchment Dispatch Sheet */}
@@ -275,8 +267,9 @@ export default function ContactApp() {
         <div
           style={{
             ...rpgFrameStyle('slab'),
-            borderRadius: 6,
-            padding: 12,
+            borderWidth: 14,
+            borderImageWidth: '14px',
+            padding: 4,
             position: 'relative',
           }}
         >

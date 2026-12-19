@@ -10,7 +10,7 @@ import SaadSprite from "../components/sprites/SaadSprite";
 import PixelSprite from "../components/sprites/PixelSprite";
 import InteriorTilemapCanvas, { paintZeldaWall } from "../components/ui/InteriorTilemapCanvas";
 import ControlBar from "../components/ui/ControlBar";
-import DialogueBox, { rpgFrameStyle, RpgNavButton } from "../components/ui/DialogueBox";
+import DialogueBox, { rpgFrameStyle, SceneNavButtons } from "../components/ui/DialogueBox";
 import { usePlayerMovement } from "../hooks/usePlayerMovement";
 import { useTapToMove, TapMarker } from "../hooks/useTapToMove.jsx";
 import { getSharedAudioCtx, playWoodStep, playBlip } from "../engine/sfx";
@@ -841,7 +841,7 @@ export default function NomadshomeScene() {
             </div>
           )}
 
-          <RpgNavButton onClick={() => changeScene('village')} style={{ position: "absolute", top: 8, right: 8, zIndex: 500 }}>VILLAGE</RpgNavButton>
+          <SceneNavButtons onBackToVillage={() => changeScene('village')} />
           {(phase === "intro" || phase === "talking") && (
             <DialogueBox lines={dynamicDialogue || INTRO_DIALOGUE} lineIndex={dialogueIndex} onAdvance={() => { playBlip(); setDialogueIndex(i => i + 1); }} onDismiss={() => { setPhase("free"); setDynamicDialogue(null); }} speaker={dynamicDialogue ? null : "SAAD IBRA"} theme="home" lastButtonLabel="GOT IT" />
           )}

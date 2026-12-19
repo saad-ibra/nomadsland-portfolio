@@ -5,13 +5,13 @@ import dotenv from 'dotenv';
 dotenv.config({ path: '.env.local' });
 
 async function run() {
-  const token = process.env.VITE_GITHUB_TOKEN;
-  const username = process.env.VITE_GITHUB_USERNAME || "saad-ibra";
+  const token = process.env.GITHUB_READONLY_TOKEN || process.env.VITE_GITHUB_TOKEN;
+  const username = process.env.GITHUB_USERNAME || process.env.VITE_GITHUB_USERNAME || "saad-ibra";
 
   if (!token) {
-    console.log("No VITE_GITHUB_TOKEN found in .env.local. Fetching only public repos.");
+    console.log("No GITHUB_READONLY_TOKEN found. Fetching public repos and public commits only.");
   } else {
-    console.log("Found VITE_GITHUB_TOKEN. Fetching public and private repos.");
+    console.log("Using server-side read-only GitHub token (hidden from client bundle).");
   }
 
   try {
@@ -66,6 +66,48 @@ async function run() {
     const languageBreakdown = [...langCounts.entries()]
       .sort((a, b) => b[1] - a[1])
       .map(([language, count]) => ({ language, count }));
+
+    // Fetch 10 latest commits across recently pushed public repositories
+    let latestCommits = [];
+    const recentPublicRepos = data
+      .filter((r) => !r.private && r.name.toLowerCase() !== username.toLowerCase())
+      .sort((a, b) => new Date(b.pushed_at || 0) - new Date(a.pushed_at || 0))
+      .slice(0, 6);
+
+    const commitBatches = await Promise.all(
+      recentPublicRepos.map(async (repo) => {
+        try {
+          const cRes = await fetch(
+            `https://api.github.com/repos/${repo.full_name}/commits?per_page=10`,
+            { headers }
+          );
+          if (!cRes.ok) return [];
+          const commits = await cRes.json();
+          if (!Array.isArray(commits)) return [];
+          return commits.map((c) => ({
+            sha: c.sha,
+            shortSha: (c.sha || "").slice(0, 7),
+            message: (c.commit?.message || "").split("\n")[0],
+            repo: repo.name,
+            date: c.commit?.author?.date || c.commit?.committer?.date || "",
+            url: c.html_url,
+          }));
+        } catch {
+          return [];
+        }
+      })
+    );
+
+    const seenShas = new Set();
+    latestCommits = commitBatches
+      .flat()
+      .filter((c) => {
+        if (!c.sha || seenShas.has(c.sha)) return false;
+        seenShas.add(c.sha);
+        return true;
+      })
+      .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+      .slice(0, 10);
     
     if (token) {
       const currentYear = new Date().getFullYear();
@@ -170,6 +212,7 @@ async function run() {
       commitStats: commitStats,
       calendarWeeks,
       languageBreakdown,
+      latestCommits,
     };
 
     fs.writeFileSync('./public/github.json', JSON.stringify(finalData, null, 2));

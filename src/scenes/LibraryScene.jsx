@@ -11,7 +11,7 @@ import SaadSprite from "../components/sprites/SaadSprite";
 import ExitDoor from "../components/sprites/ExitDoor";
 import PixelSprite from "../components/sprites/PixelSprite";
 import InteriorTilemapCanvas, { paintZeldaWall } from "../components/ui/InteriorTilemapCanvas";
-import { rpgFrameStyle, StoneCornerBolts, RpgNavButton } from "../components/ui/DialogueBox";
+import { rpgFrameStyle, StoneCornerBolts, SceneNavButtons } from "../components/ui/DialogueBox";
 import { SHEETS } from '../engine/spriteAtlas';
 import { getPrefetchedGoodreads } from '../engine/assetLoader';
 import { TILE } from '../engine/constants';
@@ -784,12 +784,7 @@ export default function LibraryScene() {
             }} />
           </div>
 
-          <RpgNavButton
-            onClick={() => changeScene('village')}
-            style={{ position: "absolute", top: 8, right: 8, zIndex: 500 }}
-          >
-            VILLAGE
-          </RpgNavButton>
+          <SceneNavButtons onBackToVillage={() => changeScene('village')} />
 
           {/* Proximity prompt */}
           {phase === "free" && !openShelf && (activeShelf || (Math.abs(NPC_POS.col - pos.col) <= 1 && Math.abs(NPC_POS.row - pos.row) <= 1)) && (
@@ -816,12 +811,12 @@ export default function LibraryScene() {
           {phase !== "free" && (
             <div style={{
               position: "absolute", top: 16, left: 8, right: 8,
-              padding: "10px 14px 8px",
               ...rpgFrameStyle("slab"),
+              padding: "5px 9px 4px",
               zIndex: 650,
             }}>
               <StoneCornerBolts />
-              <div style={{ position: "absolute", top: -17, left: 46, background: "#2c313a", border: "2px solid #14161b", boxShadow: "inset 1px 1px 0 #8f98a8, inset -1px -1px 0 #1b1e24, 0 2px 0 #090a0d", padding: "1px 8px", fontSize: 13, color: "#f4dfb0", textShadow: "1px 1px 0 #14161b" }}>SAAD IBRA</div>
+              <div style={{ position: "absolute", top: -21, left: 40, background: "#2c313a", border: "2px solid #14161b", boxShadow: "inset 1px 1px 0 #8f98a8, inset -1px -1px 0 #1b1e24, 0 2px 0 #090a0d", padding: "1px 8px", fontSize: 13, color: "#f4dfb0", textShadow: "1px 1px 0 #14161b" }}>SAAD IBRA</div>
               <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                 <div style={{
                   width: 32, height: 36, minWidth: 32,

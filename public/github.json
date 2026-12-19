@@ -133,7 +133,7 @@
     0,
     0,
     11,
-    39,
+    41,
     0,
     0,
     0,
@@ -151,7 +151,7 @@
     "years": [
       {
         "year": 2026,
-        "total": 922,
+        "total": 924,
         "months": [
           0,
           0,
@@ -164,7 +164,7 @@
           302,
           1,
           1,
-          50
+          52
         ]
       },
       {
@@ -1804,7 +1804,7 @@
       },
       {
         "date": "2026-12-19",
-        "count": 39
+        "count": 41
       }
     ]
   ],
@@ -1824,6 +1824,88 @@
     {
       "language": "Dart",
       "count": 1
+    }
+  ],
+  "latestCommits": [
+    {
+      "sha": "5d6c73d9654ef723185bab166b9095e7b5207f10",
+      "shortSha": "5d6c73d",
+      "message": "Polish UI chrome, minimap, library shelves, bed day/night cycle, contact UI, and GitHub telemetry visuals",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-19T07:46:39Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/5d6c73d9654ef723185bab166b9095e7b5207f10"
+    },
+    {
+      "sha": "9b90f47785456e12d537151af80912f5b855e982",
+      "shortSha": "9b90f47",
+      "message": "Redesign /contact/ as in-game Post Office, soften MENU button corners, and quantize boat motion into retro 16-bit steps",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-19T07:10:13Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/9b90f47785456e12d537151af80912f5b855e982"
+    },
+    {
+      "sha": "03b2741a1392dd938b6b51c00bfb76488b0516cf",
+      "shortSha": "03b2741",
+      "message": "Add pixel-art Menu button in Nomad's Land and remove portfolio eyebrow tags",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-19T06:59:24Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/03b2741a1392dd938b6b51c00bfb76488b0516cf"
+    },
+    {
+      "sha": "5b5079e0841edbd82e453dc756314479557cb9c6",
+      "shortSha": "5b5079e",
+      "message": "Switch main portfolio accent from green to crimson red and redesign GitHub Activity telemetry chart",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-19T06:46:21Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/5b5079e0841edbd82e453dc756314479557cb9c6"
+    },
+    {
+      "sha": "a7d926e09129788f4fb9d36a866ff9d8850b8ef8",
+      "shortSha": "a7d926e",
+      "message": "Switch to IBM Plex Sans, streamline hero & Nomad's Land UI, fix walk direction, add Gazette archive & bottom CTAs",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-19T06:13:59Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/a7d926e09129788f4fb9d36a866ff9d8850b8ef8"
+    },
+    {
+      "sha": "a95a87cc50e86913b40b96f07f1dba1ce95644ce",
+      "shortSha": "a95a87c",
+      "message": "Redesign saadibra.mooo.com portfolio with shared Host Grotesk typography, interactive Nomad's Land preview, /nomadsland/ route, and updated identity favicon",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-19T05:59:18Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/a95a87cc50e86913b40b96f07f1dba1ce95644ce"
+    },
+    {
+      "sha": "48aa6239b72fdd5c0c6395d7422aabeabf9a6a43",
+      "shortSha": "48aa623",
+      "message": "Redesign loading screen as authentic 16-bit CRT title vista without AI assets",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-19T05:47:46Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/48aa6239b72fdd5c0c6395d7422aabeabf9a6a43"
+    },
+    {
+      "sha": "f948779959fda56f2a060b49d1f83e66a0be7e31",
+      "shortSha": "f948779",
+      "message": "Redesign loading screen as a game-matched Zelda island diorama and carved stone slab",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-19T05:39:41Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/f948779959fda56f2a060b49d1f83e66a0be7e31"
+    },
+    {
+      "sha": "4e3239ae7f6889357ce87acd705f4d80ee0b05f9",
+      "shortSha": "4e3239a",
+      "message": "Add Perchance-generated Zelda sailboat sprites and match Library/Home window heights",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-18T23:54:23Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/4e3239ae7f6889357ce87acd705f4d80ee0b05f9"
+    },
+    {
+      "sha": "7f0da81cdfca28fb3b705156c1012b0a4ba7898c",
+      "shortSha": "7f0da81",
+      "message": "Polish Library entrance doormat, grand north window light shafts, and east wall props",
+      "repo": "nomadsland-portfolio",
+      "date": "2026-12-18T22:31:39Z",
+      "url": "https://github.com/saad-ibra/nomadsland-portfolio/commit/7f0da81cdfca28fb3b705156c1012b0a4ba7898c"
     }
   ]
 }

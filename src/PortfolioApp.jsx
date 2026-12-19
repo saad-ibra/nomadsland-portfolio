@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { ArrowUpRight, Briefcase, Gamepad2, GitBranch, Mail } from 'lucide-react';
 import CartographicBackdrop from './components/portfolio/CartographicBackdrop';
+import ProjectsSection from './components/portfolio/ProjectsSection';
 import NomadsLandPreview from './components/portfolio/NomadsLandPreview';
 import RelatrixShowcase from './components/portfolio/RelatrixShowcase';
 import WorkAndTelemetry from './components/portfolio/WorkAndTelemetry';
+import ResumeSection from './components/portfolio/ResumeSection';
 import PortfolioContact from './components/portfolio/PortfolioContact';
 
 export default function PortfolioApp() {
@@ -46,9 +48,9 @@ export default function PortfolioApp() {
           </a>
 
           <nav className="pf-nav" aria-label="Primary navigation">
-            <a href="#nomadsland" className="pf-nav-link">World</a>
-            <a href="#relatrix" className="pf-nav-link pf-nav-hide-sm">Relatrix</a>
-            <a href="#blogs" className="pf-nav-link pf-nav-hide-sm">Gazette</a>
+            <a href="#projects" className="pf-nav-link">Projects</a>
+            <a href="#commits" className="pf-nav-link pf-nav-hide-sm">Commits</a>
+            <a href="#resume" className="pf-nav-link pf-nav-hide-sm">Resume</a>
             <a href="#contact" className="pf-nav-link">Contact</a>
             <a href="/nomadsland/" className="pf-nav-play">
               <Gamepad2 size={14} color="#d14d4a" /> Play
@@ -72,14 +74,20 @@ export default function PortfolioApp() {
           </p>
         </section>
 
+        {/* Dedicated Projects Section featuring Nomad's Land & Relatrix */}
+        <ProjectsSection />
+
         {/* Nomad's Land Interactive World Centrepiece */}
         <NomadsLandPreview />
 
         {/* Relatrix Feature Showcase */}
         <RelatrixShowcase />
 
-        {/* The Nomad's Land Gazette (auto-populated from posts.js), GitHub Activity & Goodreads */}
+        {/* The Nomad's Land Gazette, GitHub Activity, Goodreads & Latest Commits */}
         <WorkAndTelemetry />
+
+        {/* Downloadable Resume Section */}
+        <ResumeSection />
 
         {/* Simple Accessible Contact Form */}
         <PortfolioContact />

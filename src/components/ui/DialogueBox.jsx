@@ -3,35 +3,114 @@ import { renderControlText } from "../../utils/renderControls";
 import PixelSprite from "../sprites/PixelSprite";
 
 /**
- * Retro carved stone slab UI frame helper (replaces blurry 9-slice plastic skins).
- * Accepts optional skin/slice arguments for backwards compatibility while styling
- * every box and prompt pill as a chiseled 16-bit granite/slate tablet.
+ * Build a crisp 9-slice SVG data URI for a stepped, jagged pixel-art rounded stone frame.
+ * Every pixel coordinate is deterministic so corners look authentically pixelated and rounded
+ * without smooth CSS curves or sharp 90-degree corners clipping borders.
+ */
+function buildPixelStoneFrameUri({ size, cutSteps }) {
+  const c0 = "#14161b"; // outer ink outline
+  const hi = "#a3acb9"; // top-left chisel light bevel
+  const midHi = "#666e7b"; // subtle inner bevel
+  const lo = "#242830"; // bottom-right chisel dark bevel
+  const f1 = "#4b515c"; // checkerboard stone light
+  const f2 = "#414750"; // checkerboard stone dark
+
+  const cutAt = (d) => cutSteps[d] || 0;
+  const isInside = (x, y) => {
+    if (x < 0 || y < 0 || x >= size || y >= size) return false;
+    const dx = Math.min(x, size - 1 - x);
+    const dy = Math.min(y, size - 1 - y);
+    return dx >= cutAt(dy) && dy >= cutAt(dx);
+  };
+
+  const rects = [];
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (!isInside(x, y)) continue;
+      // 4-connected outline check (and outer bounds) gives continuous pixel staircase
+      const onEdge =
+        !isInside(x - 1, y) ||
+        !isInside(x + 1, y) ||
+        !isInside(x, y - 1) ||
+        !isInside(x, y + 1);
+
+      let color;
+      if (onEdge) {
+        color = c0;
+      } else {
+        const nearTop = !isInside(x, y - 2) || !isInside(x, y - 1);
+        const nearLeft = !isInside(x - 2, y) || !isInside(x - 1, y);
+        const nearBottom = !isInside(x, y + 2) || !isInside(x, y + 1);
+        const nearRight = !isInside(x + 2, y) || !isInside(x + 1, y);
+        if (nearTop || nearLeft) {
+          color = hi;
+        } else if (nearBottom || nearRight) {
+          color = lo;
+        } else {
+          // 2px checkerboard across the center slice (slice is multiple of 2)
+          const checker = (Math.floor(x / 2) + Math.floor(y / 2)) % 2 === 0;
+          color = checker ? f1 : f2;
+        }
+      }
+
+      // Subtle corner bevel accent just inside top-left highlight
+      if (color === f1 || color === f2) {
+        const top3 = !isInside(x, y - 3);
+        const left3 = !isInside(x - 3, y);
+        if (top3 && left3) color = midHi;
+      }
+
+      rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${color}"/>`);
+    }
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">${rects.join("")}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+const SLAB_STONE_FRAME_URI = buildPixelStoneFrameUri({
+  size: 24,
+  slice: 8,
+  cutSteps: [4, 2, 1, 1],
+});
+
+const COMPACT_STONE_FRAME_URI = buildPixelStoneFrameUri({
+  size: 18,
+  slice: 6,
+  cutSteps: [3, 2, 1],
+});
+
+/**
+ * Retro carved stone slab UI frame helper using crisp stepped pixel-art
+ * 9-slice SVG borders so every dialogue box and stone button has genuine
+ * rounded + jagged pixel corners.
  */
 export function rpgFrameStyle(_skinPath, sliceOrOptions = 8, borderW = 10) {
   const compact =
     typeof sliceOrOptions === "object"
       ? Boolean(sliceOrOptions.compact)
       : Number(borderW) <= 7;
-  const radius = 0;
 
   return {
-    backgroundColor: "#464c56",
-    backgroundImage:
-      "repeating-conic-gradient(#4b515c 0% 25%, #414750 0% 50%)",
-    backgroundSize: "4px 4px",
+    backgroundColor: "transparent",
+    backgroundImage: "none",
     borderStyle: "solid",
-    borderWidth: compact ? 2 : 3,
-    borderColor: "#14161b",
-    borderRadius: radius,
-    boxShadow: compact
-      ? "inset 2px 2px 0 #9aa3b2, inset -2px -2px 0 #262a32, 0 3px 0 #090a0d"
-      : "inset 2px 2px 0 #a3acb9, inset -2px -2px 0 #242830, inset 4px 4px 0 #2f343e, inset -4px -4px 0 #666e7b, 0 5px 0 #090a0d",
+    borderColor: "transparent",
+    borderWidth: compact ? 6 : 9,
+    borderImageSource: compact ? COMPACT_STONE_FRAME_URI : SLAB_STONE_FRAME_URI,
+    borderImageSlice: compact ? "6 fill" : "8 fill",
+    borderImageWidth: compact ? "6px" : "9px",
+    borderImageRepeat: "repeat",
+    boxSizing: "border-box",
+    filter: compact
+      ? "drop-shadow(0 2px 0 #090a0d)"
+      : "drop-shadow(0 4px 0 #090a0d)",
     imageRendering: "pixelated",
     color: "#f3efe4",
   };
 }
 
-/** Chiseled pixel rivets placed on the 4 corners of full stone slab dialogue panels */
+/** Chiseled pixel rivets placed inside the 4 inner corners of full stone slab dialogue panels */
 export function StoneCornerBolts() {
   const boltBase = {
     position: "absolute",
@@ -43,10 +122,10 @@ export function StoneCornerBolts() {
   };
   return (
     <>
-      <span style={{ ...boltBase, top: 4, left: 4 }} />
-      <span style={{ ...boltBase, top: 4, right: 4 }} />
-      <span style={{ ...boltBase, bottom: 4, left: 4 }} />
-      <span style={{ ...boltBase, bottom: 4, right: 4 }} />
+      <span style={{ ...boltBase, top: 2, left: 2 }} />
+      <span style={{ ...boltBase, top: 2, right: 2 }} />
+      <span style={{ ...boltBase, bottom: 2, left: 2 }} />
+      <span style={{ ...boltBase, bottom: 2, right: 2 }} />
     </>
   );
 }
@@ -192,8 +271,8 @@ export default function DialogueBox({
           top: 16,
           left: 8,
           right: 8,
-          padding: "10px 14px 8px",
           ...rpgFrameStyle(t.skin, t.slice, t.borderW),
+          padding: "5px 9px 4px",
           zIndex: 650,
           animation: "dialogStepIn 0.18s steps(3)",
         }}
@@ -203,8 +282,8 @@ export default function DialogueBox({
           <div
             style={{
               position: "absolute",
-              top: -17,
-              left: portrait ? 46 : 8,
+              top: -21,
+              left: portrait ? 40 : 4,
               background: t.badgeBg,
               border: t.badgeBorder,
               boxShadow: t.badgeShadow,
@@ -341,14 +420,10 @@ export function RpgNavButton({
       onClick={onClick}
       style={{
         ...rpgFrameStyle("slab", { compact: true }),
-        borderRadius: 5,
-        borderWidth: 1.5,
-        boxShadow: "inset 1px 1px 0 #9aa3b2, inset -1px -1px 0 #262a32, 0 2px 0 #090a0d",
-        overflow: "hidden",
         fontFamily: "'Micro 5', monospace",
         fontSize: 12,
         lineHeight: 1,
-        padding: "4px 9px",
+        padding: "0px 4px",
         textDecoration: "none",
         display: "inline-flex",
         alignItems: "center",
@@ -365,5 +440,31 @@ export function RpgNavButton({
       {children}
       {arrow === "right" && arrowEl}
     </Tag>
+  );
+}
+
+/**
+ * Shared game-viewport chrome navigation buttons (MENU on upper-left, optional VILLAGE on upper-right)
+ * positioned inside the scene's scaled game frame at zIndex 500 so dialogue boxes (zIndex 650+) always cover them cleanly.
+ */
+export function SceneNavButtons({ onBackToVillage }) {
+  return (
+    <>
+      <RpgNavButton
+        href="/"
+        aria-label="Back to main portfolio menu"
+        style={{ position: "absolute", top: 8, left: 8, zIndex: 500 }}
+      >
+        MENU
+      </RpgNavButton>
+      {onBackToVillage && (
+        <RpgNavButton
+          onClick={onBackToVillage}
+          style={{ position: "absolute", top: 8, right: 8, zIndex: 500 }}
+        >
+          VILLAGE
+        </RpgNavButton>
+      )}
+    </>
   );
 }

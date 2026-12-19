@@ -7,8 +7,6 @@ import NomadshomeScene from './scenes/NomadshomeScene.jsx';
 import MusicRoomScene from './scenes/MusicRoomScene.jsx';
 import SceneTransition from './components/ui/SceneTransition.jsx';
 import LoadingScreen from './components/ui/LoadingScreen.jsx';
-import { RpgNavButton } from './components/ui/DialogueBox.jsx';
-import { useViewport } from './hooks/useViewport.js';
 import { GameProvider, useGame } from './context/GameContext.jsx';
 
 import { getSharedAudioCtx } from './engine/sfx.js';
@@ -55,8 +53,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 function AppShell() {
-  const { scene, transitionRef, isLandscape, isConsoleMinimized } = useGame();
-  const { scale } = useViewport(isLandscape, isConsoleMinimized);
+  const { scene, transitionRef } = useGame();
 
   const [appReady, setAppReady] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
@@ -108,24 +105,6 @@ function AppShell() {
         position: 'fixed', inset: 0, zIndex: 9998, pointerEvents: 'none',
         background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.05), rgba(0,0,0,0.05) 1px, transparent 1px, transparent 2px)'
       }} />
-
-      {/* In-Game Chiseled Stone Back-to-Menu Button (returns to main portfolio /) */}
-      {appReady && !showLoadingScreen && (
-        <RpgNavButton
-          href="/"
-          aria-label="Back to main portfolio menu"
-          style={{
-            position: 'fixed',
-            top: 8 * scale,
-            left: 8 * scale,
-            transform: `scale(${scale})`,
-            transformOrigin: 'top left',
-            zIndex: 9500,
-          }}
-        >
-          MENU
-        </RpgNavButton>
-      )}
 
       {/* Pixelated Iris-Wipe Transition */}
       <SceneTransition ref={transitionRef} />

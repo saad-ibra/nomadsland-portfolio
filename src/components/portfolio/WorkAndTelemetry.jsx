@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, BookOpen, GitBranch, Lock, Newspaper, Star } from 'lucide-react';
+import { ArrowUpRight, BookOpen, GitBranch, GitCommitHorizontal, Lock, Newspaper, Star } from 'lucide-react';
 import { BLOG_POSTS } from '../../data/posts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -138,6 +138,7 @@ export default function WorkAndTelemetry() {
   const langBreakdown = githubData?.languageBreakdown || [];
   const totalLangRepos = langBreakdown.reduce((s, l) => s + l.count, 0) || 1;
   const featuredRepos = (githubData?.repos || []).filter((r) => !r.isPrivate).slice(0, 4);
+  const latestCommits = (githubData?.latestCommits || []).slice(0, 10);
 
   const allShelf = goodreadsData?.find((s) => s.id === 'all');
   const currentShelf = goodreadsData?.find((s) => s.id === 'currently-reading');
@@ -545,6 +546,112 @@ export default function WorkAndTelemetry() {
           </div>
         </div>
       </section>
+
+      {/* Auto-Synced 10 Latest GitHub Commits Section */}
+      {latestCommits.length > 0 && (
+        <section id="commits" className="pf-section" aria-labelledby="commits-heading">
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              gap: '1rem',
+              flexWrap: 'wrap',
+              marginBottom: '1.25rem',
+            }}
+          >
+            <h2 id="commits-heading" className="pf-h2">
+              Latest Commits
+            </h2>
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.72rem',
+                color: 'var(--ink-subtle)',
+                letterSpacing: '0.06em',
+              }}
+            >
+              AUTO-SYNCED FROM GITHUB · LAST {latestCommits.length}
+            </span>
+          </div>
+
+          <div className="pf-frame" style={{ padding: '0.35rem 1.25rem' }}>
+            {latestCommits.map((commit, idx) => (
+              <a
+                key={commit.sha}
+                href={commit.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'auto minmax(0, 1fr) auto auto',
+                  alignItems: 'center',
+                  gap: '0.85rem',
+                  paddingBlock: '0.72rem',
+                  borderTop: idx === 0 ? 'none' : '1px solid rgba(242, 240, 236, 0.07)',
+                  textDecoration: 'none',
+                }}
+              >
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.7rem',
+                    color: 'var(--rose)',
+                    background: 'rgba(209, 77, 74, 0.12)',
+                    border: '1px solid rgba(209, 77, 74, 0.28)',
+                    borderRadius: 4,
+                    padding: '2px 6px',
+                  }}
+                >
+                  <GitCommitHorizontal size={12} /> {commit.shortSha}
+                </span>
+
+                <span
+                  style={{
+                    color: 'var(--ink)',
+                    fontSize: '0.88rem',
+                    fontWeight: 500,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {commit.message}
+                </span>
+
+                <span
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.7rem',
+                    color: 'var(--brass)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {commit.repo}
+                </span>
+
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.68rem',
+                    color: 'var(--ink-subtle)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {formatShortDate(commit.date?.slice(0, 10))}
+                  <ArrowUpRight size={13} />
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }
