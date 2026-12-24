@@ -5,6 +5,7 @@ import { useSmoothPixelGrid } from '../hooks/useSmoothPixelGrid.js';
 import { useViewport } from '../hooks/useViewport.js';
 import { getSharedAudioCtx } from '../engine/sfx.js';
 import { getPrefetchedGithub } from '../engine/assetLoader.js';
+import { fetchLiveGithubData } from '../services/githubTelemetry.js';
 import { renderControlText } from '../utils/renderControls';
 import { Terminal, ScrollText, Lock, Hexagon, Star } from "lucide-react";
 import { TILE } from '../engine/constants';
@@ -466,32 +467,32 @@ export default function ChemistryLabScene() {
     return () => { if (musicRef.current.interval) clearInterval(musicRef.current.interval); };
   }, [musicPlaying, musicVolume, musicMuted, speedMultiplier, playStep]);
 
-  // ---- Refresh GitHub snapshot if not already preloaded ----
+  // ---- Refresh live GitHub telemetry when entering lab directly ----
   useEffect(() => {
     if (getPrefetchedGithub()) return;
+    let active = true;
     async function load() {
       try {
-        const res = await fetch(`/github.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error(`Failed to fetch github.json: ${res.status}`);
-        const data = await res.json();
+        const data = await fetchLiveGithubData();
+        if (!active || !data) throw new Error('Live GitHub telemetry unavailable');
 
         setRepos(data.repos || []);
         setStats(data.stats || { public: 0, private: 0 });
-        
+
         if (data.commitStats) {
           setCommitStats(data.commitStats);
         } else {
           setCommitStats({ error: true });
         }
-
       } catch (e) {
-        console.warn("Local GitHub fetch failed:", e);
-        setCommitStats({ error: true });
+        console.warn("Live GitHub fetch failed:", e);
+        if (active) setCommitStats({ error: true });
       } finally {
-        setReposLoaded(true);
+        if (active) setReposLoaded(true);
       }
     }
     load();
+    return () => { active = false; };
   }, []);
 
   // ---- Responsive scale ----

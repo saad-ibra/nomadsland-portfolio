@@ -451,24 +451,24 @@ const StaticWorld = memo(({ isNight }) => (
     <div style={{ position: "absolute", left: 10.5 * TILE, top: 0, zIndex: 15, pointerEvents: "none" }}>
       <PixelSprite name="innPainting" scale={1} />
     </div>
-    {/* Sunlight beams by day; cool moonlit beams by night */}
+    {/* Sunlight beams by day; crisp silver-blue moonlit beams by night */}
     <div style={{
-      position: "absolute", top: TILE - 3, left: 3.8 * TILE - 8, width: TILE + 16, height: TILE * 3.8,
+      position: "absolute", top: TILE - 3, left: 3.8 * TILE - 8, width: TILE + 16, height: TILE * 4.2,
       background: isNight
-        ? "linear-gradient(to bottom, rgba(136, 174, 255, 0.14), transparent)"
+        ? "linear-gradient(to bottom, rgba(164, 198, 255, 0.22) 0%, rgba(118, 156, 238, 0.08) 65%, transparent 100%)"
         : "linear-gradient(to bottom, rgba(255, 236, 178, 0.2), transparent)",
       clipPath: "polygon(8px 0, calc(100% - 8px) 0, 100% 100%, 0 100%)",
       pointerEvents: "none", zIndex: 300,
     }} />
     <div style={{
-      position: "absolute", top: TILE - 3, left: 6.5 * TILE - 14, width: 2 * TILE + 28, height: TILE * 5,
+      position: "absolute", top: TILE - 3, left: 6.5 * TILE - 14, width: 2 * TILE + 28, height: TILE * 5.3,
       background: isNight
-        ? "linear-gradient(to bottom, rgba(136, 174, 255, 0.16) 0%, rgba(102, 138, 224, 0.07) 55%, transparent 100%)"
+        ? "linear-gradient(to bottom, rgba(172, 206, 255, 0.26) 0%, rgba(114, 154, 240, 0.11) 58%, transparent 100%)"
         : "linear-gradient(to bottom, rgba(255, 236, 178, 0.24) 0%, rgba(255, 228, 160, 0.12) 55%, transparent 100%)",
       clipPath: "polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%)",
       pointerEvents: "none", zIndex: 300,
     }}>
-      <div style={{ position: "absolute", left: "50%", top: 0, height: "42%", width: 2, background: "linear-gradient(to bottom, rgba(22, 14, 8, 0.16), transparent)" }} />
+      <div style={{ position: "absolute", left: "50%", top: 0, height: "48%", width: 2, background: isNight ? "linear-gradient(to bottom, rgba(12, 18, 38, 0.35), transparent)" : "linear-gradient(to bottom, rgba(22, 14, 8, 0.16), transparent)" }} />
     </div>
   </>
 ));
@@ -745,7 +745,7 @@ export default function NomadshomeScene() {
       <title>Home | Saad Ibra</title>
       <meta name="description" content="Welcome to my cozy home base. View my résumé, learn more about me, and interact with my pixel art apartment." />
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden", paddingBottom: isConsoleMinimized ? 64 : 0 }}>
-        <style>{`@keyframes dialogBlink { 0%,100%{opacity:1} 50%{opacity:0} } @keyframes dustParticle { 0% { transform: translateY(0) scale(1); opacity: 0; } 50% { opacity: 0.6; } 100% { transform: translateY(-20px) scale(0.5); opacity: 0; } } @keyframes swimRight { 0% { transform: translateX(-5px) scaleX(1); } 100% { transform: translateX(15px) scaleX(1); } } @keyframes swimLeft { 0% { transform: translateX(5px) scaleX(-1); } 100% { transform: translateX(-15px) scaleX(-1); } } @keyframes sleepZzz { 0% { transform: translateY(4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }`}</style>
+        <style>{`@keyframes dialogBlink { 0%,100%{opacity:1} 50%{opacity:0} } @keyframes lampFlicker { 0%,100%{opacity:0.92;transform:scale(1)} 50%{opacity:1;transform:scale(1.04)} } @keyframes dustParticle { 0% { transform: translateY(0) scale(1); opacity: 0; } 50% { opacity: 0.6; } 100% { transform: translateY(-20px) scale(0.5); opacity: 0; } } @keyframes swimRight { 0% { transform: translateX(-5px) scaleX(1); } 100% { transform: translateX(15px) scaleX(1); } } @keyframes swimLeft { 0% { transform: translateX(5px) scaleX(-1); } 100% { transform: translateX(-15px) scaleX(-1); } } @keyframes sleepZzz { 0% { transform: translateY(4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }`}</style>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", transform: `scale(${scale})`, transformOrigin: "center", imageRendering: "pixelated" }}>
           <div style={{ position: "relative", width: internalW, height: internalH, overflow: "hidden", background: "#000", boxShadow: isConsoleMinimized ? "0 0 30px rgba(0,0,0,1)" : "0 0 0 4px #2a1c11, 0 0 30px rgba(0,0,0,1)", imageRendering: "pixelated", borderRadius: 4 }}>
             {/* CAMERA CONTAINER */}
@@ -785,7 +785,7 @@ export default function NomadshomeScene() {
                 <div ref={playerRef} style={{ position: "absolute", left: 0, top: 0, willChange: "transform", width: TILE, height: TILE, display: "flex", alignItems: "center", justifyContent: "center", zIndex: pos.row * 10 + 5 }}><PlayerSprite direction={facing} stepping={stepping} costume="casual" /></div>
               )}
 
-              {/* Nighttime atmosphere overlay + warm bedside lantern and workstation glow */}
+              {/* Nighttime lighting pass: rich indigo shadow mask with punched-out lantern/window/aquarium/PC pools */}
               <div
                 aria-hidden="true"
                 style={{
@@ -794,10 +794,35 @@ export default function NomadshomeScene() {
                   zIndex: 420,
                   pointerEvents: "none",
                   opacity: isNight ? 1 : 0,
-                  transition: "opacity 0.55s ease",
-                  background:
-                    "radial-gradient(circle 68px at 144px 44px, rgba(255, 200, 108, 0.14) 0%, rgba(12, 18, 48, 0.52) 100%), radial-gradient(circle 76px at 432px 304px, rgba(112, 204, 255, 0.12) 0%, rgba(10, 16, 44, 0.52) 100%)",
-                  backgroundColor: "rgba(10, 16, 44, 0.42)",
+                  transition: "opacity 0.65s ease",
+                  mixBlendMode: "multiply",
+                  background: [
+                    "radial-gradient(circle 135px at 138px 46px, rgba(255, 232, 168, 0.06) 0%, rgba(30, 44, 96, 0.62) 100%)",
+                    "radial-gradient(circle 125px at 64px 224px, rgba(176, 245, 255, 0.12) 0%, rgba(30, 44, 96, 0.62) 100%)",
+                    "radial-gradient(circle 130px at 432px 304px, rgba(172, 226, 255, 0.12) 0%, rgba(30, 44, 96, 0.62) 100%)",
+                    "radial-gradient(ellipse 115px 140px at 240px 140px, rgba(204, 222, 255, 0.18) 0%, rgba(26, 38, 86, 0.64) 100%)",
+                  ].join(", "),
+                  backgroundColor: "rgba(32, 46, 98, 0.58)",
+                }}
+              />
+              {/* Additive warm bedside lantern, bioluminescent aquarium & workstation screen bloom */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  zIndex: 421,
+                  pointerEvents: "none",
+                  opacity: isNight ? 1 : 0,
+                  transition: "opacity 0.65s ease",
+                  mixBlendMode: "screen",
+                  background: [
+                    "radial-gradient(circle 92px at 138px 42px, rgba(255, 192, 86, 0.34) 0%, rgba(255, 152, 54, 0.10) 52%, transparent 78%)",
+                    "radial-gradient(circle 76px at 64px 224px, rgba(64, 224, 255, 0.24) 0%, rgba(36, 156, 224, 0.08) 58%, transparent 82%)",
+                    "radial-gradient(circle 84px at 432px 304px, rgba(96, 192, 255, 0.24) 0%, transparent 78%)",
+                    "radial-gradient(ellipse 74px 96px at 240px 116px, rgba(154, 194, 255, 0.18) 0%, transparent 80%)",
+                  ].join(", "),
+                  animation: isNight ? "lampFlicker 3.4s ease-in-out infinite" : "none",
                 }}
               />
             </div>

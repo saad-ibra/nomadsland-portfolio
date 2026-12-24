@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, BookOpen, GitBranch, GitCommitHorizontal, Lock, Newspaper, Star } from 'lucide-react';
 import { BLOG_POSTS } from '../../data/posts';
+import { fetchLiveGithubData } from '../../services/githubTelemetry';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -70,15 +71,14 @@ function buildSmoothSpline(weeklyTotals, width, height, padTop, maxVal) {
   return { line, area, coords };
 }
 
-/** Shared fetch hook for static GitHub and Goodreads telemetry snapshots. */
+/** Shared fetch hook for live GitHub telemetry (with static fallback) and Goodreads snapshot. */
 export function usePortfolioTelemetry() {
   const [githubData, setGithubData] = useState(null);
   const [goodreadsData, setGoodreadsData] = useState(null);
 
   useEffect(() => {
     let active = true;
-    fetch('/github.json')
-      .then((r) => (r.ok ? r.json() : null))
+    fetchLiveGithubData()
       .then((d) => {
         if (active && d) setGithubData(d);
       })

@@ -71,9 +71,9 @@ export function GameProvider({ children }) {
 
   // ── Body Background Color ──
   useEffect(() => {
-    if (scene === 'village') document.body.style.backgroundColor = '#2060a0';
+    if (scene === 'village') document.body.style.backgroundColor = isNight ? '#07142b' : '#2060a0';
     else document.body.style.backgroundColor = '#000';
-  }, [scene]);
+  }, [scene, isNight]);
 
   // ── Transition Logic ──
   const triggerTransition = useCallback((callback) => {

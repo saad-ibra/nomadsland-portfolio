@@ -75,7 +75,7 @@ const HomeCanvas = memo(function HomeCanvas() {
   );
 });
 
-export function Building({ shop, isNear }) {
+export function Building({ shop, isNear, isNight = false }) {
   const [hovered, setHovered] = useState(false);
   if (shop.id === "dock") return null;
 
@@ -83,6 +83,7 @@ export function Building({ shop, isNear }) {
   const left = (shop.col - 2) * TILE;
   const top = (shop.row + 1) * TILE - 160;
   const extSheet = EXT_BUILDING_SHEETS[shop.id];
+  const isLab = shop.id === "lab";
 
   return (
     <div
@@ -96,13 +97,32 @@ export function Building({ shop, isNear }) {
         height: 160,
         pointerEvents: "none",
         zIndex: shop.row * 10 + 5,
-        filter: active ? "drop-shadow(0 0 6px rgba(255, 232, 140, 0.85))" : "drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35))",
+        filter: active
+          ? "drop-shadow(0 0 6px rgba(255, 232, 140, 0.85))"
+          : isNight
+            ? "drop-shadow(0 3px 0 rgba(4, 8, 22, 0.65))"
+            : "drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35))",
       }}
     >
       {extSheet ? (
         <PixelSprite sheet={extSheet} sx={0} sy={0} sw={160} sh={160} width={160} height={160} />
       ) : (
         <HomeCanvas />
+      )}
+      {isNight && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            zIndex: 4,
+            background: isLab
+              ? "radial-gradient(circle 52px at 80px 144px, rgba(110, 240, 210, 0.42), transparent 72%), radial-gradient(circle 30px at 42px 124px, rgba(110, 240, 210, 0.34), transparent 70%), radial-gradient(circle 30px at 118px 124px, rgba(255, 204, 118, 0.30), transparent 70%)"
+              : "radial-gradient(circle 56px at 80px 146px, rgba(255, 204, 112, 0.44), transparent 74%), radial-gradient(circle 32px at 42px 122px, rgba(255, 218, 136, 0.38), transparent 72%), radial-gradient(circle 32px at 118px 122px, rgba(255, 218, 136, 0.38), transparent 72%)",
+            mixBlendMode: "screen",
+          }}
+        />
       )}
       {active && (
         <div

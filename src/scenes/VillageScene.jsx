@@ -699,6 +699,15 @@ export default function VillageScene() {
         @keyframes keycapGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.4); } }
         @keyframes beaconFlash { 0%,49%{opacity:1;box-shadow:0 0 8px 4px rgba(255,204,0,0.9)} 50%,100%{opacity:0.15;box-shadow:none} }
         @keyframes glowPulse { from { opacity: 0.5; transform: translateX(-50%) scale(1); } to { opacity: 1; transform: translateX(-50%) scale(1.1); } }
+        @keyframes fireflyFloat {
+          0%, 100% { transform: translate3d(0px, 0px, 0); opacity: 0.25; }
+          35%      { transform: translate3d(5px, -6px, 0); opacity: 0.95; }
+          70%      { transform: translate3d(-4px, -2px, 0); opacity: 0.55; }
+        }
+        @keyframes moonShimmer {
+          0%, 100% { opacity: 0.22; transform: scaleX(0.92); }
+          50%      { opacity: 0.68; transform: scaleX(1.08); }
+        }
         @keyframes floatBoatIdle {
           0%, 100% { transform: translate3d(0px, 0px, 0) rotate(-1.5deg); }
           25%      { transform: translate3d(0px, -2px, 0) rotate(0deg); }
@@ -722,8 +731,8 @@ export default function VillageScene() {
         {/* ── GAME VIEWPORT ── */}
         <div style={{
           position: "relative", width: internalW, height: internalH,
-          overflow: "hidden", background: "#0b8ea8",
-          boxShadow: "0 0 0 4px #1f3328",
+          overflow: "hidden", background: isNight ? "#061329" : "#0b8ea8",
+          boxShadow: isNight ? "0 0 0 4px #101d2d" : "0 0 0 4px #1f3328",
           imageRendering: "pixelated",
         }}>
 
@@ -746,8 +755,77 @@ export default function VillageScene() {
 
             {/* Render Buildings */}
             {SHOPS.map(shop => (
-              <Building key={shop.id} shop={shop} isNear={nearShop === shop.id} />
+              <Building key={shop.id} shop={shop} isNear={nearShop === shop.id} isNight={isNight} />
             ))}
+
+            {/* Nocturnal world lighting: warm harbor dock lanterns, cyan lab crystal aura, moonlit ocean glints & forest fireflies */}
+            {isNight && (
+              <div aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 430 }}>
+                {[
+                  // Main Harbor Dock & Mini-Dock Warm Lantern Pools
+                  { x: 28.5 * TILE, y: 28.2 * TILE, size: 112, color: "rgba(255, 196, 98, 0.36)" },
+                  { x: 2.5 * TILE, y: 6.5 * TILE, size: 68, color: "rgba(255, 196, 98, 0.28)" },
+                  { x: 34.5 * TILE, y: 6.5 * TILE, size: 68, color: "rgba(255, 196, 98, 0.28)" },
+                  { x: 17.5 * TILE, y: 17.5 * TILE, size: 68, color: "rgba(255, 196, 98, 0.28)" },
+                  { x: 34.5 * TILE, y: 16.5 * TILE, size: 68, color: "rgba(255, 196, 98, 0.28)" },
+                  { x: 2.5 * TILE, y: 29.5 * TILE, size: 68, color: "rgba(255, 196, 98, 0.28)" },
+                  // Cyan Crystal near Lab
+                  { x: 32.5 * TILE, y: 17.5 * TILE, size: 64, color: "rgba(88, 240, 224, 0.30)" },
+                ].map((glow, idx) => (
+                  <div
+                    key={`nglow-${idx}`}
+                    style={{
+                      position: "absolute",
+                      left: glow.x - glow.size / 2,
+                      top: glow.y - glow.size / 2,
+                      width: glow.size,
+                      height: glow.size,
+                      borderRadius: "50%",
+                      background: `radial-gradient(circle, ${glow.color} 0%, transparent 72%)`,
+                      mixBlendMode: "screen",
+                    }}
+                  />
+                ))}
+
+                {/* Shimmering moonlight reflections on ocean channels */}
+                {[
+                  [17, 7], [20, 12], [19, 24], [22, 31], [15, 29], [31, 12], [5, 1],
+                  [6, 32], [10, 33], [13, 32],
+                ].map(([col, row], idx) => (
+                  <div
+                    key={`mshimmer-${idx}`}
+                    style={{
+                      position: "absolute",
+                      left: col * TILE + 6,
+                      top: row * TILE + 14,
+                      width: 18,
+                      height: 3,
+                      background: "linear-gradient(90deg, transparent, rgba(210, 232, 255, 0.72), transparent)",
+                      animation: `moonShimmer ${2.2 + (idx % 3) * 0.6}s steps(4, end) ${(idx * 0.4).toFixed(1)}s infinite`,
+                    }}
+                  />
+                ))}
+
+                {/* Drifting pixel fireflies around woodland groves */}
+                {[
+                  [6, 9], [10, 21], [7, 24], [24, 9], [31, 19], [28, 22], [11, 14], [12, 26],
+                ].map(([col, row], idx) => (
+                  <div
+                    key={`ff-${idx}`}
+                    style={{
+                      position: "absolute",
+                      left: col * TILE + 12,
+                      top: row * TILE + 8,
+                      width: 3,
+                      height: 3,
+                      background: idx % 2 === 0 ? "#e8ff9c" : "#ffd684",
+                      boxShadow: "0 0 6px 2px rgba(232, 255, 140, 0.65)",
+                      animation: `fireflyFloat ${2.8 + (idx % 3) * 0.7}s steps(6, end) ${(idx * 0.35).toFixed(2)}s infinite`,
+                    }}
+                  />
+                ))}
+              </div>
+            )}
 
             {/* Player on foot (when sailing, player sits inside Sailboat rocking unit below) */}
             {!isSailing && (
@@ -877,16 +955,32 @@ export default function VillageScene() {
           </div>
 
           {isNight && (
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                inset: 0,
-                background: "rgba(10, 18, 48, 0.38)",
-                pointerEvents: "none",
-                zIndex: 450,
-              }}
-            />
+            <>
+              {/* Deep sapphire nocturnal multiply veil with soft hero lantern illumination cutout */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  background: "radial-gradient(circle 125px at 50% 50%, rgba(16, 28, 66, 0.34) 0%, rgba(8, 15, 42, 0.72) 100%)",
+                  mixBlendMode: "multiply",
+                  pointerEvents: "none",
+                  zIndex: 448,
+                }}
+              />
+              {/* Cool moonlit rim + ambient depth vignette + gentle starry glints */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  background:
+                    "radial-gradient(circle 90px at 50% 50%, rgba(255, 212, 132, 0.08) 0%, transparent 72%), radial-gradient(ellipse at center, transparent 48%, rgba(4, 8, 22, 0.56) 100%)",
+                  pointerEvents: "none",
+                  zIndex: 450,
+                }}
+              />
+            </>
           )}
 
           <SceneNavButtons />

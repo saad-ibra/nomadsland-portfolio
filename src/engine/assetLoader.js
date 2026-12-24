@@ -1,4 +1,5 @@
 import { SHEETS, UI_SKINS } from './spriteAtlas';
+import { fetchLiveGithubData } from '../services/githubTelemetry';
 
 /**
  * Cached image & data preloader for pixel-art tilesets, sprite sheets, UI skins,
@@ -95,8 +96,7 @@ export function preloadAllGameAssets(onProgress) {
     loadImage(src).catch(() => null).finally(bump)
   );
 
-  const githubTask = fetch('/github.json')
-    .then((r) => (r.ok ? r.json() : null))
+  const githubTask = fetchLiveGithubData()
     .then((data) => {
       if (data) githubCache = data;
     })
