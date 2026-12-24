@@ -215,6 +215,7 @@ export default function PortfolioApp() {
             <a href="/relatrix/" style={{ textDecoration: 'none' }}>/relatrix/</a>
             <a href="/blogs/" style={{ textDecoration: 'none' }}>/blogs/</a>
             <a href="/contact/" style={{ textDecoration: 'none' }}>/contact/</a>
+            <a href="/credits/" style={{ textDecoration: 'none' }}>/credits/</a>
           </div>
         </div>
       </footer>

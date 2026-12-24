@@ -1685,7 +1685,6 @@ export default function LibraryScene() {
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden", paddingBottom: isConsoleMinimized ? 64 : 0 }}>
       <style>{`
         body { margin: 0; padding: 0; overflow: hidden; background: #05050a; }
-        @import url('https://fonts.googleapis.com/css2?family=Micro+5&display=swap');
         @keyframes shelfPulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
         @keyframes lanternFlicker { 0%{opacity:0.8; transform: scale(0.95)} 100%{opacity:1; transform: scale(1.05)} }
         @keyframes dialogBlink { 0%,100%{opacity:1} 50%{opacity:0} }

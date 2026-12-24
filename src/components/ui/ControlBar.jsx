@@ -1,7 +1,19 @@
 import React, { useEffect, useState, memo } from "react";
 import { createPortal } from "react-dom";
+import {
+  ArrowUpRight,
+  BookOpen,
+  Briefcase,
+  GitBranch,
+  Home,
+  Mail,
+  Newspaper,
+  ScrollText,
+  Sparkles,
+} from "lucide-react";
 import { toggleSfxMuted, getSfxMuted } from "../../engine/sfx";
 import { useGame } from "../../context/GameContext.jsx";
+import { ASSET_CREDITS, LICENSE_URLS } from "../../data/credits.js";
 
 const simulateKey = (key, type) => {
   const e = new KeyboardEvent(type, {
@@ -148,33 +160,52 @@ const PillBtn = ({ label, onClick, active }) => {
 
 const InfoButton = ({ onClick }) => {
   const [pressed, setPressed] = useState(false);
+  const [hovered, setHovered] = useState(false);
   return (
     <button
+      type="button"
+      aria-label="Open Field Guide and Credits"
+      title="Field Guide & Credits"
       onClick={onClick}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => { setHovered(false); setPressed(false); }}
       onPointerDown={() => setPressed(true)}
       onPointerUp={() => setPressed(false)}
       onPointerLeave={() => setPressed(false)}
       onTouchStart={() => setPressed(true)}
       onTouchEnd={() => setPressed(false)}
       style={{
-        width: 24, height: 24,
-        borderRadius: "50%",
-        background: "#2a5aa0",
-        border: "none",
+        width: 28,
+        height: 28,
+        padding: 0,
+        background: hovered
+          ? "linear-gradient(180deg, #3c485e 0%, #262e3e 100%)"
+          : "linear-gradient(180deg, #2d3646 0%, #1d232f 100%)",
+        border: "2px solid #0e1218",
         outline: "none",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none", WebkitTapHighlightColor: "transparent",
-        boxShadow: pressed 
-          ? "inset 1px 2px 4px rgba(0,0,0,0.6), 0 1px 1px rgba(0,0,0,0.2)"
-          : "inset -1px -2px 3px rgba(0,0,0,0.3), inset 1px 2px 3px rgba(255,255,255,0.2), 0 2px 4px rgba(0,0,0,0.4)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        WebkitUserSelect: "none",
+        userSelect: "none",
+        WebkitTouchCallout: "none",
+        WebkitTapHighlightColor: "transparent",
+        boxShadow: pressed
+          ? "inset 0 2px 0 #141922, 0 0 0 1px #525f76"
+          : "inset 0 1px 0 #6c7c98, inset 0 -2px 0 #131820, 0 2px 0 rgba(0,0,0,0.45)",
         transform: pressed ? "translateY(1px)" : "translateY(0)",
-        cursor: "pointer", touchAction: "none",
-        transition: "all 0.05s"
+        cursor: "pointer",
+        touchAction: "none",
+        transition: "transform 0.05s, background 0.12s",
+        imageRendering: "pixelated",
       }}
     >
-      <span style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontWeight: "bold", fontSize: 22, color: "#fff", textShadow: "0 1px 1px rgba(0,0,0,0.4)", marginTop: -1 }}>
-        i
-      </span>
+      <svg width="10" height="16" viewBox="0 0 5 8" shapeRendering="crispEdges" aria-hidden="true">
+        <rect x="2" y="0" width="2" height="2" fill="#f2cf7e" />
+        <rect x="1" y="3" width="3" height="1" fill="#f5ecd6" />
+        <rect x="2" y="4" width="2" height="3" fill="#f5ecd6" />
+        <rect x="1" y="7" width="4" height="1" fill="#f5ecd6" />
+      </svg>
     </button>
   );
 };
@@ -223,253 +254,449 @@ const MinimizeButton = ({ isMinimized, onClick }) => {
   );
 };
 
-const KeyBadge = ({ children, minWidth, color = "#d0d0c0" }) => (
-  <span style={{ 
-    display: "inline-block", 
-    background: color, 
-    color: "#111", 
-    padding: "2px 6px", 
-    borderRadius: "4px", 
-    borderBottom: "3px solid rgba(0,0,0,0.3)",
-    borderRight: "2px solid rgba(0,0,0,0.2)",
-    marginRight: "8px",
-    fontWeight: "bold",
-    textAlign: "center",
-    minWidth: minWidth || "auto",
-    boxShadow: "inset 1px 1px 2px rgba(255,255,255,0.5)",
-    verticalAlign: "middle"
-  }}>
+const PixelKeyCap = ({ children, accent = "#f0cc78" }) => (
+  <span
+    style={{
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      background: "#161c25",
+      border: "1px solid #0a0d12",
+      borderBottomWidth: 2,
+      boxShadow: "inset 0 1px 0 #3f4b61",
+      color: accent,
+      fontFamily: "'Micro 5', monospace",
+      fontSize: 15,
+      lineHeight: 1,
+      letterSpacing: "0.4px",
+      padding: "3px 6px",
+      whiteSpace: "nowrap",
+    }}
+  >
     {children}
   </span>
 );
 
-const IconNewspaper = () => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#3a4a6a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 4.5c0.2-0.1 12.8-0.3 13 0v12c-0.1 0.3-12.9 0.2-13 0z" />
-    <path d="M5.5 7h4.5" /><path d="M5.5 9.5h8" /><path d="M5.5 12h8" /><path d="M5.5 14.5h5" />
-    <path d="M12 6.5c0.1 0 2.8-0.1 3 0v2.5c-0.2 0.1-2.8 0.1-3 0z" fill="#3a4a6a" opacity="0.15" />
-  </svg>
-);
-
-const IconPhone = () => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#3a4a6a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 4c0.5 0 2-0.2 3 0.5 0.8 0.6 1.2 1.5 1 2.5l-0.5 1.5c1.2 1.8 2.8 3.2 4.5 4.2l1.5-0.8c1-0.3 2 0 2.8 0.7 0.8 0.8 1 2 0.7 3-0.5 1.5-2 2.5-3.5 2.5C8 18 4 14.5 2.5 10 1.5 7 1.5 5 3 4z" />
-  </svg>
-);
-
-const IconComputer = () => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#3a4a6a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 4c0.2-0.1 13.8-0.1 14 0v9c-0.1 0.2-13.8 0.2-14 0z" />
-    <path d="M4.5 5.5h11v6.5h-11z" fill="#3a4a6a" opacity="0.08" />
-    <path d="M6 8h2.5" stroke="#2a8a2a" strokeWidth="1" />
-    <path d="M6 10h1" stroke="#2a8a2a" strokeWidth="1" />
-    <path d="M7 15h6" /><path d="M5.5 17h9" />
-  </svg>
-);
-
-const IconBook = () => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#3a4a6a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M10 5c-2-1.5-4-2-6-1.5v11c2-0.3 4 0.2 6 1.5" />
-    <path d="M10 5c2-1.5 4-2 6-1.5v11c-2-0.3-4 0.2-6 1.5" />
-    <path d="M6 7h2" /><path d="M6 9.5h2.5" /><path d="M12 7h2" /><path d="M12 9.5h2.5" />
-  </svg>
-);
-
-const IconBriefcase = () => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#3a4a6a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 8c0.1-0.2 13.8-0.2 14 0v7c-0.2 0.2-13.8 0.2-14 0z" />
-    <path d="M7 8V6c0.1-0.3 5.8-0.3 6 0v2" />
-    <path d="M3 11h14" />
-    <path d="M9 10.5v2h2v-2" />
-  </svg>
-);
-
-const DiaryLink = ({ label, url, icon }) => {
+const GuideTileLink = ({ label, sublabel, url, icon, onClick, external = true }) => {
   const [hover, setHover] = useState(false);
-  const handleOpen = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    window.open(url, "_blank", "noopener,noreferrer");
+  const sharedStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    padding: "7px 9px",
+    background: hover
+      ? "linear-gradient(180deg, #2e394d 0%, #202836 100%)"
+      : "linear-gradient(180deg, #222a38 0%, #171d27 100%)",
+    border: `2px solid ${hover ? "#e6c373" : "#0b0e14"}`,
+    boxShadow: hover
+      ? "inset 0 1px 0 #5b6e8e, 0 0 10px rgba(230,195,115,0.18)"
+      : "inset 0 1px 0 #3b475c, inset 0 -1px 0 #0f141c",
+    color: hover ? "#fff7e4" : "#e6dfd0",
+    textDecoration: "none",
+    cursor: "pointer",
+    width: "100%",
+    boxSizing: "border-box",
+    textAlign: "left",
+    transition: "background 0.12s, border-color 0.12s, box-shadow 0.12s",
   };
+
+  const inner = (
+    <>
+      <span
+        style={{
+          width: 24,
+          height: 24,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "#121720",
+          border: "1px solid #354155",
+          color: hover ? "#f2cf7e" : "#9db0cc",
+          flexShrink: 0,
+        }}
+      >
+        {icon}
+      </span>
+      <span style={{ minWidth: 0, flex: 1 }}>
+        <span style={{ display: "block", fontFamily: "'Micro 5', monospace", fontSize: 17, lineHeight: 0.95, letterSpacing: "0.4px" }}>
+          {label}
+        </span>
+        {sublabel && (
+          <span style={{ display: "block", fontFamily: "'Micro 5', monospace", fontSize: 12, lineHeight: 1, color: "#909fb5", marginTop: 1 }}>
+            {sublabel}
+          </span>
+        )}
+      </span>
+      {external && <ArrowUpRight size={12} style={{ color: hover ? "#f2cf7e" : "#677790", flexShrink: 0 }} />}
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); onClick(); }}
+        onPointerDown={(e) => e.stopPropagation()}
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        style={sharedStyle}
+      >
+        {inner}
+      </button>
+    );
+  }
+
   return (
     <a
-      href={url} target="_blank" rel="noopener noreferrer"
-      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-      onPointerDown={e => e.stopPropagation()}
-      onPointerUp={handleOpen}
-      onClick={e => { e.preventDefault(); e.stopPropagation(); }}
-      style={{
-        display: "flex", alignItems: "center", gap: 6,
-        color: hover ? "#1a3a6a" : "#4a4a4a",
-        textDecoration: "none",
-        padding: "5px 8px",
-        background: hover ? "rgba(70,130,200,0.06)" : "transparent",
-        position: "relative",
-        cursor: "pointer",
-        transition: "all 0.15s",
-        pointerEvents: "auto",
-        fontFamily: "'Jo Wrote A Lovesong', cursive",
-      }}
+      href={url}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      style={sharedStyle}
     >
-      {/* Squiggly hand-drawn border */}
-      <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", overflow: "visible" }}>
-        <defs>
-          <filter id={`squig-${label}`} x="-5%" y="-5%" width="110%" height="110%">
-            <feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="4" seed={label.length * 7} result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.5" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-        <rect x="1" y="1" width="98%" height="90%" rx="3"
-          fill="none" stroke={hover ? "#4a6a9a" : "#9a9a8a"} strokeWidth="1.2" strokeDasharray={hover ? "none" : "5 3"}
-          filter={`url(#squig-${label})`}
-          style={{ transition: "stroke 0.15s" }}
-        />
-      </svg>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, filter: hover ? "drop-shadow(0 0 3px rgba(70,130,200,0.4))" : "none", transition: "filter 0.15s" }}>
-        {icon}
-      </div>
-      <div style={{ fontSize: 22, lineHeight: 1.1 }}>{label}</div>
+      {inner}
     </a>
   );
 };
 
-const InfoPanel = ({ onClose }) => (
-  <div
-    onClick={onClose}
-    style={{
-      position: "fixed", inset: 0,
-      background: "rgba(0,0,0,0.6)",
-      display: "flex", alignItems: "center", justifyContent: "center",
-      zIndex: 99999,
-    }}
-  >
+const InfoPanel = ({ onClose }) => {
+  const [tab, setTab] = useState("guide");
+
+  useEffect(() => {
+    const onKey = (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "escape" || k === "b") {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, [onClose]);
+
+  const tabBtnStyle = (active) => ({
+    flex: 1,
+    fontFamily: "'Micro 5', monospace",
+    fontSize: 18,
+    letterSpacing: "0.8px",
+    padding: "6px 10px",
+    cursor: "pointer",
+    background: active
+      ? "linear-gradient(180deg, #323e52 0%, #242d3d 100%)"
+      : "#141922",
+    color: active ? "#f5d484" : "#8998ae",
+    border: `2px solid ${active ? "#e6c373" : "#0b0e14"}`,
+    borderBottom: active ? "none" : "2px solid #0b0e14",
+    boxShadow: active ? "inset 0 1px 0 #627594" : "none",
+    textShadow: active ? "1px 1px 0 #0a0d12" : "none",
+  });
+
+  return (
     <div
-      onClick={e => e.stopPropagation()}
-      onPointerDown={e => e.stopPropagation()}
+      onClick={onClose}
+      onPointerDown={(e) => e.stopPropagation()}
       style={{
-        background: "#f5f0e0",
-        borderRadius: "4px 12px 4px 4px",
-        padding: "28px 24px 24px 24px",
-        maxWidth: 400, width: "92%",
-        boxShadow: "4px 6px 20px rgba(0,0,0,0.4), inset 0 0 60px rgba(180,160,120,0.15)",
-        color: "#3a3020",
-        position: "relative",
-        overflow: "hidden",
-        /* Notebook paper ruled lines */
-        backgroundImage: `
-          repeating-linear-gradient(
-            transparent,
-            transparent 27px,
-            rgba(180,160,140,0.25) 27px,
-            rgba(180,160,140,0.25) 28px
-          )
-        `,
-        backgroundSize: "100% 28px",
-        backgroundPosition: "0 16px",
-        textTransform: "lowercase",
+        position: "fixed",
+        inset: 0,
+        background: "rgba(6, 8, 12, 0.78)",
+        backdropFilter: "blur(3px)",
+        WebkitBackdropFilter: "blur(3px)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 14,
+        zIndex: 99999,
       }}
     >
-      {/* Left margin red line */}
-      <div style={{ position: "absolute", top: 0, bottom: 0, left: 36, width: 1, background: "rgba(200,100,100,0.25)", pointerEvents: "none" }} />
-
-      {/* Dog-eared corner */}
-      <div style={{
-        position: "absolute", top: 0, right: 0, width: 24, height: 24,
-        background: "linear-gradient(225deg, #d8d0c0 50%, #e8e0d0 50%)",
-        boxShadow: "-1px 1px 3px rgba(0,0,0,0.1)",
-        pointerEvents: "none"
-      }} />
-
-
-
-      {/* Tape strip at top */}
-      <div style={{
-        position: "absolute", top: -4, left: "50%", transform: "translateX(-50%) rotate(-1deg)",
-        width: 80, height: 18,
-        background: "rgba(255,250,200,0.6)",
-        border: "1px solid rgba(200,190,150,0.4)",
-        borderRadius: 2,
-        pointerEvents: "none"
-      }} />
-
-
-
-      {/* Close button */}
-      <button 
-        onClick={onClose} 
-        onPointerDown={e => { e.preventDefault(); e.stopPropagation(); onClose(); }}
-        onTouchStart={e => { e.preventDefault(); e.stopPropagation(); onClose(); }}
+      <style>{`.fg-scroll { scrollbar-width: thin; scrollbar-color: #46546d #121720; } .fg-scroll::-webkit-scrollbar { width: 6px; } .fg-scroll::-webkit-scrollbar-track { background: #121720; } .fg-scroll::-webkit-scrollbar-thumb { background: #46546d; }`}</style>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Nomad's Land Field Guide and Credits"
+        onClick={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
         style={{
-          position: "absolute", top: 0, right: 8,
-          width: 56, height: 56,
-          display: "flex", alignItems: "center", justifyContent: "center",
-          background: "transparent", border: "none",
-          color: "#b0a090", fontSize: 36, cursor: "pointer",
-          fontFamily: "'Jo Wrote A Lovesong', cursive",
-          transition: "color 0.2s",
-          touchAction: "none",
-          zIndex: 10
-        }} 
-        onMouseEnter={e => e.target.style.color = "#6a4a30"} 
-        onMouseLeave={e => e.target.style.color = "#b0a090"}
+          width: 440,
+          maxWidth: "100%",
+          maxHeight: "88dvh",
+          display: "flex",
+          flexDirection: "column",
+          background: "#1a212c",
+          border: "3px solid #0b0e14",
+          boxShadow: "inset 0 2px 0 #48566f, inset 0 -2px 0 #0f131a, 0 0 0 2px #2c3547, 0 18px 46px rgba(0,0,0,0.75)",
+          color: "#ebe2d2",
+          overflow: "hidden",
+          imageRendering: "pixelated",
+        }}
       >
-        <span style={{ position: "relative", top: -4, right: -4 }}>x</span>
-      </button>
+        {/* Carved stone header */}
+        <div
+          style={{
+            padding: "10px 14px",
+            background: "linear-gradient(180deg, #2b3547 0%, #1f2735 100%)",
+            borderBottom: "3px solid #0b0e14",
+            boxShadow: "inset 0 1px 0 #5b6c88",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+            flexShrink: 0,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            {/* Crisp 2x pixel adventure journal icon */}
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "#141923",
+                border: "2px solid #0b0e14",
+                boxShadow: "inset 0 1px 0 #3f4d64",
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 8 8" shapeRendering="crispEdges" aria-hidden="true">
+                <rect x="1" y="0" width="6" height="8" fill="#8f5932" />
+                <rect x="1" y="0" width="1" height="8" fill="#593218" />
+                <rect x="2" y="1" width="4" height="6" fill="#ebe2d2" />
+                <rect x="3" y="2" width="2" height="1" fill="#c94b45" />
+                <rect x="3" y="4" width="2" height="1" fill="#6b563c" />
+                <rect x="6" y="0" width="1" height="8" fill="#e6c373" />
+              </svg>
+            </div>
+            <div>
+              <div style={{ fontFamily: "'Micro 5', monospace", fontSize: 24, lineHeight: 0.9, letterSpacing: "0.8px", color: "#fbf2de", textShadow: "1px 1px 0 #0a0d12" }}>
+                FIELD GUIDE
+              </div>
+              <div style={{ fontFamily: "'Micro 5', monospace", fontSize: 13, lineHeight: 1, letterSpacing: "1px", color: "#9eb0c9", marginTop: 1 }}>
+                NOMAD&apos;S LAND · SAAD IBRA
+              </div>
+            </div>
+          </div>
 
-      {/* Header */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, paddingBottom: 10, borderBottom: "1.5px solid rgba(0,0,0,0.08)", position: "relative", zIndex: 1 }}>
-        <img src="/favicon.svg" alt="Logo" style={{ width: 32, height: 32, imageRendering: "pixelated", filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.15))" }} />
-        <div>
-          <div style={{ fontFamily: "'Jo Wrote A Lovesong', cursive", fontSize: 36, color: "#2a3a5a", letterSpacing: 0.5, lineHeight: 1 }}>Saad Ibra</div>
-          <div style={{ fontFamily: "'Micro 5', monospace", fontSize: 11, color: "#8a8070", letterSpacing: 1 }}>NOMADSLAND OS v1.0</div>
+          <button
+            type="button"
+            aria-label="Close Field Guide"
+            onClick={onClose}
+            onPointerDown={(e) => e.stopPropagation()}
+            style={{
+              fontFamily: "'Micro 5', monospace",
+              fontSize: 18,
+              lineHeight: 1,
+              width: 28,
+              height: 28,
+              background: "linear-gradient(180deg, #b53a3a 0%, #822222 100%)",
+              color: "#fff4e2",
+              border: "2px solid #0b0e14",
+              boxShadow: "inset 0 1px 0 #e67d7d, 0 2px 0 #260a0a",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: 0,
+            }}
+          >
+            X
+          </button>
         </div>
-      </div>
 
-      {/* Controls Section */}
-      <div style={{ fontFamily: "'Jo Wrote A Lovesong', cursive", fontSize: 26, color: "#4a5a7a", marginBottom: 8, position: "relative", zIndex: 1 }}>
-        Controls ~
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, marginBottom: 18, fontFamily: "'Micro 5', monospace", position: "relative", zIndex: 1 }}>
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <KeyBadge minWidth={30}>W</KeyBadge><KeyBadge minWidth={30}>A</KeyBadge><KeyBadge minWidth={30}>S</KeyBadge><KeyBadge minWidth={30}>D</KeyBadge>
-          <span style={{ marginLeft: 6, color: "#6a6050", fontFamily: "'Jo Wrote A Lovesong', cursive", fontSize: 22 }}>move</span>
+        {/* Tab Switcher */}
+        <div style={{ display: "flex", gap: 6, padding: "8px 14px 0", background: "#141922", flexShrink: 0 }}>
+          <button type="button" onClick={() => setTab("guide")} style={tabBtnStyle(tab === "guide")}>
+            GUIDE
+          </button>
+          <button type="button" onClick={() => setTab("credits")} style={tabBtnStyle(tab === "credits")}>
+            CREDITS
+          </button>
         </div>
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <KeyBadge minWidth={140}>TAP / CLICK</KeyBadge>
-          <span style={{ marginLeft: 6, color: "#6a6050", fontFamily: "'Jo Wrote A Lovesong', cursive", fontSize: 22 }}>move</span>
-        </div>
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <KeyBadge minWidth={55} color="#e8c0c0">A</KeyBadge><KeyBadge minWidth={78} color="#e8c0c0">SPACE</KeyBadge>
-          <span style={{ marginLeft: 6, color: "#6a6050", fontFamily: "'Jo Wrote A Lovesong', cursive", fontSize: 22 }}>interact</span>
-        </div>
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <KeyBadge minWidth={55} color="#c0d0e8">B</KeyBadge><KeyBadge minWidth={78} color="#c0d0e8">ESC</KeyBadge>
-          <span style={{ marginLeft: 6, color: "#6a6050", fontFamily: "'Jo Wrote A Lovesong', cursive", fontSize: 22 }}>back</span>
-        </div>
-      </div>
 
-      {/* Links Section */}
-      <div style={{ fontFamily: "'Jo Wrote A Lovesong', cursive", fontSize: 26, color: "#4a5a7a", marginBottom: 8, position: "relative", zIndex: 1 }}>
-        Places to find me ~
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px 8px", position: "relative", zIndex: 1 }}>
-        <DiaryLink label="Blog" url="/blogs/" icon={<IconNewspaper />} />
-        <DiaryLink label="Contact" url="/contact/" icon={<IconPhone />} />
-        <DiaryLink label="GitHub" url="https://github.com/saad-ibra" icon={<IconComputer />} />
-        <DiaryLink label="LinkedIn" url="https://linkedin.com/in/saad-ibra" icon={<IconBriefcase />} />
-        <DiaryLink label="Goodreads" url="https://www.goodreads.com/user/show/198640001" icon={<IconBook />} />
-        <DiaryLink label="Relatrix" url="/relatrix/" icon={<IconComputer />} />
-      </div>
+        {/* Body */}
+        <div
+          className="fg-scroll"
+          style={{
+            padding: "14px",
+            background: "#171d27",
+            borderTop: "2px solid #0b0e14",
+            overflowY: "auto",
+            flex: 1,
+            minHeight: 0,
+          }}
+        >
+          {tab === "guide" ? (
+            <>
+              {/* Controls section */}
+              <div style={{ fontFamily: "'Micro 5', monospace", fontSize: 15, letterSpacing: "1px", color: "#e6c373", marginBottom: 8 }}>
+                CONTROLS
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7, marginBottom: 16 }}>
+                {[
+                  { keys: "WASD / ↑↓←→", desc: "Walk & steer", accent: "#f0cc78" },
+                  { keys: "SPACE / A", desc: "Interact / open", accent: "#f59d95" },
+                  { keys: "ESC / B", desc: "Close / go back", accent: "#9cc2f5" },
+                  { keys: "TAP / CLICK", desc: "Pathfind there", accent: "#9de6c0" },
+                ].map((c) => (
+                  <div
+                    key={c.keys}
+                    style={{
+                      background: "#11161f",
+                      border: "1px solid #2b3546",
+                      padding: "7px 8px",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "flex-start",
+                      gap: 4,
+                    }}
+                  >
+                    <PixelKeyCap accent={c.accent}>{c.keys}</PixelKeyCap>
+                    <span style={{ fontFamily: "'Micro 5', monospace", fontSize: 14, color: "#b6c2d6", letterSpacing: "0.3px" }}>
+                      {c.desc}
+                    </span>
+                  </div>
+                ))}
+              </div>
 
-      {/* Doodles Section (flowing naturally at bottom to avoid overlapping buttons) */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 32, paddingBottom: 10, position: "relative", zIndex: 0 }}>
-        <img src="/doodle-brain.png" alt="" style={{ width: 75, height: 85, objectFit: "contain", transform: "rotate(-8deg)", opacity: 0.9, filter: "brightness(0.9) contrast(1.2)" }} />
-        <img src="/doodle-island.png" alt="" style={{ width: 85, height: 65, objectFit: "contain", transform: "rotate(2deg)", opacity: 1, filter: "brightness(0.8) contrast(1.4)", paddingBottom: 10 }} />
-        <img src="/doodle-butterflies.png" alt="" style={{ width: 170, height: 90, objectFit: "contain", transform: "rotate(-2deg)", opacity: 0.85, filter: "brightness(1.15)" }} />
+              {/* Destinations */}
+              <div style={{ fontFamily: "'Micro 5', monospace", fontSize: 15, letterSpacing: "1px", color: "#e6c373", marginBottom: 8 }}>
+                PLACES &amp; LINKS
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7 }}>
+                <GuideTileLink label="Portfolio" sublabel="Main site" url="/" icon={<Home size={13} />} external={false} />
+                <GuideTileLink label="Gazette" sublabel="Essays & notes" url="/blogs/" icon={<Newspaper size={13} />} />
+                <GuideTileLink label="Relatrix" sublabel="3D knowledge base" url="/relatrix/" icon={<Sparkles size={13} />} />
+                <GuideTileLink label="Contact" sublabel="Send a message" url="/contact/" icon={<Mail size={13} />} />
+                <GuideTileLink label="GitHub" sublabel="@saad-ibra" url="https://github.com/saad-ibra" icon={<GitBranch size={13} />} />
+                <GuideTileLink label="LinkedIn" sublabel="Profile" url="https://linkedin.com/in/saadibrahimkhan" icon={<Briefcase size={13} />} />
+                <GuideTileLink label="Goodreads" sublabel="Reading shelf" url="https://www.goodreads.com/user/show/198640001" icon={<BookOpen size={13} />} />
+                <GuideTileLink label="Credits" sublabel="Art & licenses" icon={<ScrollText size={13} />} onClick={() => setTab("credits")} external={false} />
+              </div>
+            </>
+          ) : (
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 10 }}>
+                <span style={{ fontFamily: "'Micro 5', monospace", fontSize: 15, letterSpacing: "0.8px", color: "#b8c4d6" }}>
+                  ASSET &amp; FONT ATTRIBUTIONS
+                </span>
+                <a
+                  href="/credits/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    fontFamily: "'Micro 5', monospace",
+                    fontSize: 14,
+                    color: "#f5d484",
+                    background: "#352618",
+                    border: "1px solid #d4a652",
+                    padding: "2px 7px",
+                    textDecoration: "none",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  /credits/ <ArrowUpRight size={11} />
+                </a>
+              </div>
+
+              {ASSET_CREDITS.map((section) => (
+                <div key={section.group} style={{ marginBottom: 12 }}>
+                  <div style={{ fontFamily: "'Micro 5', monospace", fontSize: 14, color: "#e6c373", letterSpacing: "0.6px", marginBottom: 5 }}>
+                    {section.group.toUpperCase()}
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    {section.items.map((item) => {
+                      const licUrl = LICENSE_URLS[item.license];
+                      return (
+                        <div
+                          key={`${item.author}-${item.title}`}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            gap: 8,
+                            padding: "5px 8px",
+                            background: "#11161f",
+                            border: "1px solid #263040",
+                          }}
+                        >
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div style={{ fontFamily: "'Micro 5', monospace", fontSize: 14, lineHeight: 1.05, color: "#f0e7d4" }}>
+                              {item.title}
+                            </div>
+                            <div style={{ fontFamily: "'Micro 5', monospace", fontSize: 12, lineHeight: 1.1, color: "#8e9eb5" }}>
+                              {item.author} · {item.source}
+                            </div>
+                          </div>
+                          {licUrl ? (
+                            <a
+                              href={licUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              style={{
+                                fontFamily: "'Micro 5', monospace",
+                                fontSize: 12,
+                                color: item.license === "CC0" ? "#9be8c2" : "#f2cf7e",
+                                border: `1px solid ${item.license === "CC0" ? "rgba(155,232,194,0.4)" : "rgba(242,207,126,0.4)"}`,
+                                padding: "1px 5px",
+                                textDecoration: "none",
+                                whiteSpace: "nowrap",
+                                flexShrink: 0,
+                              }}
+                            >
+                              {item.license}
+                            </a>
+                          ) : (
+                            <span style={{ fontFamily: "'Micro 5', monospace", fontSize: 12, color: "#9eb0c9", border: "1px solid #354155", padding: "1px 5px", whiteSpace: "nowrap", flexShrink: 0 }}>
+                              {item.license}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Stone footer bar */}
+        <div
+          style={{
+            padding: "7px 14px",
+            background: "#11161f",
+            borderTop: "2px solid #0b0e14",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+            fontFamily: "'Micro 5', monospace",
+            fontSize: 13,
+            color: "#8e9db5",
+            flexShrink: 0,
+          }}
+        >
+          <span>SELF-HOSTED FONTS · NO COOKIES</span>
+          <a
+            href="/credits/"
+            onClick={(e) => e.stopPropagation()}
+            style={{ color: "#e6c373", textDecoration: "none", whiteSpace: "nowrap" }}
+          >
+            CREDITS · ESC/B
+          </a>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 function ControlBarInner() {
   const { speedMultiplier, setSpeedMultiplier, musicPlaying, setMusicPlaying, musicMuted, setMusicMuted, isConsoleMinimized, setIsConsoleMinimized } = useGame();

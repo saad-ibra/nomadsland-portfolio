@@ -54,7 +54,7 @@ export default function ResumeSection() {
       >
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--brass)', letterSpacing: '0.08em', marginBottom: '0.75rem' }}>
-            <Briefcase size={13} /> EXPERIENCE · SA.GLOBAL
+            <Briefcase size={13} /> EXPERIENCE
           </div>
           <div className="pf-ledger-row">
             <span className="pf-ledger-key">Nov 2025 – May 2026</span>

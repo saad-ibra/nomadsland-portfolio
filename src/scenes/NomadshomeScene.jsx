@@ -1021,7 +1021,7 @@ export default function NomadshomeScene() {
                 
                 <div style={{ marginBottom: "12px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "2px" }}>
-                    <strong style={{ fontSize: "32px" }}>sa.global</strong>
+                    <strong style={{ fontSize: "32px" }}>Cloud &amp; Applied AI Engineering</strong>
                     <span style={{ color: "#555" }}>Bengaluru, India</span>
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "2px" }}>
