@@ -18,7 +18,7 @@ import ControlBar from '../components/ui/ControlBar';
 import ExitDoor from '../components/sprites/ExitDoor';
 import SaadSprite from '../components/sprites/SaadSprite';
 import PixelSprite from '../components/sprites/PixelSprite';
-import InteriorTilemapCanvas from '../components/ui/InteriorTilemapCanvas';
+import InteriorTilemapCanvas, { paintZeldaWall } from '../components/ui/InteriorTilemapCanvas';
 import DialogueBox, { rpgFrameStyle, SceneNavButtons } from '../components/ui/DialogueBox';
 import { SHEETS } from '../engine/spriteAtlas';
 
@@ -146,213 +146,516 @@ function canLayoutWalk(layout, col, row) {
 }
 
 // ============================================================
-//  CHALKBOARD  — interactable; subtle glow when player is near
-//  Link is chalk text — no separate button
+//  CHALKBOARD — Handcrafted oak-framed workshop slate board
 // ============================================================
-function Chalkboard({ stats, isNear, chalkCol }) {
+function Chalkboard({ stats, isNear, chalkCol, onClick }) {
   const [hovered, setHovered] = useState(false);
   const active = isNear || hovered;
   const boardW = 4 * TILE;
-  const left   = chalkCol * TILE - boardW / 2 + TILE / 2;
+  const left = chalkCol * TILE - boardW / 2 + TILE / 2;
   return (
     <ErrorBoundary>
-    <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{
-      position: "absolute",
-      left, top: TILE - 12,
-      width: boardW, height: 60,
-      display: "flex", alignItems: "center", justifyContent: "center",
-      zIndex: 15, cursor: "pointer",
-      filter: active ? "brightness(1.15) drop-shadow(0 0 8px rgba(96,255,192,0.45))" : "drop-shadow(0 4px 6px rgba(0,0,0,0.55))",
-    }}>
-      <PixelSprite sheet="labStuff" sx={26 * 16} sy={11 * 16} sw={48} sh={32} width={116} height={60} style={{ position: "relative" }}>
-        <div style={{
-          position: "absolute", inset: "6px 8px",
-          background: "rgba(6, 20, 30, 0.78)",
-          border: `1px solid ${active ? "#60ffc0" : "#2b5268"}`,
-          display: "flex", flexDirection: "column", justifyContent: "center",
-          padding: "2px 6px", fontFamily: "'Micro 5', monospace", color: "#c4f0e8",
-        }}>
-          <div style={{ fontSize: 9, textAlign: "center", borderBottom: "1px solid rgba(96,255,192,0.25)", paddingBottom: 1, marginBottom: 2 }}>
-            EXPERIMENTS LOG
+      <div
+        onClick={onClick}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        style={{
+          position: "absolute",
+          left,
+          top: TILE - 4,
+          width: boardW,
+          height: 44,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 15,
+          cursor: "pointer",
+          filter: active
+            ? "brightness(1.12) drop-shadow(0 0 8px rgba(107,232,196,0.55))"
+            : "drop-shadow(0 3px 0 rgba(0,0,0,0.5))",
+        }}
+      >
+        <div
+          style={{
+            position: "relative",
+            width: 110,
+            height: 40,
+            background: "linear-gradient(180deg, #1a2d28 0%, #13211d 100%)",
+            border: "4px solid #5c381f",
+            boxShadow: `inset 0 0 0 1px ${active ? "#7ff2d0" : "#2f574b"}, inset 0 2px 6px rgba(0,0,0,0.55), 0 0 0 2px #1a0f09`,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            padding: "2px 6px",
+            fontFamily: "'Micro 5', monospace",
+            color: "#e6f5ee",
+            boxSizing: "border-box",
+          }}
+        >
+          <div style={{ fontSize: 10, textAlign: "center", letterSpacing: "0.5px", color: "#f6e5b8", borderBottom: "1px dashed rgba(230,245,238,0.28)", paddingBottom: 1, marginBottom: 2 }}>
+            GITHUB LOG
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 8.5, marginBottom: 2 }}>
-            <span style={{ color: "#60ffc0" }}>PUB {stats.public}</span>
-            <span style={{ color: "#ff8888" }}>PRIV {stats.private}</span>
-          </div>
-          <div style={{ fontSize: 8, textAlign: "center", color: active ? "#60ffc0" : "#7aa0b0" }}>
-            {active ? "SPACE/A OPEN GITHUB" : "github / saad-ibra"}
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 9.5 }}>
+            <span style={{ color: "#7ff2d0" }}>PUB {stats.public}</span>
+            <span style={{ color: "#ff9b9b" }}>PRIV {stats.private}</span>
           </div>
         </div>
-      </PixelSprite>
-    </div>
+      </div>
     </ErrorBoundary>
   );
 }
 
 // ============================================================
-//  CHALKBOARD MODAL — EKG GitHub Contributions
+//  CHALKBOARD MODAL — Upgraded Interactive Workshop GitHub Board
 // ============================================================
-function ChalkboardModal({ commitStats, onClose }) {
-  const width = 280;
-  const height = 180;
-  const rowHeight = 32;
+const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const BOARD_TABS = ['MONTHS', 'HEATMAP', 'RECENT'];
 
-  // Render the SVG lines
-  const renderEKG = () => {
-    if (!commitStats || !commitStats.years) return null;
-    
-    const { years, maxMonth } = commitStats;
-    const maxCommits = maxMonth?.commits || 1; // avoid div by 0
+function heatCellColor(count) {
+  if (count <= 0) return 'rgba(235, 226, 210, 0.08)';
+  if (count <= 2) return 'rgba(107, 232, 196, 0.34)';
+  if (count <= 5) return 'rgba(107, 232, 196, 0.58)';
+  if (count <= 9) return '#52d6b0';
+  return '#a8ffe6';
+}
 
-    return (
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ overflow: "visible" }}>
-        {/* Draw subtle grid lines for months */}
-        {Array.from({ length: 12 }).map((_, i) => (
-          <line key={`grid-${i}`} x1={i * (width / 11)} y1={0} x2={i * (width / 11)} y2={height} stroke="rgba(196,232,188,0.1)" strokeDasharray="2 4" />
-        ))}
-        
-        {years.map((yearData, yearIndex) => {
-          const baseY = (yearIndex * rowHeight) + 30;
-          let points = "";
-          let peakPoint = null;
-          
-          const currentYear = new Date().getFullYear();
-          const currentMonth = new Date().getMonth();
+function ChalkboardModal({ commitStats, githubData, stats, onClose }) {
+  const years = commitStats?.years || [];
+  const [tabIdx, setTabIdx] = useState(0);
+  const [yearIdx, setYearIdx] = useState(0);
+  const activeTab = BOARD_TABS[tabIdx];
+  const activeYear = years[yearIdx] || null;
+  const maxMonth = commitStats?.maxMonth;
+  const calendarWeeks = githubData?.calendarWeeks || [];
+  const latestCommits = (githubData?.latestCommits || []).slice(0, 6);
 
-          yearData.months.forEach((commits, i) => {
-            // Do not draw lines for months in the future
-            if (yearData.year === currentYear && i > currentMonth) return;
+  const totalFiveYear = useMemo(
+    () => years.reduce((sum, y) => sum + (y.total || 0), 0),
+    [years]
+  );
 
-            const x = i * (width / 11);
-            // Spike height relative to max commits, capped at 25px max height
-            const spikeHeight = commits === 0 ? 0 : (commits / maxCommits) * 25;
-            const y = baseY - spikeHeight;
-            points += `${x},${y} `;
+  const streakStats = useMemo(() => {
+    const flat = calendarWeeks.flat();
+    let streak = 0;
+    let bestStreak = 0;
+    let bestDay = 0;
+    for (const d of flat) {
+      if (d.count > 0) {
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+      } else {
+        streak = 0;
+      }
+      if (d.count > bestDay) bestDay = d.count;
+    }
+    return { bestStreak, bestDay };
+  }, [calendarWeeks]);
 
-            if (yearData.year === maxMonth.year && i === maxMonth.monthIndex) {
-              peakPoint = { x, y };
-            }
-          });
+  // Full D-pad navigation: UP/DOWN switches tab, LEFT/RIGHT switches year (on MONTHS tab), ESC/B closes
+  useEffect(() => {
+    const onKey = (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "escape" || k === "b") {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      } else if (k === "arrowleft" || k === "a") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeTab === "MONTHS" && years.length > 0) {
+          setYearIdx((p) => (p + 1) % years.length);
+        } else {
+          setTabIdx((p) => (p - 1 + BOARD_TABS.length) % BOARD_TABS.length);
+        }
+      } else if (k === "arrowright" || k === "d") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeTab === "MONTHS" && years.length > 0) {
+          setYearIdx((p) => (p - 1 + years.length) % years.length);
+        } else {
+          setTabIdx((p) => (p + 1) % BOARD_TABS.length);
+        }
+      } else if (k === "arrowup" || k === "w") {
+        e.preventDefault();
+        e.stopPropagation();
+        setTabIdx((p) => (p - 1 + BOARD_TABS.length) % BOARD_TABS.length);
+      } else if (k === "arrowdown" || k === "s") {
+        e.preventDefault();
+        e.stopPropagation();
+        setTabIdx((p) => (p + 1) % BOARD_TABS.length);
+      }
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, [activeTab, years.length, onClose]);
 
-          return (
-            <g key={yearData.year}>
-              {/* Year label */}
-              <text x={0} y={baseY - 2} fill="rgba(196,232,188,0.5)" fontSize={5} fontFamily="'Micro 5', monospace">{yearData.year}</text>
-              {/* Heartbeat line */}
-              <polyline points={points} fill="none" stroke="#c4e8bc" strokeWidth={1.5} strokeLinejoin="round" style={{ filter: "drop-shadow(0 0 2px rgba(196,232,188,0.4))" }} />
-              {/* Peak marker */}
-              {peakPoint && (
-                <circle cx={peakPoint.x} cy={peakPoint.y} r={2.5} fill="#ffd060" style={{ filter: "drop-shadow(0 0 4px #ffd060)" }} />
-              )}
-            </g>
-          );
-        })}
-      </svg>
-    );
-  };
+  const yearMax = activeYear ? Math.max(1, ...activeYear.months) : 1;
 
   return (
     <div
       onClick={onClose}
       style={{
-        position: "absolute", inset: 0,
-        background: "rgba(0,0,0,0.92)",
-        display: "flex", alignItems: "center", justifyContent: "center", zIndex: 600,
+        position: "absolute",
+        inset: 0,
+        background: "rgba(8, 6, 4, 0.85)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 6,
+        zIndex: 700,
+        imageRendering: "pixelated",
       }}
     >
       <div
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         style={{
-          background: "#162820", border: "4px solid #4a3018", borderRadius: 4,
-          width: 320, maxWidth: "95%",
-          boxShadow: "inset 0 0 10px rgba(0,0,0,0.8), 0 12px 32px rgba(0,0,0,0.95)",
-          padding: 16,
-          display: "flex", flexDirection: "column", alignItems: "center",
+          background: "#182823",
+          border: "3px solid #160c07",
+          boxShadow: "inset 0 0 0 2px #5c381f, inset 0 0 12px rgba(0,0,0,0.65), 0 0 0 2px #4a2c18, 0 10px 28px rgba(0,0,0,0.92)",
+          width: 312,
+          maxWidth: "calc(100% - 12px)",
+          maxHeight: "calc(100% - 12px)",
+          boxSizing: "border-box",
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+          fontFamily: "'Micro 5', monospace",
+          color: "#eef5ef",
         }}
       >
-        <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-          <div>
-            <div style={{ color: "#c4e8bc", fontSize: 12, fontFamily: "'Micro 5', monospace" }}>GITHUB ACTIVITY</div>
-            <a href="https://github.com/saad-ibra" target="_blank" rel="noopener noreferrer" style={{ color: "#b0f0b8", fontSize: 12, textDecoration: "underline", fontFamily: "'Micro 5', monospace", marginTop: 6, display: "block" }}>
-              github.com/saad-ibra
+        {/* Oak timber header */}
+        <div
+          style={{
+            padding: "5px 9px",
+            background: "linear-gradient(180deg, #6b4123 0%, #4a2c18 100%)",
+            borderBottom: "2px solid #160c07",
+            boxShadow: "inset 0 1px 0 #a97347",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 6,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ fontSize: 13, color: "#fbf0d6", letterSpacing: "0.5px" }}>GITHUB ACTIVITY</span>
+            <a
+              href="https://github.com/saad-ibra"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ fontSize: 9, color: "#9df7dc", textDecoration: "underline" }}
+            >
+              @saad-ibra ↗
             </a>
           </div>
-          <button onClick={onClose} style={{
-            fontFamily: "'Micro 5', monospace", fontSize: 12,
-            background: "#4a3018", color: "#c4e8bc", border: "none",
-            padding: "4px 8px", borderRadius: 2, cursor: "pointer",
-          }}>X</button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close GitHub activity"
+            style={{
+              fontFamily: "'Micro 5', monospace",
+              fontSize: 11,
+              lineHeight: 1,
+              background: "#9e2d2d",
+              color: "#fff4e2",
+              border: "2px solid #160c07",
+              padding: "2px 5px",
+              cursor: "pointer",
+            }}
+          >
+            X
+          </button>
         </div>
 
-          <div style={{ position: "relative", background: "#0e1813", padding: "10px", borderRadius: 4, border: "2px solid #203828", width: "100%", boxSizing: "border-box" }}>
+        {/* Summary KPI Bar */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(4, 1fr)",
+            gap: 3,
+            padding: "5px 7px",
+            background: "#121f1b",
+            borderBottom: "1px solid #2b4a40",
+          }}
+        >
+          {[
+            { label: "5Y TOTAL", val: totalFiveYear ? totalFiveYear.toLocaleString() : "—", color: "#8ef7d8" },
+            { label: "REPOS", val: `${stats?.public ?? 0}P/${stats?.private ?? 0}X`, color: "#f6df98" },
+            { label: "STREAK", val: `${streakStats.bestStreak}D`, color: "#ffd070" },
+            { label: "BEST DAY", val: `${streakStats.bestDay}`, color: "#ff9d8f" },
+          ].map((k) => (
+            <div key={k.label} style={{ background: "rgba(0,0,0,0.3)", border: "1px solid #264239", padding: "2px 3px", textAlign: "center" }}>
+              <div style={{ fontSize: 7.5, color: "#9ab5aa", letterSpacing: "0.3px" }}>{k.label}</div>
+              <div style={{ fontSize: 11, color: k.color, lineHeight: 1.05 }}>{k.val}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Tab switcher */}
+        <div style={{ display: "flex", gap: 3, padding: "4px 7px 0", background: "#14221d" }}>
+          {BOARD_TABS.map((tab, i) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setTabIdx(i)}
+              style={{
+                flex: 1,
+                fontFamily: "'Micro 5', monospace",
+                fontSize: 10,
+                lineHeight: 1,
+                padding: "3px 4px",
+                cursor: "pointer",
+                background: i === tabIdx ? "#24473b" : "#101a17",
+                color: i === tabIdx ? "#9bfae0" : "#8aa39a",
+                border: `1px solid ${i === tabIdx ? "#6be8c4" : "#263f37"}`,
+                borderBottom: i === tabIdx ? "none" : "1px solid #263f37",
+              }}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        {/* Active Panel — zero vertical or horizontal scrollbars */}
+        <div style={{ padding: "6px 7px", overflow: "hidden", background: "#101b17" }}>
           {!commitStats ? (
-            <div style={{ height: height, display: "flex", alignItems: "center", justifyContent: "center", color: "#c4e8bc", fontSize: 10, animation: "dialogBlink 1s infinite" }}>
-              ANALYZING COMMITS...
+            <div style={{ height: 92, display: "flex", alignItems: "center", justifyContent: "center", color: "#8ef7d8", fontSize: 11 }}>
+              LOADING LIVE TELEMETRY...
             </div>
           ) : commitStats.error ? (
-            <div style={{ height: height, display: "flex", alignItems: "center", justifyContent: "center", color: "#ff8888", fontSize: 8, textAlign: "center", lineHeight: "8px" }}>
-              VITE_GITHUB_TOKEN REQUIRED<br/><br/>(ADD TO .env FOR EKG)
+            <div style={{ height: 92, display: "flex", alignItems: "center", justifyContent: "center", color: "#ff9b9b", fontSize: 10, textAlign: "center" }}>
+              LIVE GITHUB TELEMETRY UNAVAILABLE
+            </div>
+          ) : activeTab === "MONTHS" ? (
+            <div>
+              {/* Year Pills */}
+              <div style={{ display: "flex", gap: 3, marginBottom: 5, flexWrap: years.length > 6 ? "wrap" : "nowrap" }}>
+                {years.map((y, idx) => (
+                  <button
+                    key={y.year}
+                    type="button"
+                    onClick={() => setYearIdx(idx)}
+                    style={{
+                      flex: 1,
+                      minWidth: 36,
+                      fontFamily: "'Micro 5', monospace",
+                      fontSize: 9,
+                      padding: "1px 2px",
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                      background: idx === yearIdx ? "#5c3d1e" : "#162620",
+                      color: idx === yearIdx ? "#ffe8a0" : "#97b0a6",
+                      border: `1px solid ${idx === yearIdx ? "#f0c96c" : "#2a473e"}`,
+                    }}
+                  >
+                    {y.year}
+                  </button>
+                ))}
+              </div>
+
+              {/* Monthly Bar Chart — guaranteed non-overflowing fixed row slots */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 2, alignItems: "end", height: 76, boxSizing: "border-box", padding: "4px 3px 3px", background: "rgba(0,0,0,0.28)", border: "1px solid #254037" }}>
+                {(activeYear?.months || []).map((cnt, mi) => {
+                  const barH = cnt > 0 ? Math.max(4, Math.round((cnt / yearMax) * 44)) : 2;
+                  const isPeak = maxMonth && activeYear.year === maxMonth.year && mi === maxMonth.monthIndex;
+                  return (
+                    <div key={mi} title={`${MONTH_NAMES[mi]} ${activeYear.year}: ${cnt}`} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%", minWidth: 0 }}>
+                      <span style={{ fontSize: 6.5, lineHeight: "9px", height: 9, color: isPeak ? "#ffe078" : "#9cd9c4", whiteSpace: "nowrap" }}>{cnt > 0 ? cnt : ""}</span>
+                      <div style={{ width: "100%", height: barH, background: isPeak ? "#f0c96c" : cnt > 0 ? "#5ce0ba" : "rgba(235,226,210,0.12)", marginTop: 1 }} />
+                      <span style={{ fontSize: 6.5, lineHeight: "9px", height: 9, color: "#8ba69c", marginTop: 2 }}>{MONTH_NAMES[mi][0]}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              {activeYear && (
+                <div style={{ fontSize: 8.5, color: "#f6d87d", marginTop: 4, textAlign: "center" }}>
+                  {activeYear.year}: {activeYear.total} COMMITS{maxMonth && activeYear.year === maxMonth.year ? ` · PEAK ${MONTH_NAMES[maxMonth.monthIndex]} (${maxMonth.commits})` : ""}
+                </div>
+              )}
+            </div>
+          ) : activeTab === "HEATMAP" ? (
+            <div>
+              <div style={{ padding: 4, background: "rgba(0,0,0,0.3)", border: "1px solid #254037" }}>
+                {calendarWeeks.length > 0 ? (
+                  <svg
+                    viewBox={`0 0 ${calendarWeeks.length * 5} 35`}
+                    width="100%"
+                    shapeRendering="crispEdges"
+                    role="img"
+                    aria-label={`Full ${calendarWeeks.length}-week GitHub contribution heatmap`}
+                    style={{ display: "block", width: "100%", height: "auto" }}
+                  >
+                    {calendarWeeks.map((week, wi) =>
+                      week.map((day, di) => (
+                        <rect
+                          key={day.date}
+                          x={wi * 5}
+                          y={di * 5}
+                          width="4"
+                          height="4"
+                          fill={heatCellColor(day.count)}
+                        >
+                          <title>{`${day.date}: ${day.count} commits`}</title>
+                        </rect>
+                      ))
+                    )}
+                  </svg>
+                ) : (
+                  <div style={{ fontSize: 9, color: "#8ba69c", textAlign: "center", padding: 12 }}>No heatmap data</div>
+                )}
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 8, color: "#8ba69c", marginTop: 5 }}>
+                <span>FULL YEAR ({calendarWeeks.length}W)</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
+                  LESS
+                  {[0, 2, 5, 8, 12].map((n) => (
+                    <span key={n} style={{ width: 5, height: 5, background: heatCellColor(n), display: "inline-block" }} />
+                  ))}
+                  MORE
+                </span>
+              </div>
             </div>
           ) : (
-            <>
-              {renderEKG()}
-              <div style={{ display: "flex", justifyContent: "space-between", color: "rgba(196,232,188,0.5)", fontSize: 8, fontFamily: "'Micro 5', monospace", marginTop: 4 }}>
-                <span>JAN</span>
-                <span>DEC</span>
-              </div>
-            </>
+            <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+              {latestCommits.length === 0 ? (
+                <div style={{ fontSize: 9.5, color: "#8ba69c", textAlign: "center", padding: 14 }}>No recent commits found.</div>
+              ) : (
+                latestCommits.slice(0, 4).map((c) => (
+                  <a
+                    key={c.sha}
+                    href={c.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
+                      gap: 6,
+                      padding: "3px 5px",
+                      background: "rgba(0,0,0,0.28)",
+                      border: "1px solid #264239",
+                      textDecoration: "none",
+                      color: "#e6f5ee",
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontSize: 8.5, lineHeight: 1.15, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", wordBreak: "break-word" }}>
+                        {c.message}
+                      </div>
+                      <div style={{ fontSize: 7, color: "#8ba69c", marginTop: 1 }}>
+                        {c.repo} · {c.shortSha}
+                      </div>
+                    </div>
+                    <span style={{ fontSize: 8, color: "#7ff2d0", flexShrink: 0 }}>↗</span>
+                  </a>
+                ))
+              )}
+            </div>
           )}
         </div>
-        
-        {commitStats && !commitStats.error && commitStats.maxMonth && (
-          <div style={{ color: "#ffd060", fontSize: 8, fontFamily: "'Micro 5', monospace", marginTop: 12, textAlign: "center", opacity: 0.8 }}>
-            ◆ BUSIEST MONTH: {['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][commitStats.maxMonth.monthIndex]} {commitStats.maxMonth.year} ({commitStats.maxMonth.commits} COMMITS)
-          </div>
-        )}
+
+        {/* Footer D-pad navigation hint */}
+        <div style={{ padding: "3px 8px", background: "#1e130c", borderTop: "2px solid #160c07", fontSize: 8.5, color: "#cbbca0", display: "flex", justifyContent: "space-between" }}>
+          <span>UP/DN TAB · L/R YEAR</span>
+          <span>ESC/B CLOSE</span>
+        </div>
       </div>
     </div>
   );
 }
 
 // ============================================================
-//  REPO TERMINAL  — one per project, colour-coded per type
+//  REPO TERMINAL — Handcrafted oak-and-brass workshop console
 // ============================================================
 function RepoTerminal({ station, isNear }) {
   const [hovered, setHovered] = useState(false);
   const active = isNear || hovered;
-  const isPriv  = station.isPrivate;
-  const glow    = isPriv ? "#ff5252" : "#00ffcc";
-  const zIdx    = station.row * 10;
+  const isPriv = station.isPrivate;
+  const glow = isPriv ? "#f07c7c" : "#6be8c4";
+  const zIdx = station.row * 10;
   const truncated = station.label.length > 7 ? station.label.slice(0, 6) + ".." : station.label;
 
   return (
-    <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{
-      position: "absolute",
-      left: station.col * TILE - 1,
-      top: station.row * TILE - 12,
-      width: TILE + 2, height: TILE + 14,
-      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end",
-      zIndex: zIdx, cursor: "pointer",
-      filter: active ? `brightness(1.18) drop-shadow(0 0 6px ${glow})` : "drop-shadow(0 3px 4px rgba(0,0,0,0.55))",
-    }}>
-      <div style={{
-        fontSize: 7,
-        fontFamily: "'Micro 5', monospace",
-        color: glow,
-        background: "rgba(8, 16, 26, 0.9)",
-        border: `1px solid ${active ? glow : "#2b4258"}`,
-        padding: "0 3px",
-        marginBottom: 1,
-        whiteSpace: "nowrap",
-        letterSpacing: "0.3px",
-      }}>
-        {isPriv ? "PRIV" : truncated.toUpperCase()}
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        position: "absolute",
+        left: station.col * TILE - 1,
+        top: station.row * TILE - 12,
+        width: TILE + 2,
+        height: TILE + 14,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        zIndex: zIdx,
+        cursor: "pointer",
+        filter: active
+          ? `brightness(1.15) drop-shadow(0 0 6px ${glow})`
+          : "drop-shadow(0 3px 0 rgba(0,0,0,0.48))",
+      }}
+    >
+      <div
+        style={{
+          fontSize: 7.5,
+          fontFamily: "'Micro 5', monospace",
+          color: isPriv ? "#ffd0d0" : "#b8ffe8",
+          background: "#26160e",
+          border: `1px solid ${active ? glow : "#5a3a22"}`,
+          padding: "0 3px",
+          marginBottom: 1,
+          whiteSpace: "nowrap",
+          letterSpacing: "0.3px",
+        }}
+      >
+        {isPriv ? "VAULT" : truncated.toUpperCase()}
       </div>
-      {isPriv ? (
-        <PixelSprite sheet="labStuff" sx={17 * 16} sy={13 * 16} sw={48} sh={48} width={34} height={34} />
-      ) : (
-        <PixelSprite sheet="labStuff" sx={33 * 16} sy={9 * 16} sw={32} sh={48} width={30} height={42} />
-      )}
+      {/* True 2x chunky pixel-art terminal/vault matching hero/tree/NPC pixel resolution (16x19 -> 32x38) */}
+      <svg
+        width="32"
+        height="38"
+        viewBox="0 0 16 19"
+        shapeRendering="crispEdges"
+        style={{ display: "block", imageRendering: "pixelated" }}
+        aria-hidden="true"
+      >
+        {isPriv ? (
+          <>
+            {/* Chunky iron-strapped oak private vault chest */}
+            <rect x="2" y="4" width="12" height="14" fill="#180e08" />
+            <rect x="3" y="5" width="10" height="12" fill="#523320" />
+            <rect x="3" y="5" width="10" height="1" fill="#825638" />
+            <rect x="3" y="8" width="10" height="1" fill="#2a2f38" />
+            <rect x="3" y="14" width="10" height="1" fill="#2a2f38" />
+            <rect x="3" y="5" width="1" height="12" fill="#2a2f38" />
+            <rect x="12" y="5" width="1" height="12" fill="#2a2f38" />
+            {/* Crimson lock emblem */}
+            <rect x="6" y="10" width="4" height="4" fill="#180e08" />
+            <rect x="7" y="10" width="2" height="3" fill="#b83434" />
+            <rect x="7" y="11" width="2" height="1" fill="#ffe078" />
+          </>
+        ) : (
+          <>
+            {/* Chunky oak & slate-emerald CRT workshop console */}
+            <rect x="2" y="2" width="12" height="10" fill="#180e08" />
+            <rect x="3" y="3" width="10" height="8" fill="#704526" />
+            <rect x="3" y="3" width="10" height="1" fill="#a86f42" />
+            {/* Emerald glowing CRT screen */}
+            <rect x="4" y="4" width="8" height="6" fill="#0f1f1a" />
+            <rect x="4" y="5" width="8" height="4" fill="#183f33" />
+            <rect x="5" y="6" width="5" height="1" fill="#7ff2d0" />
+            <rect x="5" y="8" width="6" height="1" fill="#f0c96c" />
+            {/* Brass neck & oak desk */}
+            <rect x="6" y="12" width="4" height="1" fill="#c99b44" />
+            <rect x="1" y="13" width="14" height="5" fill="#180e08" />
+            <rect x="2" y="14" width="12" height="3" fill="#5e381e" />
+            <rect x="2" y="14" width="12" height="1" fill="#966039" />
+            <rect x="4" y="15" width="2" height="1" fill="#e8c468" />
+            <rect x="7" y="15" width="2" height="1" fill="#7ff2d0" />
+            <rect x="10" y="15" width="2" height="1" fill="#e8c468" />
+          </>
+        )}
+      </svg>
     </div>
   );
 }
@@ -372,6 +675,7 @@ export default function ChemistryLabScene() {
   } = useGame();
 
   const prefetched = getPrefetchedGithub();
+  const [githubData, setGithubData]   = useState(() => prefetched || null);
   const [repos, setRepos]             = useState(() => prefetched?.repos || []);
   const [stats, setStats]             = useState(() => prefetched?.stats || { public: 0, private: 0 });
   const [reposLoaded, setReposLoaded] = useState(() => Boolean(prefetched));
@@ -475,6 +779,7 @@ export default function ChemistryLabScene() {
         const data = await fetchLiveGithubData();
         if (!active || !data) throw new Error('Live GitHub telemetry unavailable');
 
+        setGithubData(data);
         setRepos(data.repos || []);
         setStats(data.stats || { public: 0, private: 0 });
 
@@ -500,6 +805,11 @@ export default function ChemistryLabScene() {
   // ---- Proximity detection ----
   const checkNear = useCallback((col, row) => {
     for (const s of layoutRef.current.stations) {
+      if (s.id === "chalkboard") {
+        // Match full 4-tile wide chalkboard along the upper wall
+        if (Math.abs(s.col - col) <= 2 && row <= 2) { setNearStation("chalkboard"); return; }
+        continue;
+      }
       const dc = Math.abs(s.col - col), dr = Math.abs(s.row - row);
       if ((dc === 1 && dr === 0) || (dc === 0 && dr === 1)) { setNearStation(s.id); return; }
     }
@@ -651,46 +961,71 @@ export default function ChemistryLabScene() {
             <TapMarker tapTarget={tapTarget} TILE={TILE} />
 
 
-            {/* Pixel-art tilemap layer */}
+            {/* Unified handcrafted workshop tilemap (matching Home/Library/Press/Studio) */}
             <InteriorTilemapCanvas
               map={layout.map}
               cols={layout.totalCols}
               rows={layout.totalRows}
-              sheets={useMemo(() => [SHEETS.labFloor.src, SHEETS.labWalls.src], [])}
-              paintTile={useCallback((ctx, [labF, labW], { r, c, tile, x, y, map }) => {
+              sheets={useMemo(() => [SHEETS.innerZelda.src, SHEETS.floorsRpg.src, SHEETS.buildingsRpg.src, SHEETS.indoorsRpg.src], [])}
+              paintTile={useCallback((ctx, [inner, floors, br, ir], { r, c, tile, x, y, map, cols, rows }) => {
                 if (tile === 0) return;
                 if (tile === 2) {
-                  const below = map[r + 1]?.[c];
-                  if (below === 1 || below === 3) {
-                    const isVaultWall = r > 5;
-                    if (c % 5 === 0) {
-                      ctx.drawImage(labW, 6 * 16, 2 * 16, 16, 16, x, y, TILE, TILE);
-                    } else {
-                      ctx.drawImage(labW, (isVaultWall ? 1 : 2) * 16, (isVaultWall ? 11 : 1) * 16, 16, 16, x, y, TILE, TILE);
-                    }
-                  } else {
-                    ctx.drawImage(labW, 0, 10 * 16, 16, 16, x, y, TILE, TILE);
-                  }
+                  paintZeldaWall(ctx, inner, br, { r, c, map, cols, rows, wallCode: 2 });
                   return;
                 }
+                // Warm dark-timber workshop planks (cohesive with Home, Library & Newsroom)
+                const fc = 15 + (c % 2);
+                const fr = 16 + (r % 2);
+                ctx.drawImage(ir, fc * 16, fr * 16, 16, 16, x, y, TILE, TILE);
+                ctx.fillStyle = "rgba(22, 26, 28, 0.34)";
+                ctx.fillRect(x, y, TILE, TILE);
+                if ((r + c) % 2 === 0) {
+                  ctx.fillStyle = "rgba(20, 22, 20, 0.28)";
+                  ctx.fillRect(x + ((r * 9 + c * 7) % 20) + 4, y + 10, 2, 8);
+                }
+
+                // Deep emerald-tinted woven center runner mat (replaces harsh hazard strip)
                 if (tile === 3) {
-                  // Seamless perforated dark metallic grating (trimmed to exclude border dots)
-                  ctx.drawImage(labF, 9 * 16 + 2, 17 * 16 + 2, 12, 12, x, y, TILE, TILE);
-                  return;
+                  const up = map[r - 1]?.[c] === 3;
+                  const dn = map[r + 1]?.[c] === 3;
+                  const lf = map[r]?.[c - 1] === 3;
+                  const rt = map[r]?.[c + 1] === 3;
+                  const rc = !lf ? 7 : !rt ? 10 : 8 + (c % 2);
+                  const rr = !up ? 9 : !dn ? 12 : 10 + (r % 2);
+                  ctx.drawImage(floors, rc * 16, rr * 16, 16, 16, x, y, TILE, TILE);
+                  ctx.fillStyle = "rgba(18, 62, 52, 0.42)";
+                  ctx.fillRect(x, y, TILE, TILE);
                 }
-                // Seamless brushed steel floor panel crop inside (6, 17) avoiding grid seams
-                ctx.drawImage(labF, 6 * 16 + 2, 16 * 16 + 6, 12, 12, x, y, TILE, TILE);
               }, [])}
             />
 
-            {/* Clean symmetric laboratory wall benches flanking the clear central ExitDoor corridor */}
-            <div style={{ position: "absolute", left: (layout.startPos.col - 1.95) * TILE, top: TILE + 2, zIndex: 14, pointerEvents: "none" }}>
-              <PixelSprite name="labConsole" width={54} height={26} />
+            {/* Handcrafted oak wall torches & timber alchemist workbench framing the exit corridor */}
+            <div style={{ position: "absolute", left: (layout.startPos.col - 2) * TILE + 2, top: TILE - 4, zIndex: 14, pointerEvents: "none" }}>
+              <PixelSprite name="torchWall" scale={1} />
             </div>
-            <div style={{ position: "absolute", left: (layout.startPos.col + 1.2) * TILE, top: TILE + 12, width: 64, height: 32, zIndex: 14, pointerEvents: "none" }}>
-              <PixelSprite name="labBench" width={64} height={32} />
-              <div style={{ position: "absolute", left: 8, top: -4 }}>
-                <PixelSprite name="labFlasks" scale={1.1} />
+            <div style={{ position: "absolute", left: (layout.startPos.col + 1.2) * TILE, top: TILE + 22, width: 64, height: 32, zIndex: 14, pointerEvents: "none" }}>
+              {/* True 2x chunky pixel-art oak workbench (32x16 grid -> 64x32 world px) */}
+              <svg width="64" height="32" viewBox="0 0 32 16" shapeRendering="crispEdges" style={{ display: "block", imageRendering: "pixelated" }} aria-hidden="true">
+                <rect x="1" y="14" width="30" height="2" fill="rgba(0,0,0,0.35)" />
+                {/* Chunky oak tabletop */}
+                <rect x="0" y="4" width="32" height="6" fill="#180e08" />
+                <rect x="1" y="5" width="30" height="4" fill="#8b5a34" />
+                <rect x="1" y="5" width="30" height="1" fill="#ba8250" />
+                <rect x="1" y="8" width="30" height="1" fill="#543118" />
+                {/* Chunky legs + crossbeam */}
+                <rect x="2" y="10" width="3" height="5" fill="#180e08" />
+                <rect x="3" y="10" width="1" height="4" fill="#6b4123" />
+                <rect x="27" y="10" width="3" height="5" fill="#180e08" />
+                <rect x="28" y="10" width="1" height="4" fill="#543118" />
+                <rect x="5" y="11" width="22" height="2" fill="#432613" />
+                {/* Chunky parchment scroll + cyan inkpot */}
+                <rect x="17" y="5" width="8" height="3" fill="#f3e6c8" />
+                <rect x="18" y="6" width="5" height="1" fill="#70583c" />
+                <rect x="26" y="5" width="3" height="3" fill="#180e08" />
+                <rect x="27" y="6" width="1" height="1" fill="#6be8c4" />
+              </svg>
+              <div style={{ position: "absolute", left: 6, top: -6 }}>
+                <PixelSprite name="labFlasks" scale={1.05} />
               </div>
             </div>
 
@@ -699,6 +1034,7 @@ export default function ChemistryLabScene() {
               stats={stats}
               isNear={nearStation === "chalkboard"}
               chalkCol={layout.chalkCol}
+              onClick={() => { if (phase === "free") setOpenStation("chalkboard"); }}
             />
 
             {/* Individual repo terminals */}
@@ -810,7 +1146,12 @@ export default function ChemistryLabScene() {
 
           {/* Chalkboard Modal */}
           {openStation === "chalkboard" && (
-            <ChalkboardModal commitStats={commitStats} onClose={() => setOpenStation(null)} />
+            <ChalkboardModal
+              commitStats={commitStats}
+              githubData={githubData}
+              stats={stats}
+              onClose={() => setOpenStation(null)}
+            />
           )}
           
           {openStation === "relatrix" && (
@@ -831,25 +1172,28 @@ export default function ChemistryLabScene() {
                 onClick={e => e.stopPropagation()}
                 className="lab-scroll"
                 style={{
-                  background: "#0a1218", border: "4px solid #eef7f2", borderRadius: 2,
+                  background: "#261812", border: "3px solid #140c07", borderRadius: 2,
                   width: 300, maxWidth: "95%",
-                  boxShadow: "0 0 0 2px #0a1218, 0 0 0 6px #2e4460, 0 12px 32px rgba(0,0,0,0.95)",
+                  boxShadow: "inset 0 0 0 2px #694125, 0 12px 32px rgba(0,0,0,0.92)",
                   overflow: "hidden",
                 }}
               >
                 {/* Modal header */}
                 <div style={{
-                  padding: "8px 12px",
-                  background: openStationData.isPrivate ? "#6e0e18" : "#065038",
+                  padding: "7px 10px",
+                  background: openStationData.isPrivate
+                    ? "linear-gradient(180deg, #7c2626 0%, #561818 100%)"
+                    : "linear-gradient(180deg, #27604c 0%, #194234 100%)",
+                  borderBottom: "2px solid #140c07",
                   display: "flex", alignItems: "center", justifyContent: "space-between",
                 }}>
-                  <div style={{ fontSize: 12.5, color: "#fff", maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 6 }}>
+                  <div style={{ fontSize: 13, color: "#fbf0d6", maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 6 }}>
                     {openStationData.isPrivate ? <Lock size={10} /> : <Hexagon size={10} />} {openStationData.label}
                   </div>
                   <button onClick={() => setOpenStation(null)} style={{
-                    fontFamily: "'Micro 5', monospace", fontSize: 12,
-                    background: "#c03030", color: "#fff", border: "2px solid #eef7f2",
-                    padding: "2px 5px", borderRadius: 2, cursor: "pointer",
+                    fontFamily: "'Micro 5', monospace", fontSize: 11,
+                    background: "#9e2d2d", color: "#fff4e2", border: "2px solid #140c07",
+                    padding: "2px 5px", cursor: "pointer",
                   }}>X</button>
                 </div>
 
@@ -857,21 +1201,21 @@ export default function ChemistryLabScene() {
                 <div style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
                   {openStationData.isPrivate ? (
                     <>
-                      <div style={{ fontSize: 10.5, color: "#ff8080", textAlign: "center" }}>ACCESS RESTRICTED</div>
-                      <div style={{ fontSize: 8.5, color: "#7090a0", textAlign: "center", lineHeight: "9px" }}>
+                      <div style={{ fontSize: 11, color: "#ff9d9d", textAlign: "center" }}>ACCESS RESTRICTED</div>
+                      <div style={{ fontSize: 9.5, color: "#c2ae97", textAlign: "center", lineHeight: "12px" }}>
                         Private repository — name only visible
                       </div>
                     </>
                   ) : (
                     <>
                       {openStationData.repoData?.description && (
-                        <div style={{ fontSize: 8.5, color: "#90b8c8", lineHeight: "9px" }}>
+                        <div style={{ fontSize: 10.5, color: "#e6dbc8", lineHeight: "13px" }}>
                           {openStationData.repoData.description}
                         </div>
                       )}
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                         {openStationData.repoData?.language && (
-                          <span style={{ fontSize: 10, color: "#60889a" }}>
+                          <span style={{ fontSize: 10, color: "#9fd8c4" }}>
                             {openStationData.repoData.language}
                           </span>
                         )}
@@ -888,12 +1232,12 @@ export default function ChemistryLabScene() {
                           rel="noopener noreferrer"
                           style={{
                             display: "block", textAlign: "center", fontSize: 12,
-                            color: "#00ffcc", background: "#051812",
-                            border: "2px solid #00ffcc44", padding: "7px", borderRadius: 2,
+                            color: "#b8ffe8", background: "#16332a",
+                            border: "2px solid #58c9a4", padding: "6px",
                             textDecoration: "none",
                           }}
                         >
-                          ⬡ VIEW ON GITHUB
+                          ⬡ VIEW ON GITHUB ↗
                         </a>
                       )}
                     </>

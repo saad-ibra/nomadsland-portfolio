@@ -952,35 +952,67 @@ export default function VillageScene() {
               </div>
             </div>
 
-          </div>
-
-          {isNight && (
-            <>
-              {/* Deep sapphire nocturnal multiply veil with soft hero lantern illumination cutout */}
+            {/* Player-centered night lantern cutout & warm bloom (moves locked to player/boat inside world space) */}
+            {isNight && (
               <div
                 aria-hidden="true"
                 style={{
                   position: "absolute",
-                  inset: 0,
-                  background: "radial-gradient(circle 125px at 50% 50%, rgba(16, 28, 66, 0.34) 0%, rgba(8, 15, 42, 0.72) 100%)",
-                  mixBlendMode: "multiply",
+                  left: 0,
+                  top: 0,
+                  width: 0,
+                  height: 0,
+                  transform: `translate3d(${pos.col * TILE + TILE / 2}px, ${pos.row * TILE + TILE / 2}px, 0)`,
+                  transition: isTransitioning
+                    ? "none"
+                    : `transform ${isSailing ? `${sailDurSec}s steps(4, end)` : `${moveDurSec}s linear`}`,
+                  willChange: "transform",
                   pointerEvents: "none",
                   zIndex: 448,
                 }}
-              />
-              {/* Cool moonlit rim + ambient depth vignette + gentle starry glints */}
-              <div
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  background:
-                    "radial-gradient(circle 90px at 50% 50%, rgba(255, 212, 132, 0.08) 0%, transparent 72%), radial-gradient(ellipse at center, transparent 48%, rgba(4, 8, 22, 0.56) 100%)",
-                  pointerEvents: "none",
-                  zIndex: 450,
-                }}
-              />
-            </>
+              >
+                {/* Deep sapphire multiply veil with soft circular lantern cutout centered on the player */}
+                <div
+                  style={{
+                    position: "absolute",
+                    left: -1200,
+                    top: -1200,
+                    width: 2400,
+                    height: 2400,
+                    background: "radial-gradient(circle 125px at 50% 50%, rgba(16, 28, 66, 0.28) 0%, rgba(8, 15, 42, 0.72) 100%)",
+                    mixBlendMode: "multiply",
+                    pointerEvents: "none",
+                  }}
+                />
+                {/* Warm golden lantern bloom centered on the player */}
+                <div
+                  style={{
+                    position: "absolute",
+                    left: -160,
+                    top: -160,
+                    width: 320,
+                    height: 320,
+                    background: "radial-gradient(circle 108px at 50% 50%, rgba(255, 214, 136, 0.26) 0%, rgba(255, 176, 86, 0.08) 46%, transparent 74%)",
+                    mixBlendMode: "screen",
+                    pointerEvents: "none",
+                  }}
+                />
+              </div>
+            )}
+
+          </div>
+
+          {isNight && (
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: "radial-gradient(ellipse at center, transparent 54%, rgba(4, 8, 22, 0.50) 100%)",
+                pointerEvents: "none",
+                zIndex: 450,
+              }}
+            />
           )}
 
           <SceneNavButtons />

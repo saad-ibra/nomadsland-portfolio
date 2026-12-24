@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { TILE, MOVE_COOLDOWN } from "../engine/constants";
 
-export function useSmoothPixelGrid({ pos, internalW, internalH, mapCols, mapRows, speedMultiplier, worldRef, playerRef, boatHullRef, boatSailRef, isSailing, onWindowChange }) {
+export function useSmoothPixelGrid({ pos, internalW, internalH, mapCols, mapRows, speedMultiplier, worldRef, playerRef, playerGlowRef, boatHullRef, boatSailRef, isSailing, onWindowChange }) {
   const visualPlayer = useRef({ x: pos.col * TILE, y: pos.row * TILE });
   const targetQueue = useRef([]);
   const lastPos = useRef(pos);
@@ -66,6 +66,9 @@ export function useSmoothPixelGrid({ pos, internalW, internalH, mapCols, mapRows
       if (playerRef.current) {
         playerRef.current.style.transform = `translate(${roundX}px, ${roundY}px)`;
       }
+      if (playerGlowRef?.current) {
+        playerGlowRef.current.style.transform = `translate(${roundX}px, ${roundY}px)`;
+      }
       
       // Position boat at the same visual coordinates as the player (offset for hull width)
       if (boatHullRef?.current) {
@@ -103,5 +106,5 @@ export function useSmoothPixelGrid({ pos, internalW, internalH, mapCols, mapRows
     
     rafRef.current = requestAnimationFrame(update);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [pos, internalW, internalH, mapCols, mapRows, speedMultiplier, worldRef, playerRef, boatHullRef, boatSailRef, isSailing, onWindowChange]);
+  }, [pos, internalW, internalH, mapCols, mapRows, speedMultiplier, worldRef, playerRef, playerGlowRef, boatHullRef, boatSailRef, isSailing, onWindowChange]);
 }

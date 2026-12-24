@@ -49,14 +49,6 @@ function canWalk(col, row) {
 // ============================================================
 //  Pixel Shelf - high-quality retro pixel art bookshelf
 // ============================================================
-const SHELF_SPRITE_BY_TYPE = {
-  grass: "libShelf2",
-  fire: "libShelf3",
-  psychic: "libShelf2",
-  poison: "libShelf3",
-  normal: "libShelf2",
-};
-
 const SHELF_TOPPER_BY_TYPE = {
   grass: "libPlant",
   fire: "libCandle",
@@ -65,32 +57,156 @@ const SHELF_TOPPER_BY_TYPE = {
   normal: "libOpenBook",
 };
 
+const SHELF_SHORT_LABEL = {
+  all: "ALL",
+  "currently-reading": "READING",
+  "want-to-read": "QUEUE",
+  read: "READ",
+  "did-not-finish": "DNF",
+};
+
+/** Handcrafted pixel-art oak bookcase with color-coded book spines, crown molding & grounded topper */
 function PixelShelf({ shelf, isNear, onClick }) {
   const [hovered, setHovered] = useState(false);
   const active = isNear || hovered;
-  const colors = TYPE_COLORS[shelf.type];
-  const shelfSprite = SHELF_SPRITE_BY_TYPE[shelf.type] || "libShelf2";
+  const colors = TYPE_COLORS[shelf.type] || TYPE_COLORS.normal;
+  const spines = BOOK_SPINE_PALETTES[shelf.type] || BOOK_SPINE_PALETTES.normal;
   const topperSprite = SHELF_TOPPER_BY_TYPE[shelf.type] || "libOpenBook";
-  const topperScale = topperSprite === "libPlant" ? 1.1 : 1.25;
+  const topperScale = topperSprite === "libPlant" ? 0.95 : 1.05;
+  const shortLabel = SHELF_SHORT_LABEL[shelf.id] || shelf.label.toUpperCase();
+
+  // Three rows of packed varied-height pixel book spines (crisp 36x44 coordinate space)
+  const rows = [
+    { y: 12, books: [[5,4,9],[9,3,8],[12,4,9],[16,3,7],[19,4,9],[23,3,8],[26,5,9]] },
+    { y: 24, books: [[5,5,9],[10,3,8],[13,4,9],[17,4,9],[21,3,7],[24,4,9],[28,3,8]] },
+    { y: 36, books: [[5,4,8],[9,4,9],[13,3,7],[16,5,9],[21,4,8],[25,3,9],[28,3,8]] },
+  ];
 
   return (
-    <div onClick={onClick} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{
-      position: "absolute",
-      left: shelf.col * TILE,
-      top: shelf.row * TILE - 22,
-      width: TILE, height: TILE + 22,
-      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end",
-      cursor: "pointer",
-      filter: active ? `brightness(1.18) drop-shadow(0 0 6px ${colors.primary})` : "drop-shadow(0 3px 4px rgba(0,0,0,0.55))",
-      zIndex: shelf.row * 10,
-    }}>
-      <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}>
+    <div
+      onClick={onClick}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        position: "absolute",
+        left: shelf.col * TILE - 2,
+        top: shelf.row * TILE - 22,
+        width: 36,
+        height: 54,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        cursor: "pointer",
+        filter: active
+          ? `brightness(1.12) drop-shadow(0 0 6px ${colors.primary})`
+          : "drop-shadow(0 3px 0 rgba(0,0,0,0.45))",
+        transition: "filter 0.14s ease",
+        zIndex: shelf.row * 10 + 1,
+      }}
+    >
+      {/* Floating compact wooden nameplate when standing near or hovering */}
+      {active && (
+        <div
+          style={{
+            position: "absolute",
+            top: -15,
+            left: "50%",
+            transform: "translateX(-50%)",
+            background: "#26180f",
+            border: `1px solid ${colors.primary}`,
+            boxShadow: "0 2px 0 #120b07",
+            padding: "0px 4px",
+            fontSize: 9,
+            lineHeight: 1.15,
+            letterSpacing: "0.4px",
+            color: colors.light || "#f6e7c4",
+            whiteSpace: "nowrap",
+            pointerEvents: "none",
+            zIndex: 6,
+          }}
+        >
+          {shortLabel}
+        </div>
+      )}
+
+      <div style={{ position: "relative", width: 36, height: 48 }}>
+        {/* Grounded shelf topper prop resting cleanly on top crown molding */}
         <PixelSprite
           name={topperSprite}
           scale={topperScale}
-          style={{ position: "absolute", top: 6, left: "50%", transform: "translateX(-50%)", zIndex: 2, pointerEvents: "none" }}
+          style={{
+            position: "absolute",
+            top: topperSprite === "libPlant" ? -14 : -8,
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 4,
+            pointerEvents: "none",
+          }}
         />
-        <PixelSprite name={shelfSprite} scale={1} />
+
+        {/* Grounded oak bookcase pixel SVG */}
+        <svg
+          width="36"
+          height="48"
+          viewBox="0 0 36 48"
+          shapeRendering="crispEdges"
+          style={{ display: "block", imageRendering: "pixelated" }}
+          aria-hidden="true"
+        >
+          {/* Outer ink silhouette */}
+          <rect x="0" y="3" width="36" height="4" fill="#180e08" />
+          <rect x="2" y="7" width="32" height="40" fill="#180e08" />
+
+          {/* Sunlit carved crown molding */}
+          <rect x="1" y="4" width="34" height="2" fill="#8b5a34" />
+          <rect x="1" y="4" width="34" height="1" fill="#b37a4c" />
+          <rect x="2" y="6" width="32" height="1" fill="#4f301a" />
+
+          {/* Side vertical timber stiles */}
+          <rect x="3" y="7" width="2" height="38" fill="#704526" />
+          <rect x="3" y="7" width="1" height="38" fill="#9a653c" />
+          <rect x="31" y="7" width="2" height="38" fill="#59351c" />
+          <rect x="32" y="7" width="1" height="38" fill="#432714" />
+
+          {/* Recessed dark wood back panel */}
+          <rect x="5" y="7" width="26" height="37" fill="#23140c" />
+
+          {/* Shelf category accent brass bar inset in top apron */}
+          <rect x="13" y="4" width="10" height="2" fill={colors.primary} />
+          <rect x="13" y="4" width="10" height="1" fill={colors.light || colors.primary} />
+
+          {/* Three packed book rows with subtle horizontal grain + highlights */}
+          {rows.map((row, ri) => (
+            <g key={ri}>
+              {row.books.map(([bx, bw, bh], bi) => {
+                const fill = spines[(ri * 3 + bi) % spines.length];
+                const by = row.y - bh + 5;
+                return (
+                  <g key={bi}>
+                    <rect x={bx} y={by} width={bw} height={bh} fill={fill} />
+                    {/* Left sunlit spine edge */}
+                    <rect x={bx} y={by} width="1" height={bh} fill="rgba(255,248,224,0.28)" />
+                    {/* Right shadow seam between books */}
+                    <rect x={bx + bw - 1} y={by} width="1" height={bh} fill="rgba(16,8,4,0.45)" />
+                    {/* Gold foil spine band */}
+                    <rect x={bx + 1} y={by + 2} width={Math.max(1, bw - 2)} height="1" fill="rgba(246,220,148,0.65)" />
+                  </g>
+                );
+              })}
+              {/* Solid wooden shelf plank */}
+              <rect x="4" y={row.y + 5} width="28" height="3" fill="#6b4123" />
+              <rect x="4" y={row.y + 5} width="28" height="1" fill="#a67044" />
+              <rect x="5" y={row.y + 8} width="26" height="1" fill="rgba(0,0,0,0.45)" />
+            </g>
+          ))}
+
+          {/* Base plinth / stubby carved feet */}
+          <rect x="2" y="44" width="32" height="3" fill="#4f301a" />
+          <rect x="2" y="44" width="32" height="1" fill="#825330" />
+          <rect x="3" y="46" width="4" height="2" fill="#180e08" />
+          <rect x="29" y="46" width="4" height="2" fill="#180e08" />
+        </svg>
       </div>
     </div>
   );
@@ -125,28 +241,896 @@ function useTypewriter(text, skip, speed = 28) {
 }
 
 // ============================================================
-//  Book Cover (modal)
+//  Dynamic Cover Palette Extraction (cached across shelves)
 // ============================================================
-function PixelBookCover({ book, typeColors }) {
+const BOOK_PALETTE_CACHE = new Map();
+
+function rgbToHex(r, g, b) {
+  const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+  return `#${((1 << 24) + (clamp(r) << 16) + (clamp(g) << 8) + clamp(b)).toString(16).slice(1)}`;
+}
+
+function hexToRgb(hex) {
+  const clean = (hex || "#6e4b3a").replace("#", "");
+  const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
+  const n = parseInt(full, 16);
+  if (Number.isNaN(n)) return [110, 75, 58];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function shadeRgb([r, g, b], factor) {
+  return [r * factor, g * factor, b * factor];
+}
+
+function tintRgb([r, g, b], amount) {
+  return [r + (255 - r) * amount, g + (255 - g) * amount, b + (255 - b) * amount];
+}
+
+function luminance([r, g, b]) {
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+function rgbDist(a, b) {
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+function buildPaletteFromRgb(primaryRgb, accentRgb) {
+  const lum = luminance(primaryRgb);
+  const darkRgb = shadeRgb(primaryRgb, 0.62);
+  const deepRgb = shadeRgb(primaryRgb, 0.42);
+  const hiRgb = tintRgb(primaryRgb, 0.24);
+  // Pick crisp readable spine ink against primary cloth color
+  const textHex = lum > 0.58 ? "#24160e" : "#fbf3e0";
+  const textShadow = lum > 0.58 ? "0 1px 0 rgba(255,250,235,0.45)" : "0 1px 0 rgba(12,6,3,0.68)";
+  const accentHex = rgbToHex(accentRgb[0], accentRgb[1], accentRgb[2]);
+  const accentLum = luminance(accentRgb);
+  return {
+    primary: rgbToHex(primaryRgb[0], primaryRgb[1], primaryRgb[2]),
+    dark: rgbToHex(darkRgb[0], darkRgb[1], darkRgb[2]),
+    deep: rgbToHex(deepRgb[0], deepRgb[1], deepRgb[2]),
+    highlight: rgbToHex(hiRgb[0], hiRgb[1], hiRgb[2]),
+    accent: accentHex,
+    accentSoft: luminance(accentRgb) > 0.85 ? "#d9c28a" : accentHex,
+    text: textHex,
+    textShadow,
+    bandBorder: accentLum > 0.5 ? "rgba(28,16,8,0.35)" : "rgba(255,244,214,0.28)",
+    isLight: lum > 0.58,
+  };
+}
+
+function makeFallbackPalette(spineHex, darkHex) {
+  const p = hexToRgb(spineHex);
+  const d = hexToRgb(darkHex || "#2e1a12");
+  const accent = luminance(p) > 0.52 ? shadeRgb(p, 0.52) : tintRgb(d, 0.58);
+  return buildPaletteFromRgb(p, accent);
+}
+
+/** Extract dominant cloth + distinct accent palette directly from a book's cover image */
+function extractBookPalette(coverUrl, fallbackPalette) {
+  if (!coverUrl) return Promise.resolve(fallbackPalette);
+  if (BOOK_PALETTE_CACHE.has(coverUrl)) {
+    return Promise.resolve(BOOK_PALETTE_CACHE.get(coverUrl));
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    let settled = false;
+    const finish = (pal) => {
+      if (settled) return;
+      settled = true;
+      BOOK_PALETTE_CACHE.set(coverUrl, pal);
+      resolve(pal);
+    };
+    const timer = setTimeout(() => finish(fallbackPalette), 4500);
+    img.onload = () => {
+      clearTimeout(timer);
+      try {
+        const w = 32;
+        const h = 48;
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const { data } = ctx.getImageData(0, 0, w, h);
+
+        // Quantized RGB histogram (16-step bins) with mild saturation weighting
+        const bins = new Map();
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3];
+          if (a < 180) continue;
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          // Avoid pure scanner border pixels dominating the whole spine
+          const px = (i / 4) % w;
+          const py = Math.floor(i / 4 / w);
+          const isEdge = px === 0 || px === w - 1 || py === 0 || py === h - 1;
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          const sat = max === 0 ? 0 : (max - min) / max;
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+          const qR = Math.min(255, Math.round(r / 20) * 20);
+          const qG = Math.min(255, Math.round(g / 20) * 20);
+          const qB = Math.min(255, Math.round(b / 20) * 20);
+          const key = `${qR},${qG},${qB}`;
+          const prev = bins.get(key) || { score: 0, count: 0, rSum: 0, gSum: 0, bSum: 0 };
+
+          // Prefer authentic cover hues over extreme near-white edges, while still allowing cream/white books to stay cream/white
+          let wgt = 1 + sat * 1.15;
+          if (isEdge && lum > 0.94) wgt *= 0.25;
+          prev.score += wgt;
+          prev.count += 1;
+          prev.rSum += r;
+          prev.gSum += g;
+          prev.bSum += b;
+          bins.set(key, prev);
+        }
+
+        const sorted = Array.from(bins.values())
+          .filter((b) => b.count > 0)
+          .map((b) => ({
+            score: b.score,
+            rgb: [b.rSum / b.count, b.gSum / b.count, b.bSum / b.count],
+          }))
+          .sort((a, b) => b.score - a.score);
+
+        if (sorted.length === 0) {
+          finish(fallbackPalette);
+          return;
+        }
+
+        const primaryRgb = sorted[0].rgb;
+        // Find a distinct secondary hue/tone for foil bands & spine accents
+        let accentEntry = sorted.find((e) => rgbDist(e.rgb, primaryRgb) >= 58);
+        if (!accentEntry) {
+          accentEntry = {
+            rgb: luminance(primaryRgb) > 0.5 ? shadeRgb(primaryRgb, 0.55) : tintRgb(primaryRgb, 0.55),
+          };
+        }
+        finish(buildPaletteFromRgb(primaryRgb, accentEntry.rgb));
+      } catch {
+        finish(fallbackPalette);
+      }
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      finish(fallbackPalette);
+    };
+    img.src = coverUrl;
+  });
+}
+
+function useBookPalette(coverUrl, fallbackHex, fallbackDark) {
+  const fallback = React.useMemo(
+    () => makeFallbackPalette(fallbackHex, fallbackDark),
+    [fallbackHex, fallbackDark]
+  );
+  const [palette, setPalette] = useState(() =>
+    coverUrl && BOOK_PALETTE_CACHE.has(coverUrl) ? BOOK_PALETTE_CACHE.get(coverUrl) : fallback
+  );
+
+  useEffect(() => {
+    let active = true;
+    if (!coverUrl) {
+      setPalette(fallback);
+      return undefined;
+    }
+    if (BOOK_PALETTE_CACHE.has(coverUrl)) {
+      setPalette(BOOK_PALETTE_CACHE.get(coverUrl));
+      return undefined;
+    }
+    setPalette(fallback);
+    extractBookPalette(coverUrl, fallback).then((pal) => {
+      if (active) setPalette(pal);
+    });
+    return () => {
+      active = false;
+    };
+  }, [coverUrl, fallback]);
+
+  return palette;
+}
+
+/** Tiny 2x chunky pixel potted sprout bookend matching overworld/room pixel density */
+function ShelfSproutBookend() {
   return (
-    <a href={book.link || "#"} target="_blank" rel="noopener noreferrer" style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 8px", background: "rgba(0,0,0,0.25)", borderRadius: 2, border: "2px solid rgba(255,255,255,0.1)", textDecoration: "none", transition: "transform 0.1s, background 0.1s" }} onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; e.currentTarget.style.transform = "translateX(2px)"; }} onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(0,0,0,0.25)"; e.currentTarget.style.transform = "translateX(0)"; }}>
-      <div style={{
-        width: 28, height: 40, flexShrink: 0, imageRendering: "auto", borderRadius: 1,
-        border: "1px solid #1a1b2e",
-        background: book.coverUrl ? `url(${book.coverUrl}) center/cover no-repeat` : `linear-gradient(180deg, ${typeColors.primary} 0%, ${typeColors.dark} 100%)`,
-        position: "relative", boxShadow: "1px 1px 0 rgba(0,0,0,0.4)",
-      }}>
-        {!book.coverUrl && (<>
-          <div style={{ position: "absolute", top: 2, left: 2, right: 2, height: 1, background: "rgba(255,255,255,0.4)" }} />
-          <div style={{ position: "absolute", top: 5, left: 3, right: 3, height: 1, background: "rgba(255,255,255,0.25)" }} />
-          <div style={{ position: "absolute", bottom: 3, left: 2, right: 2, height: 1, background: "rgba(255,255,255,0.3)" }} />
-        </>)}
+    <svg width="20" height="28" viewBox="0 0 10 14" shapeRendering="crispEdges" aria-hidden="true" style={{ flexShrink: 0, marginRight: 3, marginBottom: -1, filter: "drop-shadow(1px 1px 0 rgba(0,0,0,0.45))" }}>
+      <rect x="4" y="5" width="2" height="3" fill="#20130c" />
+      <rect x="1" y="2" width="4" height="3" fill="#20130c" />
+      <rect x="5" y="1" width="4" height="3" fill="#20130c" />
+      <rect x="2" y="3" width="2" height="1" fill="#7ad46b" />
+      <rect x="2" y="4" width="2" height="1" fill="#469e4a" />
+      <rect x="6" y="2" width="2" height="1" fill="#8ce87c" />
+      <rect x="6" y="3" width="2" height="1" fill="#469e4a" />
+      <rect x="4" y="5" width="1" height="3" fill="#63b859" />
+      <rect x="5" y="5" width="1" height="3" fill="#3a803e" />
+      {/* Terracotta mini pot */}
+      <rect x="1" y="8" width="8" height="2" fill="#20130c" />
+      <rect x="2" y="10" width="6" height="4" fill="#20130c" />
+      <rect x="2" y="8" width="6" height="1" fill="#d97b52" />
+      <rect x="3" y="9" width="4" height="1" fill="#b55939" />
+      <rect x="3" y="10" width="4" height="3" fill="#c76844" />
+      <rect x="3" y="10" width="1" height="3" fill="#e8946e" />
+      <rect x="6" y="10" width="1" height="3" fill="#8f3f26" />
+    </svg>
+  );
+}
+
+/** Tiny 2x chunky pixel candle lantern bookend for warm cozy shelf vibe */
+function ShelfCandleBookend() {
+  return (
+    <svg width="16" height="24" viewBox="0 0 8 12" shapeRendering="crispEdges" aria-hidden="true" style={{ flexShrink: 0, marginLeft: 3, marginBottom: -1, filter: "drop-shadow(0 0 6px rgba(255,204,106,0.55))" }}>
+      <rect x="3" y="0" width="2" height="2" fill="#ffe89c" />
+      <rect x="3" y="2" width="2" height="1" fill="#f7a440" />
+      <rect x="2" y="3" width="4" height="6" fill="#20130c" />
+      <rect x="3" y="4" width="2" height="4" fill="#f5e6c8" />
+      <rect x="3" y="4" width="1" height="4" fill="#fffaf0" />
+      <rect x="1" y="9" width="6" height="3" fill="#20130c" />
+      <rect x="2" y="10" width="4" height="1" fill="#d4a04c" />
+      <rect x="3" y="9" width="2" height="1" fill="#f0c975" />
+    </svg>
+  );
+}
+
+/** Crisp 2x pixel chevron arrow (replaces flaky Micro 5 triangle glyphs) */
+function PixelChevron({ dir = "left" }) {
+  return (
+    <svg width="8" height="12" viewBox="0 0 4 6" shapeRendering="crispEdges" aria-hidden="true" style={{ transform: dir === "right" ? "scaleX(-1)" : "none" }}>
+      <rect x="3" y="0" width="1" height="1" fill="currentColor" />
+      <rect x="2" y="1" width="2" height="1" fill="currentColor" />
+      <rect x="1" y="2" width="3" height="2" fill="currentColor" />
+      <rect x="2" y="4" width="2" height="1" fill="currentColor" />
+      <rect x="3" y="5" width="1" height="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+// ============================================================
+//  Spine-First Retro Bookshelf Modal (hover never scrolls!)
+// ============================================================
+function PhysicalBookItem({ book, typeColors, spineColor, idx, isSelected, isHovered, onHover, onSelect, itemRef }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const palette = useBookPalette(book.coverUrl, spineColor, typeColors.dark);
+  const showCover = Boolean(book.coverUrl) && !imgFailed;
+
+  // Cute organic shelf skyline: varied heights & spine widths by book title length/index
+  const titleLen = (book.title || "").length;
+  const spineWidth = 18 + ((titleLen + idx * 3) % 5);
+  const baseHeight = 76 + ((idx * 11 + titleLen) % 13);
+  const openWidth = 64;
+  const openHeight = 92;
+
+  const shortTitle = (book.title || "").split(":")[0].trim();
+  const displaySpineTitle = shortTitle.length > 19 ? `${shortTitle.slice(0, 18).trim()}…` : shortTitle;
+  const authorSurname = (book.author || "").trim().split(/\s+/).slice(-1)[0] || "";
+  const spineStyleVariant = idx % 3;
+
+  const handleClick = (e) => {
+    e.stopPropagation();
+    if (isSelected) {
+      if (book.link) {
+        window.open(book.link, "_blank", "noopener,noreferrer");
+      }
+    } else {
+      onSelect(idx);
+    }
+  };
+
+  return (
+    <button
+      ref={itemRef}
+      type="button"
+      onClick={handleClick}
+      onMouseEnter={() => onHover(idx)}
+      onMouseLeave={() => onHover(null)}
+      aria-label={isSelected ? `Open ${book.title} on Goodreads` : `Show cover for ${book.title} by ${book.author}`}
+      aria-pressed={isSelected}
+      title={`${book.title} — ${book.author}`}
+      style={{
+        position: "relative",
+        width: isSelected ? openWidth : spineWidth,
+        height: isSelected ? openHeight : baseHeight,
+        flexShrink: 0,
+        padding: 0,
+        cursor: "pointer",
+        outline: "none",
+        borderRadius: "2px 2px 1px 1px",
+        background: `linear-gradient(90deg, ${palette.highlight} 0%, ${palette.primary} 22%, ${palette.primary} 76%, ${palette.dark} 100%)`,
+        border: `2px solid ${isSelected ? "#f6e0a2" : isHovered ? palette.accentSoft : "#150c07"}`,
+        boxShadow: isSelected
+          ? `0 -4px 14px rgba(255, 224, 146, 0.42), 0 4px 10px rgba(0,0,0,0.75)`
+          : isHovered
+            ? `0 -3px 8px rgba(255, 232, 178, 0.25), 2px 2px 0 rgba(0,0,0,0.55)`
+            : `inset 1px 0 0 rgba(255,250,232,0.22), inset -1px 0 0 rgba(0,0,0,0.34), 2px 2px 0 rgba(0,0,0,0.52)`,
+        transform: isSelected
+          ? "translateY(-8px)"
+          : isHovered
+            ? "translateY(-4px)"
+            : "translateY(0)",
+        transformOrigin: "bottom center",
+        transition:
+          "width 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, box-shadow 0.18s ease",
+        zIndex: isSelected ? 10 : isHovered ? 5 : 2,
+        overflow: "hidden",
+      }}
+    >
+      {/* Top tiny cream page edge peeking out */}
+      <span
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: 1,
+          right: 1,
+          top: 0,
+          height: 2,
+          background: "rgba(250, 240, 214, 0.48)",
+          zIndex: 4,
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* ── SPINE VIEW (default, smoothly fades out when cover is revealed) ── */}
+      <div
+        aria-hidden={isSelected}
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "5px 1px 4px",
+          opacity: isSelected ? 0 : 1,
+          transition: "opacity 0.16s ease",
+          pointerEvents: "none",
+          background:
+            "repeating-linear-gradient(180deg, transparent 0px, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 3px)",
+        }}
+      >
+        {/* Top decorative foil band pulled directly from cover accent color */}
+        <div
+          style={{
+            width: "100%",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 1.5,
+            flexShrink: 0,
+          }}
+        >
+          <span
+            style={{
+              width: "100%",
+              height: spineStyleVariant === 0 ? 3 : 2,
+              background: palette.accentSoft,
+              borderTop: `1px solid ${palette.bandBorder}`,
+              borderBottom: `1px solid ${palette.bandBorder}`,
+            }}
+          />
+          {spineStyleVariant !== 2 && (
+            <span
+              style={{
+                width: 4,
+                height: 2,
+                background: palette.accentSoft,
+                opacity: 0.85,
+              }}
+            />
+          )}
+        </div>
+
+        {/* Vertical book spine lettering */}
+        <div
+          style={{
+            writingMode: "vertical-rl",
+            transform: "rotate(180deg)",
+            fontFamily: "'Micro 5', monospace",
+            fontSize: 9.5,
+            lineHeight: 0.9,
+            letterSpacing: "0.2px",
+            color: palette.text,
+            textShadow: palette.textShadow,
+            maxHeight: baseHeight - 26,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            padding: "1px 0",
+          }}
+        >
+          {displaySpineTitle}
+        </div>
+
+        {/* Bottom spine motif + author initial badge */}
+        <div
+          style={{
+            width: "100%",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 1.5,
+            flexShrink: 0,
+          }}
+        >
+          {authorSurname && (
+            <span
+              style={{
+                fontFamily: "'Micro 5', monospace",
+                fontSize: 7,
+                lineHeight: 1,
+                color: palette.text,
+                opacity: 0.82,
+                textShadow: palette.textShadow,
+              }}
+            >
+              {authorSurname.slice(0, 2).toUpperCase()}
+            </span>
+          )}
+          <span
+            style={{
+              width: "100%",
+              height: 2,
+              background: palette.accentSoft,
+              opacity: 0.9,
+            }}
+          />
+          <span
+            style={{
+              width: "100%",
+              height: 1,
+              background: palette.deep,
+              opacity: 0.55,
+            }}
+          />
+        </div>
       </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontFamily: "'Micro 5', monospace", fontSize: 12, color: "#f4e8d0", lineHeight: 1.6, wordWrap: "break-word" }}>{book.title}</div>
-        <div style={{ fontFamily: "'Micro 5', monospace", fontSize: 10, opacity: 0.6, color: "#f4e8d0", marginTop: 4 }}>{book.author}</div>
+
+      {/* ── FULL COVER VIEW (smoothly revealed only when selected) ── */}
+      <div
+        aria-hidden={!isSelected}
+        style={{
+          position: "absolute",
+          inset: 0,
+          opacity: isSelected ? 1 : 0,
+          transform: isSelected ? "scale(1)" : "scale(0.92)",
+          transition: "opacity 0.2s ease 0.06s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)",
+          pointerEvents: "none",
+          background: palette.dark,
+        }}
+      >
+        {showCover ? (
+          <img
+            src={book.coverUrl}
+            alt={`${book.title} by ${book.author}`}
+            onError={() => setImgFailed(true)}
+            draggable={false}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+              imageRendering: "auto",
+            }}
+          />
+        ) : (
+          <div
+            style={{
+              position: "absolute",
+              inset: "6px 5px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              alignItems: "center",
+              textAlign: "center",
+              color: palette.text,
+              textShadow: palette.textShadow,
+              fontFamily: "'Micro 5', monospace",
+              fontSize: 9,
+              lineHeight: 1.05,
+              border: `1px solid ${palette.accentSoft}`,
+              padding: "4px 2px",
+            }}
+          >
+            <span>{book.title.slice(0, 26)}</span>
+            <span style={{ fontSize: 7.5, opacity: 0.85 }}>{authorSurname}</span>
+          </div>
+        )}
+        {/* Realistic cloth hinge crease on revealed cover */}
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: 3,
+            top: 0,
+            bottom: 0,
+            width: 1,
+            background: "rgba(0,0,0,0.45)",
+            boxShadow: "1px 0 0 rgba(255,255,255,0.25)",
+          }}
+        />
       </div>
-    </a>
+    </button>
+  );
+}
+
+function PhysicalBookshelfModal({ shelf, onClose }) {
+  const scrollRef = useRef(null);
+  const itemRefs = useRef([]);
+  const books = shelf.books || [];
+  const colors = TYPE_COLORS[shelf.type] || TYPE_COLORS.normal;
+  const spines = BOOK_SPINE_PALETTES[shelf.type] || BOOK_SPINE_PALETTES.normal;
+
+  // Spine-first default: start with NO book pulled out so only spines show initially!
+  const [selectedIdx, setSelectedIdx] = useState(null);
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+
+  const selectedBook = selectedIdx !== null ? books[selectedIdx] || null : null;
+  const previewBook = selectedBook || (hoveredIdx !== null ? books[hoveredIdx] || null : null);
+  const previewIdx = selectedIdx !== null ? selectedIdx : hoveredIdx;
+  const previewFallback = makeFallbackPalette(
+    spines[(previewIdx ?? 0) % spines.length],
+    colors.dark
+  );
+  const previewPalette = useBookPalette(previewBook?.coverUrl, previewFallback.primary, colors.dark);
+
+      // Reset selection only when switching to a different shelf ID (not on parent re-renders)
+  useEffect(() => {
+    setSelectedIdx(null);
+    setHoveredIdx(null);
+  }, [shelf?.id]);
+
+  // Helper to scroll ONLY on explicit keyboard/paddle navigation (never on hover!)
+  const revealInViewport = useCallback((idx) => {
+    requestAnimationFrame(() => {
+      const el = itemRefs.current[idx];
+      const scroller = scrollRef.current;
+      if (!el || !scroller) return;
+      const targetLeft = el.offsetLeft - scroller.clientWidth / 2 + el.offsetWidth / 2;
+      scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+    });
+  }, []);
+
+  const stepBook = useCallback((delta) => {
+    if (books.length === 0) return;
+    setSelectedIdx((prev) => {
+      const next = prev === null
+        ? (delta > 0 ? 0 : books.length - 1)
+        : (prev + delta + books.length) % books.length;
+      revealInViewport(next);
+      return next;
+    });
+  }, [books.length, revealInViewport]);
+
+  // Clicking a spine toggles its cover open WITHOUT yanking the shelf scroll
+  const handleSelectBook = useCallback((idx) => {
+    setSelectedIdx(idx);
+    // Only gently nudge scroll if the expanded book would clip past container edge
+    requestAnimationFrame(() => {
+      const el = itemRefs.current[idx];
+      const scroller = scrollRef.current;
+      if (!el || !scroller) return;
+      const leftPad = 14;
+      const rightPad = 24;
+      const elLeft = el.offsetLeft;
+      const elRight = elLeft + 68;
+      if (elLeft < scroller.scrollLeft + leftPad) {
+        scroller.scrollTo({ left: Math.max(0, elLeft - leftPad), behavior: "smooth" });
+      } else if (elRight > scroller.scrollLeft + scroller.clientWidth - rightPad) {
+        scroller.scrollTo({ left: elRight - scroller.clientWidth + rightPad, behavior: "smooth" });
+      }
+    });
+  }, []);
+
+  // Full D-pad / Keyboard navigation (capture: true works with on-screen ControlBar too)
+  useEffect(() => {
+    const onKey = (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "arrowleft" || k === "a") {
+        e.preventDefault();
+        e.stopPropagation();
+        stepBook(-1);
+      } else if (k === "arrowright" || k === "d") {
+        e.preventDefault();
+        e.stopPropagation();
+        stepBook(1);
+      } else if (k === "arrowdown" || k === "s") {
+        e.preventDefault();
+        e.stopPropagation();
+        setSelectedIdx(null);
+      } else if (k === " " || k === "enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (selectedBook?.link) {
+          window.open(selectedBook.link, "_blank", "noopener,noreferrer");
+        } else if (books.length > 0) {
+          setSelectedIdx(0);
+          revealInViewport(0);
+        }
+      } else if (k === "escape" || k === "b") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (selectedIdx !== null) {
+          setSelectedIdx(null);
+        } else {
+          onClose();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, [stepBook, selectedBook, selectedIdx, books.length, revealInViewport, onClose]);
+
+  const navBtnStyle = {
+    fontFamily: "'Micro 5', monospace",
+    width: 19,
+    alignSelf: "stretch",
+    background: "linear-gradient(180deg, #5f3a20 0%, #3c2211 100%)",
+    color: "#f7dfb0",
+    border: "none",
+    borderLeft: "1px solid #160c07",
+    borderRight: "1px solid #160c07",
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 0,
+    flexShrink: 0,
+  };
+
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: "absolute",
+        inset: 0,
+        background: "rgba(8, 6, 4, 0.84)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 6,
+        zIndex: 700,
+        imageRendering: "pixelated",
+      }}
+    >
+      <style>{`.lib-shelf-scroll { scrollbar-width: none; -ms-overflow-style: none; } .lib-shelf-scroll::-webkit-scrollbar { display: none; }`}</style>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          width: 344,
+          maxWidth: "calc(100% - 12px)",
+          boxSizing: "border-box",
+          display: "flex",
+          flexDirection: "column",
+          background: "#3b2314",
+          border: "3px solid #160c07",
+          boxShadow: "inset 0 2px 0 #94613b, inset 0 -2px 0 #241309, 0 0 0 2px #5d381e, 0 12px 30px rgba(0,0,0,0.9)",
+          overflow: "hidden",
+        }}
+      >
+        {/* Carved timber crown header */}
+        <div
+          style={{
+            padding: "5px 9px",
+            background: "linear-gradient(180deg, #734727 0%, #4e2e18 100%)",
+            borderBottom: "3px solid #160c07",
+            boxShadow: "inset 0 1px 0 #b0794d",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 6,
+            flexShrink: 0,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                background: colors.primary,
+                border: "1px solid #160c07",
+                boxShadow: `inset 1px 1px 0 ${colors.light || colors.primary}`,
+                flexShrink: 0,
+              }}
+            />
+            <span style={{ fontSize: 14, color: "#f9ecd0", textShadow: "1px 1px 0 #160c07", letterSpacing: "0.5px", whiteSpace: "nowrap" }}>
+              {shelf.label.toUpperCase()}
+            </span>
+            <span style={{ fontSize: 9.5, color: "#f0d486", background: "rgba(18,10,5,0.58)", border: "1px solid #2b180c", padding: "0px 4px", whiteSpace: "nowrap" }}>
+              {books.length > 0
+                ? selectedIdx !== null
+                  ? `${selectedIdx + 1}/${books.length}`
+                  : `${books.length} BOOKS`
+                : "0"}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close bookshelf"
+            style={{
+              fontFamily: "'Micro 5', monospace",
+              fontSize: 11,
+              lineHeight: 1,
+              background: "#9e2d2d",
+              color: "#fff4e2",
+              border: "2px solid #160c07",
+              boxShadow: "inset 1px 1px 0 #e06a6a, 0 2px 0 #260a0a",
+              padding: "2px 5px",
+              cursor: "pointer",
+            }}
+          >
+            X
+          </button>
+        </div>
+
+        {/* Single continuous horizontal oak bookshelf with cozy lamp lighting */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "stretch",
+            position: "relative",
+            background: "radial-gradient(ellipse 80% 75% at 50% 10%, rgba(255, 214, 146, 0.14) 0%, transparent 72%), repeating-linear-gradient(180deg, #1a1009 0px, #1a1009 5px, #23150c 5px, #23150c 10px)",
+            overflow: "hidden",
+          }}
+        >
+          {books.length > 1 && (
+            <button
+              type="button"
+              onClick={() => stepBook(-1)}
+              aria-label="Previous book"
+              style={navBtnStyle}
+            >
+              <PixelChevron dir="left" />
+            </button>
+          )}
+
+          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+            <div
+              ref={scrollRef}
+              onClick={() => setSelectedIdx(null)}
+              className="lib-shelf-scroll"
+              style={{
+                position: "relative",
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "flex-end",
+                justifyContent: books.length === 0 ? "center" : "flex-start",
+                gap: 3,
+                padding: "18px 10px 0",
+                minHeight: 114,
+                overflowX: "auto",
+                overflowY: "hidden",
+              }}
+            >
+              {books.length === 0 ? (
+                <div style={{ fontSize: 12, color: "#9c8568", paddingBottom: 28, textShadow: "1px 1px 0 #0e0804" }}>
+                  No books on this shelf yet.
+                </div>
+              ) : (
+                <>
+                  <ShelfSproutBookend />
+                  {books.map((book, bi) => (
+                    <PhysicalBookItem
+                      key={`${book.title}-${bi}`}
+                      itemRef={(el) => { itemRefs.current[bi] = el; }}
+                      book={book}
+                      typeColors={colors}
+                      spineColor={spines[bi % spines.length]}
+                      idx={bi}
+                      isSelected={selectedIdx === bi}
+                      isHovered={hoveredIdx === bi}
+                      onHover={setHoveredIdx}
+                      onSelect={handleSelectBook}
+                    />
+                  ))}
+                  <ShelfCandleBookend />
+                </>
+              )}
+            </div>
+
+            {/* Thick beveled oak shelf plank */}
+            <div
+              aria-hidden="true"
+              style={{
+                height: 11,
+                background: "linear-gradient(180deg, #ab7345 0%, #704424 38%, #472914 100%)",
+                borderTop: "1px solid #d6a06e",
+                borderBottom: "2px solid #140b06",
+                boxShadow: "0 4px 6px rgba(0,0,0,0.55)",
+              }}
+            />
+          </div>
+
+          {books.length > 1 && (
+            <button
+              type="button"
+              onClick={() => stepBook(1)}
+              aria-label="Next book"
+              style={navBtnStyle}
+            >
+              <PixelChevron dir="right" />
+            </button>
+          )}
+        </div>
+
+        {/* Bottom brass/parchment inspection plaque */}
+        <div
+          style={{
+            padding: "6px 9px",
+            background: "#26160d",
+            borderTop: "3px solid #160c07",
+            boxShadow: "inset 0 1px 0 #6b4326",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+            flexShrink: 0,
+            minHeight: 40,
+          }}
+        >
+          {previewBook ? (
+            <>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0, flex: 1 }}>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 6,
+                    height: 22,
+                    background: `linear-gradient(180deg, ${previewPalette.accentSoft} 0%, ${previewPalette.accentSoft} 18%, ${previewPalette.primary} 18%, ${previewPalette.primary} 82%, ${previewPalette.dark} 82%)`,
+                    border: "1px solid #120904",
+                    flexShrink: 0,
+                  }}
+                />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: 12.5, lineHeight: 1.1, color: "#fbf0d6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {previewBook.title}
+                  </div>
+                  <div style={{ fontSize: 9.5, lineHeight: 1.15, color: "#c9b18e", marginTop: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {previewBook.author}{!selectedBook ? " · CLICK TO PULL" : ""}
+                  </div>
+                </div>
+              </div>
+              {selectedBook ? (
+                <a
+                  href={selectedBook.link || "#"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    fontFamily: "'Micro 5', monospace",
+                    fontSize: 10,
+                    lineHeight: 1,
+                    color: "#fff3cc",
+                    background: "#4a321a",
+                    border: "1px solid #d1a34b",
+                    boxShadow: "0 2px 0 #120b06",
+                    padding: "3px 6px",
+                    textDecoration: "none",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  READ ↗
+                </a>
+              ) : (
+                <span style={{ fontSize: 8.5, color: "#a89275", whiteSpace: "nowrap", flexShrink: 0 }}>
+                  L/R BROWSE
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              <div style={{ fontSize: 10.5, color: "#c9b18e" }}>
+                Click or press L/R to pull a book off the shelf.
+              </div>
+              <span style={{ fontSize: 8.5, color: "#9c8568", whiteSpace: "nowrap" }}>
+                ESC/B CLOSE
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -744,6 +1728,7 @@ export default function LibraryScene() {
                 key={s.id}
                 shelf={s}
                 isNear={highlightedShelfId === s.id}
+                onClick={() => { if (phase === "free") setOpenShelf(s.id); }}
               />
             ))}
 
@@ -841,24 +1826,9 @@ export default function LibraryScene() {
             />
           )}
 
-          {/* Modal */}
+          {/* Physical Retro Bookshelf Modal */}
           {modalShelf && (
-            <div onClick={() => setOpenShelf(null)} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 700, imageRendering: "pixelated" }}>
-              <div ref={shelfScrollRef} className="retro-scrollbar" onClick={(e) => e.stopPropagation()} style={{ background: "#1a1a28", border: "4px solid #f4e8d0", borderRadius: 2, width: 340, maxWidth: "95%", maxHeight: "90%", overflowY: "auto", overflowX: "hidden", boxShadow: "0 0 0 2px #1a1a28, 0 0 0 6px #888, 0 10px 30px rgba(0,0,0,0.8)" }}>
-                <div style={{ padding: "8px 12px", background: TYPE_COLORS[modalShelf.type].primary, borderBottom: `3px solid ${TYPE_COLORS[modalShelf.type].dark}`, display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 0, zIndex: 10 }}>
-                  <div style={{ fontSize: 14, color: "#fff", textShadow: `1px 1px 0 ${TYPE_COLORS[modalShelf.type].dark}`, display: "flex", alignItems: "center", gap: 6 }}>
-                    {getShelfIcon(modalShelf.id, 10)} {modalShelf.label.toUpperCase()}
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <div style={{ fontSize: 12, color: "#fff", opacity: 0.8, background: "rgba(0,0,0,0.3)", padding: "2px 6px", borderRadius: 2 }}>{modalShelf.count} BOOK{modalShelf.count === 1 ? "" : "S"}</div>
-                    <button onClick={() => setOpenShelf(null)} style={{ fontFamily: "'Micro 5', monospace", fontSize: 12, background: "#d04040", color: "#fff", border: "2px solid #f4e8d0", padding: "2px 4px", borderRadius: 2, cursor: "pointer", boxShadow: "0 2px 0 #802020", imageRendering: "pixelated", display: "flex", alignItems: "center", justifyContent: "center" }} aria-label="Close">X</button>
-                  </div>
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 4, padding: 8 }}>
-                  {modalShelf.books.map((b, i) => <PixelBookCover key={i} book={b} typeColors={TYPE_COLORS[modalShelf.type]} />)}
-                </div>
-              </div>
-            </div>
+            <PhysicalBookshelfModal shelf={modalShelf} onClose={() => setOpenShelf(null)} />
           )}
         </div>
       </div>

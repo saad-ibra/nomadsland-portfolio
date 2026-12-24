@@ -222,43 +222,108 @@ const FurnitureSprite = ({ item }) => {
 };
 
 // ============================================================
-//  DESK TELEPHONE (Tip Line) & CONTACT FORM
+//  RETRO BRASS & OAK COMMS RADIO / TELEGRAPH (Tip Line)
 // ============================================================
 function TipLinePhone({ isNear }) {
   const [hovered, setHovered] = useState(false);
   const active = isNear || hovered;
   return (
     <div
-      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       style={{
-        position: "absolute", left: 5 * TILE, top: 1 * TILE - 4,
-        width: TILE, height: TILE,
-        display: "flex", alignItems: "flex-end", justifyContent: "center",
-        filter: active ? "brightness(1.2)" : "none",
-        zIndex: 11,
+        position: "absolute",
+        left: 5 * TILE - 4,
+        top: 1 * TILE - 10,
+        width: 40,
+        height: 44,
+        display: "flex",
+        alignItems: "flex-end",
+        justifyContent: "center",
+        filter: active
+          ? "brightness(1.15) drop-shadow(0 0 6px rgba(246, 208, 108, 0.75))"
+          : "drop-shadow(0 2px 0 rgba(0,0,0,0.45))",
+        zIndex: 14,
       }}
     >
-      {/* Pixel Quest Exclamation Marker from objects_zelda */}
-      <div style={{
-        position: "absolute",
-        bottom: "75%",
-        left: "50%",
-        transform: "translateX(-50%)",
-        pointerEvents: "none",
-        animation: "questBob 2s infinite steps(4)",
-        zIndex: 12,
-      }}>
-        <PixelSprite sheet="objectsZelda" sx={2 * 16} sy={8 * 16} sw={16} sh={16} scale={1.5} />
-      </div>
-
       <style>{`
-        @keyframes questBob {
-          0%, 100% { transform: translateX(-50%) translateY(0); }
-          50% { transform: translateX(-50%) translateY(-4px); }
+        @keyframes radioBlink {
+          0%, 49% { opacity: 1; }
+          50%, 100% { opacity: 0.25; }
+        }
+        @keyframes signalFloat {
+          0%, 100% { transform: translateX(-50%) translateY(0px); opacity: 0.9; }
+          50% { transform: translateX(-50%) translateY(-2px); opacity: 1; }
         }
       `}</style>
 
-      <PixelSprite name="homePhone" scale={0.85} />
+      {/* Chunky pixel radio waves above antenna (2x sprite scale) */}
+      <svg
+        width="16"
+        height="10"
+        viewBox="0 0 8 5"
+        shapeRendering="crispEdges"
+        style={{
+          position: "absolute",
+          top: -6,
+          left: "50%",
+          transform: "translateX(-50%)",
+          animation: "signalFloat 1.6s steps(2) infinite",
+          pointerEvents: "none",
+        }}
+        aria-hidden="true"
+      >
+        <rect x="3" y="3" width="2" height="2" fill="#180e08" />
+        <rect x="3" y="3" width="1" height="1" fill="#ffe284" />
+        <rect x="1" y="1" width="1" height="2" fill="#f2c45a" />
+        <rect x="6" y="1" width="1" height="2" fill="#f2c45a" />
+      </svg>
+
+      {/* True 2x chunky pixel-art oak radio & Morse key (19x20 grid -> 38x40 world px) */}
+      <svg
+        width="38"
+        height="40"
+        viewBox="0 0 19 20"
+        shapeRendering="crispEdges"
+        style={{ display: "block", imageRendering: "pixelated" }}
+        aria-hidden="true"
+      >
+        {/* Antenna + blinking beacon */}
+        <rect x="4" y="0" width="2" height="6" fill="#180e08" />
+        <rect x="4" y="1" width="1" height="5" fill="#d9a84a" />
+        <rect x="4" y="0" width="2" height="1" fill="#ffe680" style={{ animation: "radioBlink 1.2s step-end infinite" }} />
+
+        {/* Chunky oak radio cabinet */}
+        <rect x="2" y="5" width="11" height="9" fill="#180e08" />
+        <rect x="3" y="6" width="9" height="7" fill="#704526" />
+        <rect x="3" y="6" width="9" height="1" fill="#ad7444" />
+        <rect x="3" y="12" width="9" height="1" fill="#472814" />
+
+        {/* Pixel speaker grille (left) */}
+        <rect x="4" y="8" width="4" height="4" fill="#21140c" />
+        <rect x="4" y="8" width="4" height="1" fill="#cdb382" />
+        <rect x="4" y="10" width="4" height="1" fill="#cdb382" />
+
+        {/* Glowing amber dial + green LED (right) */}
+        <rect x="9" y="8" width="2" height="2" fill="#f5c058" />
+        <rect x="10" y="8" width="1" height="2" fill="#cf3e3e" />
+        <rect x="11" y="7" width="1" height="1" fill="#64ffb8" style={{ animation: "radioBlink 1.4s step-end infinite" }} />
+        <rect x="9" y="11" width="2" height="1" fill="#e8c062" />
+
+        {/* Chunky brass Morse telegraph paddle */}
+        <rect x="13" y="11" width="4" height="3" fill="#180e08" />
+        <rect x="14" y="11" width="2" height="1" fill="#e6be62" />
+        <rect x="14" y="12" width="2" height="1" fill="#59351c" />
+
+        {/* Chunky oak side table */}
+        <rect x="1" y="13" width="17" height="2" fill="#180e08" />
+        <rect x="2" y="13" width="15" height="1" fill="#9c663b" />
+        <rect x="2" y="15" width="2" height="4" fill="#180e08" />
+        <rect x="2" y="15" width="1" height="4" fill="#6b4123" />
+        <rect x="15" y="15" width="2" height="4" fill="#180e08" />
+        <rect x="15" y="15" width="1" height="4" fill="#543118" />
+        <rect x="3" y="17" width="13" height="1" fill="#472814" />
+      </svg>
     </div>
   );
 }
@@ -621,7 +686,6 @@ export default function NomadshomeScene() {
     if (targetR < 0 || targetR >= MAP_ROWS || targetC < 0 || targetC >= MAP_COLS) return false;
     const tile = MAP[targetR][targetC];
     if (tile === 1) return false;
-    if (isBedMattressTile(targetC, targetR)) return true;
     if (FURNITURE.some(f => f.collision && targetC >= f.col && targetC < f.col + f.w && targetR >= f.row && targetR < f.row + f.h)) return false;
     return true;
   }, []);
@@ -641,12 +705,6 @@ export default function NomadshomeScene() {
     onMove: (nc, nr) => {
       playWoodStep();
       setNearPhone(nc >= 4 && nc <= 6 && nr >= 0 && nr <= 2);
-      if (isBedMattressTile(nc, nr)) {
-        setPath([]);
-        setIsSleeping(true);
-        setIsNight((prev) => !prev);
-        return true;
-      }
       if (MAP[nr]?.[nc] === 2) changeScene('village');
       return false;
     },
@@ -714,12 +772,13 @@ export default function NomadshomeScene() {
 
 
   const playerRef = useRef(null);
-  useSmoothPixelGrid({ pos, internalW, internalH, mapCols: MAP_COLS, mapRows: MAP_ROWS, speedMultiplier, worldRef, playerRef }); 
+  const playerGlowRef = useRef(null);
+  useSmoothPixelGrid({ pos, internalW, internalH, mapCols: MAP_COLS, mapRows: MAP_ROWS, speedMultiplier, worldRef, playerRef, playerGlowRef });
 
   // Compute what the player is facing for the proximity prompt
   const activePrompt = useMemo(() => {
     if (phase !== "free" || openResume || openTipLine || isSleeping) return null;
-    if (nearPhone) return "USE PHONE";
+    if (nearPhone) return "USE COMMS";
     
     let checkR = pos.row; let checkC = pos.col;
     if (facing === "up") checkR--; else if (facing === "down") checkR++; else if (facing === "left") checkC--; else if (facing === "right") checkC++;
@@ -807,6 +866,38 @@ export default function NomadshomeScene() {
                   backgroundColor: "rgba(32, 46, 98, 0.58)",
                 }}
               />
+              {/* Player-centered warm lantern bloom at night (tracks player smoothly when awake) */}
+              <div
+                ref={playerGlowRef}
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  top: 0,
+                  width: TILE,
+                  height: TILE,
+                  transform: `translate(${pos.col * TILE}px, ${pos.row * TILE}px)`,
+                  willChange: "transform",
+                  zIndex: 422,
+                  pointerEvents: "none",
+                  opacity: isNight && !isSleeping ? 1 : 0,
+                  transition: "opacity 0.5s ease",
+                }}
+              >
+                <div
+                  style={{
+                    position: "absolute",
+                    left: TILE / 2 - 110,
+                    top: TILE / 2 - 110,
+                    width: 220,
+                    height: 220,
+                    background: "radial-gradient(circle 96px at 50% 50%, rgba(255, 212, 132, 0.30) 0%, rgba(255, 168, 72, 0.10) 48%, transparent 76%)",
+                    mixBlendMode: "screen",
+                    pointerEvents: "none",
+                  }}
+                />
+              </div>
+
               {/* Additive warm bedside lantern, bioluminescent aquarium & workstation screen bloom */}
               <div
                 aria-hidden="true"
