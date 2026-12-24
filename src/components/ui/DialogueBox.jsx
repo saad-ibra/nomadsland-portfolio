@@ -152,24 +152,9 @@ export function rpgFrameStyle(_skinPath, sliceOrOptions = 8, borderW = 10) {
   };
 }
 
-/** Chiseled pixel rivets placed inside the 4 inner corners of full stone slab dialogue panels */
-export function StoneCornerBolts({ accent = "#8f98a6" }) {
-  const boltBase = {
-    position: "absolute",
-    width: 4,
-    height: 4,
-    background: "#1c2028",
-    boxShadow: `inset 1px 1px 0 ${accent}`,
-    pointerEvents: "none",
-  };
-  return (
-    <>
-      <span style={{ ...boltBase, top: 2, left: 2 }} />
-      <span style={{ ...boltBase, top: 2, right: 2 }} />
-      <span style={{ ...boltBase, bottom: 2, left: 2 }} />
-      <span style={{ ...boltBase, bottom: 2, right: 2 }} />
-    </>
-  );
+/** Chiseled corner bolts removed per user preference for a cleaner stone slab frame */
+export function StoneCornerBolts() {
+  return null;
 }
 
 const BASE_THEME = {
@@ -518,7 +503,6 @@ export default function DialogueBox({
           animation: "dialogStepIn 0.16s steps(3)",
         }}
       >
-        <StoneCornerBolts accent={accentColor} />
 
         {/* Subtle top-left speaker plaque */}
         {effectiveSpeaker && (
