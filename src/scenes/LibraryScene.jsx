@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect, useRef, useCallback, memo } from "react";
-import { renderControlText } from '../utils/renderControls';
 import { useSmoothPixelGrid } from '../hooks/useSmoothPixelGrid.js';
 import { useViewport } from '../hooks/useViewport.js';
 import { getSharedAudioCtx } from '../engine/sfx.js';
@@ -11,7 +10,7 @@ import SaadSprite from "../components/sprites/SaadSprite";
 import ExitDoor from "../components/sprites/ExitDoor";
 import PixelSprite from "../components/sprites/PixelSprite";
 import InteriorTilemapCanvas, { paintZeldaWall } from "../components/ui/InteriorTilemapCanvas";
-import { rpgFrameStyle, StoneCornerBolts, SceneNavButtons } from "../components/ui/DialogueBox";
+import DialogueBox, { rpgFrameStyle, SceneNavButtons } from "../components/ui/DialogueBox";
 import { SHEETS } from '../engine/spriteAtlas';
 import { getPrefetchedGoodreads } from '../engine/assetLoader';
 import { TILE } from '../engine/constants';
@@ -809,48 +808,37 @@ export default function LibraryScene() {
 
           {/* Guide dialogue */}
           {phase !== "free" && (
-            <div style={{
-              position: "absolute", top: 16, left: 8, right: 8,
-              ...rpgFrameStyle("slab"),
-              padding: "5px 9px 4px",
-              zIndex: 650,
-            }}>
-              <StoneCornerBolts />
-              <div style={{ position: "absolute", top: -21, left: 40, background: "#2c313a", border: "2px solid #14161b", boxShadow: "inset 1px 1px 0 #8f98a8, inset -1px -1px 0 #1b1e24, 0 2px 0 #090a0d", padding: "1px 8px", fontSize: 13, color: "#f4dfb0", textShadow: "1px 1px 0 #14161b" }}>SAAD IBRA</div>
-              <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <div style={{
-                  width: 32, height: 36, minWidth: 32,
-                  background: "#23272f", border: "2px solid #14161b",
-                  boxShadow: "inset 2px 2px 0 #15171c, inset -1px -1px 0 #737c8b",
-                  display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
-                }}>
-                  <PixelSprite sheet="heroZelda" sx={0} sy={4} sw={16} sh={24} scale={1.5} />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 30, color: "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
-                    {renderControlText(dialogueText, libKeycapStyle)}
-                    <span style={{ opacity: dialogueText.length < currentLine.length ? 1 : 0, animation: "dialogBlink 0.5s step-end infinite" }}>▊</span>
-                  </div>
-                  {phase === "intro" && dialogueText.length >= currentLine.length && (
-                    <div style={{ display: "flex", gap: 10, marginTop: 6 }}>
-                      <button onClick={skipIntro} style={{ fontFamily: "'Micro 5', monospace", fontSize: 13, background: "#333944", color: "#f6ecd2", border: "2px solid #14161b", boxShadow: "inset 1px 1px 0 #8d96a6, inset -1px -1px 0 #1e222a, 0 2px 0 #0a0b0e", padding: "4px 10px", cursor: "pointer", display: "flex", alignItems: "center" }}>
-                        <span style={{ fontSize: 9, color: "#f0d486", marginRight: 6, background: "#1f232a", padding: "1px 4px" }}>SPACE</span>
-                        GOT IT
-                      </button>
-                    </div>
-                  )}
-                  {phase === "touring" && (
-                    <button onClick={endTour} style={{ fontFamily: "'Micro 5', monospace", fontSize: 12, background: "transparent", color: "#f0d486", border: "none", padding: "4px 0 0", cursor: "pointer", textDecoration: "underline", display: "flex", alignItems: "center" }}>
-                      <span style={{ fontSize: 8, color: "#f6e09a", marginRight: 4, background: "#272b33", border: "1px solid #121418", padding: "1px 3px" }}>ESC</span>
-                      skip tour &gt;
-                    </button>
-                  )}
-                </div>
-              </div>
-              {phase === "touring" && dialogueText.length >= currentLine.length && (
-                <div style={{ position: "absolute", right: 12, bottom: 8, fontSize: 18, animation: "dialogBlink 0.8s step-end infinite", color: "#f0d486" }}>v</div>
-              )}
-            </div>
+            <DialogueBox
+              lines={[currentLine]}
+              lineIndex={0}
+              instant={phase === "touring"}
+              onDismiss={phase === "touring" ? endTour : skipIntro}
+              speaker="SAAD IBRA"
+              theme="library"
+              lastButtonLabel="GOT IT"
+              extraAction={phase === "touring" ? (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); endTour(); }}
+                  style={{
+                    fontFamily: "'Micro 5', monospace",
+                    fontSize: 12,
+                    background: "transparent",
+                    color: "#f6cf82",
+                    border: "none",
+                    padding: "2px 0",
+                    cursor: "pointer",
+                    textDecoration: "underline",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                  }}
+                >
+                  <span style={{ fontSize: 9, color: "#ffe38f", background: "#1f232a", border: "1px solid #0d0f14", padding: "1px 3px" }}>ESC</span>
+                  skip tour &gt;
+                </button>
+              ) : null}
+            />
           )}
 
           {/* Modal */}

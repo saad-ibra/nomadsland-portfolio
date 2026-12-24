@@ -16,7 +16,7 @@ import ExitDoor from '../components/sprites/ExitDoor';
 import SaadSprite from '../components/sprites/SaadSprite';
 import PixelSprite from '../components/sprites/PixelSprite';
 import InteriorTilemapCanvas, { paintZeldaWall } from '../components/ui/InteriorTilemapCanvas';
-import { rpgFrameStyle, StoneCornerBolts, SceneNavButtons } from '../components/ui/DialogueBox';
+import DialogueBox, { rpgFrameStyle, SceneNavButtons } from '../components/ui/DialogueBox';
 import { SHEETS } from '../engine/spriteAtlas';
 import { BLOG_POSTS } from '../data/posts';
 
@@ -425,7 +425,7 @@ export default function NewsroomScene() {
   const tt = (0.14 / speedMultiplier).toFixed(2);
 
   const activeArticle = layout.articles.find(r => r.id === nearObject);
-  const introLine = `The newsroom. Every article on that corkboard is something I wrote. The red phone on the desk has my contact info.`;
+  const introLine = "The newsroom. Every article on that corkboard is something I wrote";
 
   // ---- Render ----
   return (
@@ -605,51 +605,14 @@ export default function NewsroomScene() {
 
           {/* Intro dialogue */}
           {phase !== "free" && (
-            <div style={{
-              position: "absolute", top: 16, left: 8, right: 8,
-              ...rpgFrameStyle("slab"),
-              padding: "5px 9px 4px",
-              zIndex: 650,
-            }}>
-              <StoneCornerBolts />
-              <div style={{
-                position: "absolute", top: -21, left: 40,
-                background: "#2c313a", border: "2px solid #14161b",
-                boxShadow: "inset 1px 1px 0 #8f98a8, inset -1px -1px 0 #1b1e24, 0 2px 0 #090a0d",
-                padding: "1px 8px", fontSize: 13, color: "#f4c8b8", textShadow: "1px 1px 0 #14161b",
-              }}>SAAD IBRA</div>
-              <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <div style={{
-                  width: 32, height: 36, minWidth: 32,
-                  background: "#23272f", border: "2px solid #14161b",
-                  boxShadow: "inset 2px 2px 0 #15171c, inset -1px -1px 0 #737c8b",
-                  display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
-                }}>
-                  <PixelSprite sheet="heroZelda" sx={0} sy={4} sw={16} sh={24} scale={1.5} />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 28, color: "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
-                    {introLine}
-                    <span style={{ animation: "dialogBlink 0.5s step-end infinite" }}>▊</span>
-                  </div>
-                  <div style={{ marginTop: 6, display: "flex", justifyContent: "flex-end" }}>
-                    <button
-                      onClick={() => setPhase("free")}
-                      style={{
-                        fontFamily: "'Micro 5', monospace", fontSize: 13,
-                        background: "#333944", color: "#f6ecd2", border: "2px solid #14161b",
-                        boxShadow: "inset 1px 1px 0 #8d96a6, inset -1px -1px 0 #1e222a, 0 2px 0 #0a0b0e",
-                        padding: "4px 10px", cursor: "pointer",
-                        display: "flex", alignItems: "center"
-                      }}
-                    >
-                      <span style={{ fontSize: 9, color: "#f0d486", marginRight: 6, background: "#1f232a", padding: "1px 4px" }}>SPACE/A</span>
-                      GET TO WORK
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <DialogueBox
+              lines={[introLine]}
+              lineIndex={0}
+              onDismiss={() => setPhase("free")}
+              speaker="SAAD IBRA"
+              theme="newsroom"
+              lastButtonLabel="GET TO WORK"
+            />
           )}
 
           {/* ── NEWSPAPER READING MODAL ── */}

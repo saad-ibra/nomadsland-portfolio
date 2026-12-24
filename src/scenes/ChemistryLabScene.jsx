@@ -6,7 +6,6 @@ import { useViewport } from '../hooks/useViewport.js';
 import { getSharedAudioCtx } from '../engine/sfx.js';
 import { getPrefetchedGithub } from '../engine/assetLoader.js';
 import { fetchLiveGithubData } from '../services/githubTelemetry.js';
-import { renderControlText } from '../utils/renderControls';
 import { Terminal, ScrollText, Lock, Hexagon, Star } from "lucide-react";
 import { TILE } from '../engine/constants';
 import { useTapToMove, TapMarker } from '../hooks/useTapToMove.jsx';
@@ -20,7 +19,7 @@ import ExitDoor from '../components/sprites/ExitDoor';
 import SaadSprite from '../components/sprites/SaadSprite';
 import PixelSprite from '../components/sprites/PixelSprite';
 import InteriorTilemapCanvas from '../components/ui/InteriorTilemapCanvas';
-import { rpgFrameStyle, StoneCornerBolts, SceneNavButtons } from '../components/ui/DialogueBox';
+import DialogueBox, { rpgFrameStyle, SceneNavButtons } from '../components/ui/DialogueBox';
 import { SHEETS } from '../engine/spriteAtlas';
 
 class ErrorBoundary extends React.Component {
@@ -799,50 +798,14 @@ export default function ChemistryLabScene() {
 
           {/* Intro dialogue */}
           {phase !== "free" && (
-            <div style={{
-              position: "absolute", top: 16, left: 8, right: 8,
-              ...rpgFrameStyle("slab"),
-              padding: "5px 9px 4px",
-              zIndex: 650,
-            }}>
-              <StoneCornerBolts />
-              <div style={{
-                position: "absolute", top: -21, left: 40,
-                background: "#2c313a", border: "2px solid #14161b",
-                boxShadow: "inset 1px 1px 0 #8f98a8, inset -1px -1px 0 #1b1e24, 0 2px 0 #090a0d",
-                padding: "1px 8px", fontSize: 13, color: "#8cf2ce", textShadow: "1px 1px 0 #14161b",
-              }}>SAAD IBRA</div>
-              <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <div style={{
-                  width: 32, height: 36, minWidth: 32,
-                  background: "#23272f", border: "2px solid #14161b",
-                  boxShadow: "inset 2px 2px 0 #15171c, inset -1px -1px 0 #737c8b",
-                  display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginTop: 2,
-                }}>
-                  <PixelSprite sheet="heroZelda" sx={0} sy={2} sw={16} sh={24} scale={1.75} />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 16, lineHeight: 2.0, minHeight: 28, color: "#f3efe4", textShadow: "1px 1px 0 #171a20" }}>
-                    {renderControlText(introLine, labKeycapStyle)}
-                    <span style={{ animation: "dialogBlink 0.5s step-end infinite" }}>▊</span>
-                  </div>
-                  <div style={{ marginTop: 6, display: "flex", justifyContent: "flex-end" }}>
-                    <button
-                      onClick={() => setPhase("free")}
-                      style={{
-                        fontFamily: "'Micro 5', monospace", fontSize: 13,
-                        background: "#333944", color: "#f6ecd2", border: "2px solid #14161b",
-                        boxShadow: "inset 1px 1px 0 #8d96a6, inset -1px -1px 0 #1e222a, 0 2px 0 #0a0b0e",
-                        padding: "4px 10px", cursor: "pointer", display: "flex", alignItems: "center"
-                      }}
-                    >
-                      <span style={{ fontSize: 9, color: "#8cf2ce", marginRight: 6, background: "#1f232a", padding: "1px 4px" }}>SPACE/A</span>
-                      ENTER LAB
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <DialogueBox
+              lines={[introLine]}
+              lineIndex={0}
+              onDismiss={() => setPhase("free")}
+              speaker="SAAD IBRA"
+              theme="lab"
+              lastButtonLabel="ENTER LAB"
+            />
           )}
 
           {/* Chalkboard Modal */}

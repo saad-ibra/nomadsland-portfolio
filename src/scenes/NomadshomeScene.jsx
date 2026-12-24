@@ -118,10 +118,12 @@ const FURNITURE = [
 ];
 
 const INTRO_DIALOGUE = [
-  "Hey. I'm Saad. This is my place. The whole village outside is my portfolio, and you're standing in the middle of it.",
-  "Use the arrow keys or WASD to walk. Press SPACE near things to interact. If you are on a phone, the buttons below work the same way.",
-  "Head out the front door to reach the village. There is a Library with my reading list, a Lab full of my code, and a Newsroom where I write.",
-  "Take a look around my room first whenever you are ready."
+  "Hey there Stranjuh. I'm ‘Saad Ibra’. This my home. The whole village outside my portfolio, and you standing roight in the middle of it.",
+  {
+    text: "Use the arrow keys or WASD to walk. Press SPACE near things to interact. If you are on a phone, the buttons below work the same way.",
+    highlightControls: true,
+  },
+  "Head out the front door to reach the village. Take a look around me home first whenever you ready.",
 ];
 
 const NPC_POS = { col: 8, row: 7 };
@@ -669,18 +671,18 @@ export default function NomadshomeScene() {
       const item = FURNITURE.find(f => checkC >= f.col && checkC < f.col + f.w && checkR >= f.row && checkR < f.row + f.h);
       
       if (item) {
+        if (item.type === "pc_desk") return;
         playBlip();
         if (item.type === "resume") { setOpenResume(true); return; }
         if (item.type === "bed") { setPos({ col: 2, row: 2 }); enterBedSleep(); return; }
-        if (item.type === "pc_desk") setDynamicDialogue(["My battlestation.", "I spend way too much time staring at these glowing rectangles."]);
-        else if (item.type === "kitchen") setDynamicDialogue(["A neat little kitchenette.", "The stove gets surprisingly hot."]);
-        else if (item.type === "toilet") setDynamicDialogue(["The porcelain throne.", "This is where I do my most intense debugging."]);
-        else if (item.type === "fridge") setDynamicDialogue(["Nothing but energy drinks, leftover pizza, and a single sad lemon."]);
-        else if (item.type === "aquarium") setDynamicDialogue(["That's Crouton and Quake.", "They are very good boys."]);
-        else if (item.type === "bookshelf") setDynamicDialogue(["A bunch of sci-fi novels and old programming textbooks...", "...that I've honestly never read."]);
-        else if (item.type === "nightstand") setDynamicDialogue(["My highly secure filing cabinet, code-named 'The Dust-Bin'.", "If a burglar breaks in, they'll just think I'm incredibly messy.", "Joke's on them, that's where my Social Security card is."]);
-        else if (item.type === "plant") setDynamicDialogue(["I'm doing my best to keep this thing alive."]);
-        else setDynamicDialogue([`You inspect the ${item.label || "object"}.`, "It looks nice."]);
+        if (item.type === "kitchen") setDynamicDialogue({ speaker: "KITCHEN", lines: ["A neat little kitchen."] });
+        else if (item.type === "toilet") setDynamicDialogue({ speaker: "TOILET", lines: ["Aa my throne.", "This is where I do my most intense debugging."] });
+        else if (item.type === "fridge") setDynamicDialogue({ speaker: "FRIDGE", lines: ["Nothing but energy drinks, leftover pizza, and a single happy lemon."] });
+        else if (item.type === "aquarium") setDynamicDialogue({ speaker: "AQUARIUM", lines: ["That's Crouton and Quake.", "They are verr gud bois."] });
+        else if (item.type === "bookshelf") setDynamicDialogue({ speaker: "BOOKSHELF", lines: ["A bunch of sci-fi novels and old programming textbooks...", "...that I've honestly never read."] });
+        else if (item.type === "nightstand") setDynamicDialogue({ speaker: "NIGHTSTAND", lines: ["My most valuable cabinet, code-named 'The Dust-Bin'.", "Has everything i ever need in it"] });
+        else if (item.type === "plant") setDynamicDialogue({ speaker: "PLANT", lines: ["Hi Raaj"] });
+        else setDynamicDialogue({ speaker: (item.label || "OBJECT").toUpperCase(), lines: [`You look at ${item.label || "object"}.`, "tczo,,, noice"] });
         setPhase("talking");
         setDialogueIndex(0);
         return;
@@ -727,7 +729,7 @@ export default function NomadshomeScene() {
     const item = FURNITURE.find(f => checkC >= f.col && checkC < f.col + f.w && checkR >= f.row && checkR < f.row + f.h);
     if (item) {
       if (item.type === "resume") return "READ RÉSUMÉ";
-      if (item.type === "pc_desk") return "EXAMINE PC";
+      if (item.type === "pc_desk") return null;
       if (item.type === "bed") return "SLEEP IN BED";
       if (item.type === "bookshelf") return "EXAMINE BOOKS";
       if (item.type === "kitchen") return "EXAMINE KITCHEN";
@@ -868,7 +870,17 @@ export default function NomadshomeScene() {
 
           <SceneNavButtons onBackToVillage={() => changeScene('village')} />
           {(phase === "intro" || phase === "talking") && (
-            <DialogueBox lines={dynamicDialogue || INTRO_DIALOGUE} lineIndex={dialogueIndex} onAdvance={() => { playBlip(); setDialogueIndex(i => i + 1); }} onDismiss={() => { setPhase("free"); setDynamicDialogue(null); }} speaker={dynamicDialogue ? null : "SAAD IBRA"} theme="home" lastButtonLabel="GOT IT" />
+            <DialogueBox
+              lines={dynamicDialogue ? dynamicDialogue.lines : INTRO_DIALOGUE}
+              lineIndex={dialogueIndex}
+              onAdvance={() => { playBlip(); setDialogueIndex(i => i + 1); }}
+              onDismiss={() => { setPhase("free"); setDynamicDialogue(null); }}
+              onBlip={playBlip}
+              speaker={dynamicDialogue ? dynamicDialogue.speaker : "SAAD IBRA"}
+              portrait={dynamicDialogue ? null : "/favicon.svg"}
+              theme="home"
+              lastButtonLabel="GOT IT"
+            />
           )}
 
           {openResume && (
