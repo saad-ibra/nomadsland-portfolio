@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>The Nomad&apos;s Land Gazette</title>
+    <link>https://saadibra.mooo.com/blogs/</link>
+    <description>Essays, book reviews, and dispatches by Saad Ibra.</description>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 06 Mar 2026 18:30:00 GMT</lastBuildDate>
+    <atom:link href="https://saadibra.mooo.com/blogs/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Facing mortality through: The Schopenhauer Cure</title>
+      <link>https://saadibra.mooo.com/blogs/schopenhauer-cure/</link>
+      <guid isPermaLink="true">https://saadibra.mooo.com/blogs/schopenhauer-cure/</guid>
+      <pubDate>Fri, 06 Mar 2026 18:30:00 GMT</pubDate>
+      <author>saadibrahimkhan@nomadsland (Saad Ibra)</author>
+      <description>Over the past few months, I have been thinking a lot about death. The awareness that my life is finite and could end soon if i do not even attempt to live, has become really intrusive. Instead of paralyzing me, it has had an unexpected effect. It has pushed…</description>
+      <category>German Philosophy</category>
+      <category>Psychotherapy</category>
+      <category>Psychology</category>
+      <category>Novel</category>
+      <category>Book Review</category>
+    </item>
+  </channel>
+</rss>
